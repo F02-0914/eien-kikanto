@@ -1,0 +1,2834 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>無限2Dアクションバトル — 永遠機関塔</title>
+<style>
+:root{
+  --iron:#17120e; --iron2:#241a12; --panel:#2b2016; --panel2:#3a2b1b;
+  --brass:#c9973f; --brass2:#e8c476; --copper:#b0662f; --parch:#e9d9b8;
+  --ink:#f3e7cf; --dim:#c9b18c; --red:#c8432b; --teal:#3f8f83; --steam:#d8e6e2;
+  --hp:#b83a2a; --en:#3f9db8; --sp:#e0a83c;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:#100c09;color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;color:inherit;cursor:pointer;min-height:2.25rem}
+#shell{height:100dvh;display:flex;flex-direction:column;background:
+  radial-gradient(1200px 600px at 50% -10%,#3d2a18 0%,#17120e 55%,#0d0a07 100%)}
+#stageWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#stage{position:relative;width:min(100%,calc((100dvh - 16px)*16/9));max-height:100%;aspect-ratio:16/9;
+  border:3px solid #6e5226;outline:1px solid #2b2016;border-radius:6px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.65),inset 0 0 0 2px rgba(232,196,118,.15);background:#1a130d}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0;pointer-events:none;font-size:clamp(10px,1.6vw,14px)}
+.hudTL{position:absolute;top:8px;left:10px;width:min(300px,42%)}
+.barRow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.barLabel{width:2.2em;font-weight:700;letter-spacing:.08em;text-shadow:0 1px 2px #000;color:var(--parch)}
+.bar{flex:1;height:13px;background:rgba(10,7,5,.78);border:1px solid #8a6a34;border-radius:3px;overflow:hidden;position:relative}
+.bar>i{display:block;height:100%;transition:width .12s}
+#hpFill{background:linear-gradient(180deg,#e0604a,#a02c1c)}
+#enFill{background:linear-gradient(180deg,#6fc6dc,#2b7d99)}
+#spFill{background:linear-gradient(180deg,#ffd97a,#c9862a)}
+.barNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-shadow:0 1px 2px #000}
+#flaskRow{display:flex;gap:5px;align-items:center;margin-top:2px;text-shadow:0 1px 2px #000}
+#flasks{display:inline-flex;gap:4px}
+.flask{width:13px;height:16px;border:2px solid #c9973f;border-radius:3px 3px 5px 5px;position:relative;background:rgba(0,0,0,.5)}
+.flask.full::after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:65%;background:#7fc46a;border-radius:2px}
+#dashPips{display:flex;gap:4px;margin-left:8px}
+.pip{width:16px;height:6px;border:1px solid #c9973f;background:rgba(0,0,0,.5);border-radius:2px}
+.pip.on{background:var(--steam)}
+.hudTC{position:absolute;top:6px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 3px #000}
+#floorLabel{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(16px,3vw,26px);font-weight:700;letter-spacing:.18em;color:var(--brass2)}
+#themeLabel{font-size:.85em;color:var(--dim);letter-spacing:.25em}
+#enemyLabel{font-size:.85em;color:var(--parch)}
+.hudTR{position:absolute;top:8px;right:10px;text-align:right;text-shadow:0 1px 2px #000}
+#gearLabel{font-size:1.15em;font-weight:700;color:var(--brass2)}
+#timeLabel{color:var(--dim);font-size:.9em}
+.hudBtns{pointer-events:auto;display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.iconBtn{background:rgba(36,26,18,.85);border:1px solid #8a6a34;border-radius:4px;padding:2px 10px;font-size:12px;min-height:32px}
+.iconBtn:hover{background:var(--panel2)}
+#bossBar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(640px,86%);display:none;text-align:center}
+#bossName{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.3em;font-weight:700;color:#f0d9a8;text-shadow:0 2px 4px #000;margin-bottom:3px}
+#bossTrack{height:14px;background:rgba(10,7,5,.85);border:1px solid #a33;border-radius:3px;overflow:hidden}
+#bossFill{height:100%;background:linear-gradient(180deg,#e88a5a,#a02c1c);transition:width .15s}
+#announce{position:absolute;top:26%;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#announce .big{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(24px,5.5vw,52px);font-weight:700;letter-spacing:.35em;color:var(--brass2);text-shadow:0 3px 0 #4a2f10,0 6px 18px #000}
+#announce .sub{letter-spacing:.4em;color:var(--parch);text-shadow:0 2px 4px #000;margin-top:4px}
+#hintBar{position:absolute;bottom:6px;left:10px;color:rgba(233,217,184,.75);font-size:11px;text-shadow:0 1px 2px #000;max-width:60%}
+/* ---------- Overlays ---------- */
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;
+  background:rgba(12,8,5,.62);z-index:5}
+.overlay.show{display:flex}
+.panel{background:linear-gradient(180deg,#33261a,#241a12);border:2px solid #8a6a34;border-radius:8px;
+  box-shadow:0 20px 60px rgba(0,0,0,.8),inset 0 0 0 1px rgba(232,196,118,.2);
+  padding:20px 24px;max-width:760px;width:100%;max-height:100%;overflow-y:auto;position:relative}
+.panel::before,.panel::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f0d9a8,#8a6a34 70%);top:7px}
+.panel::before{left:7px}.panel::after{right:7px}
+h1.title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;text-align:center;margin:.1em 0 .05em;
+  font-size:clamp(30px,6vw,54px);letter-spacing:.22em;color:var(--brass2);
+  text-shadow:0 3px 0 #4a2f10,0 8px 24px rgba(0,0,0,.8)}
+.titleSub{text-align:center;letter-spacing:.5em;color:var(--dim);margin-bottom:14px;font-size:clamp(11px,2vw,14px)}
+.story{text-align:center;color:var(--parch);line-height:1.9;font-size:14px;margin:0 auto 16px;max-width:560px}
+.menuCol{display:flex;flex-direction:column;gap:10px;align-items:center}
+.bigBtn{background:linear-gradient(180deg,#8a5a24,#6b421a);border:1px solid var(--brass2);border-radius:6px;
+  padding:12px 34px;font-size:17px;font-weight:700;letter-spacing:.25em;color:#fff3da;min-width:min(320px,86%)}
+.bigBtn:hover{background:linear-gradient(180deg,#a06c2c,#7d5020)}
+.subBtn{background:#2b2016;border:1px solid #8a6a34;border-radius:6px;padding:9px 22px;letter-spacing:.2em;min-width:min(320px,86%)}
+.subBtn:hover{background:var(--panel2)}
+.bestLine{text-align:center;color:var(--dim);font-size:13px;margin-top:12px}
+h2.panelTitle{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.3em;text-align:center;color:var(--brass2);margin:.1em 0 .6em;font-size:clamp(20px,4vw,30px)}
+.helpGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;font-size:13.5px;line-height:1.75}
+.helpGrid b{color:var(--brass2)}
+.helpNote{font-size:13px;line-height:1.85;color:var(--parch);margin-top:12px}
+.helpNote b{color:var(--brass2)}
+kbd{background:#17120e;border:1px solid #8a6a34;border-bottom-width:3px;border-radius:4px;padding:0 6px;font-family:inherit;font-size:.92em;white-space:nowrap}
+/* upgrade cards */
+#upgradeOverlay .panel{max-width:920px;background:linear-gradient(180deg,rgba(51,38,26,.96),rgba(36,26,18,.96))}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.card{background:linear-gradient(180deg,#3d2d1d,#2a1f14);border:2px solid #8a6a34;border-radius:8px;
+  padding:16px 14px;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s;min-height:190px;
+  display:flex;flex-direction:column;align-items:center;gap:7px}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--brass2);outline:none}
+.card .medal{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:27px;font-weight:700;color:#fff3da;
+  background:radial-gradient(circle at 35% 30%,#a87c3a,#5f421e 75%);border:2px solid var(--brass2);
+  box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.card .school{font-size:11px;letter-spacing:.35em;color:var(--dim)}
+.card .name{font-size:17px;font-weight:700;letter-spacing:.06em}
+.card .desc{font-size:13px;line-height:1.7;color:var(--parch)}
+.card .stack{font-size:12px;color:var(--brass2)}
+.card.r-rare{border-color:#4f9db8}.card.r-rare .medal{background:radial-gradient(circle at 35% 30%,#5aa7c2,#27586b 75%);border-color:#9fd4e8}
+.card.r-epic{border-color:#b0662f}.card.r-epic .medal{background:radial-gradient(circle at 35% 30%,#d08a4a,#6e3a16 75%);border-color:#f0c090}
+.card.r-legendary{border-color:#e8c476;box-shadow:0 0 22px rgba(232,196,118,.35)}
+.card.r-legendary .medal{background:radial-gradient(circle at 35% 30%,#ffe9a8,#a87c1e 75%);border-color:#fff3da;color:#4a2f10}
+.rarityTag{font-size:11px;letter-spacing:.3em;font-weight:700}
+.r-common .rarityTag{color:#c9b18c}.r-rare .rarityTag{color:#9fd4e8}.r-epic .rarityTag{color:#f0a868}.r-legendary .rarityTag{color:#ffe9a8}
+#rerollRow{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+#rerollBtn{background:#2b2016;border:1px solid #8a6a34;border-radius:6px;padding:9px 20px;letter-spacing:.15em}
+#rerollBtn:disabled{opacity:.45;cursor:not-allowed}
+/* pause / build */
+.pauseCols{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.statList{font-size:13.5px;line-height:2}
+.statList b{color:var(--brass2);float:right}
+.buildList{display:flex;flex-wrap:wrap;gap:7px}
+.buildChip{background:#1d150e;border:1px solid #8a6a34;border-radius:20px;padding:4px 12px;font-size:12.5px}
+.buildChip b{color:var(--brass2)}
+.synLine{font-size:13px;line-height:1.8;color:var(--parch)}
+.synLine .on{color:#9fd88a;font-weight:700}
+/* settings */
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 2px;border-bottom:1px solid rgba(138,106,52,.35);font-size:14.5px}
+.toggleBtn{background:#1d150e;border:1px solid #8a6a34;border-radius:20px;padding:6px 18px;min-width:92px;letter-spacing:.15em}
+.toggleBtn[aria-pressed="true"]{background:#5f421e;border-color:var(--brass2);color:#fff3da}
+.volRow{display:grid;grid-template-columns:7.5em 1fr 3.4em;align-items:center;gap:12px}
+.volRow output{text-align:right;font-weight:700;color:var(--brass2);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;min-width:150px;height:44px;
+  background:transparent;cursor:pointer;touch-action:pan-y;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;
+  background:linear-gradient(90deg,#8a5a24,#c9973f);border:1px solid #6e5226}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;
+  margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#a87c3a 75%);
+  border:2px solid #fff3da;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;
+  background:linear-gradient(90deg,#8a5a24,#c9973f);border:1px solid #6e5226}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#a87c3a 75%);
+  border:2px solid #fff3da;box-shadow:0 2px 8px rgba(0,0,0,.7)}
+input[type=range]:focus-visible{outline:2px solid var(--brass2);outline-offset:2px;border-radius:6px}
+@media (max-width:760px){
+  .volRow{grid-template-columns:5.2em 1fr 3.2em;gap:8px}
+  input[type=range]{min-width:120px;height:48px}
+}
+/* result */
+.resultGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px;font-size:15px;line-height:2.1;max-width:480px;margin:0 auto}
+.resultGrid b{color:var(--brass2);float:right}
+.newBest{text-align:center;color:#ffe9a8;font-weight:700;letter-spacing:.3em;margin:8px 0}
+/* ---------- Touch controls ---------- */
+#touchBar{display:none;padding:6px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  justify-content:space-between;gap:10px;background:rgba(23,18,14,.9);border-top:1px solid #4a3820}
+body.touch #touchBar{display:flex}
+.tCluster{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.tCluster.right{justify-content:flex-end}
+.tBtn{width:52px;height:52px;border-radius:50%;border:2px solid #8a6a34;background:rgba(51,38,26,.92);
+  color:var(--parch);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  user-select:none;-webkit-user-select:none;touch-action:none;padding:0}
+.tBtn:active,.tBtn.held{background:#7d5020;border-color:var(--brass2)}
+.tBtn.small{width:46px;height:46px;font-size:13px}
+@media (max-width:760px){
+  #stageWrap{padding:4px;flex:0 0 auto}
+  #stage{width:100%}
+  .helpGrid{grid-template-columns:1fr}
+  #cards{grid-template-columns:1fr}
+  .card{min-height:0}
+  .pauseCols{grid-template-columns:1fr}
+  #hintBar{display:none}
+  .panel{padding:16px 14px}
+  .hudTL{width:38%}
+  /* オーバーレイは画面全体を使って表示し、ボタンが必ず見えるようにする */
+  .overlay{position:fixed;inset:0;z-index:30;padding:12px;background:rgba(12,8,5,.78)}
+  .overlay .panel{max-height:calc(100dvh - 24px)}
+  h1.title{font-size:34px}
+  .story{font-size:13px;line-height:1.75;margin-bottom:12px}
+  #touchBar{flex:1;align-items:flex-start;padding-top:16px;position:relative}
+  .tCluster{align-items:flex-start}
+  .hudTC{top:54px}
+  #floorLabel{font-size:16px}
+  #themeLabel,#enemyLabel{display:inline;margin:0 4px}
+}
+@media (max-height:500px){
+  .tBtn{width:44px;height:44px;font-size:13px}
+  .tBtn.small{width:40px;height:40px;font-size:12px}
+  #touchBar{padding-top:4px}
+}
+@media (max-width:760px) and (orientation:portrait){
+  #touchBar::after{content:"横画面にすると大きく遊べます";position:absolute;left:0;right:0;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    text-align:center;color:var(--dim);font-size:12px;letter-spacing:.2em}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div id="stageWrap">
+    <div id="stage">
+      <canvas id="game" width="960" height="540" aria-label="永遠機関塔 ゲーム画面"></canvas>
+
+      <div id="hud">
+        <div class="hudTL">
+          <div class="barRow"><span class="barLabel">HP</span><div class="bar"><i id="hpFill"></i><span class="barNum" id="hpNum"></span></div></div>
+          <div class="barRow"><span class="barLabel">蒸気</span><div class="bar"><i id="enFill"></i><span class="barNum" id="enNum"></span></div></div>
+          <div class="barRow"><span class="barLabel">必殺</span><div class="bar"><i id="spFill"></i><span class="barNum" id="spNum"></span></div></div>
+          <div id="flaskRow"><span>回復フラスコ</span><span id="flasks"></span><span id="dashPips" title="ダッシュ"></span></div>
+        </div>
+        <div class="hudTC">
+          <div id="floorLabel">1 階</div>
+          <div id="themeLabel">ボイラー室</div>
+          <div id="enemyLabel"></div>
+        </div>
+        <div class="hudTR">
+          <div id="gearLabel">歯車 0</div>
+          <div id="timeLabel">00:00</div>
+          <div class="hudBtns">
+            <button class="iconBtn" id="pauseBtn" type="button">一時停止</button>
+            <button class="iconBtn" id="muteBtn" type="button">音 ON</button>
+          </div>
+        </div>
+        <div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div>
+        <div id="announce"><div class="big" id="announceBig"></div><div class="sub" id="announceSub"></div></div>
+        <div id="hintBar"></div>
+      </div>
+
+      <!-- Title -->
+      <div class="overlay show" id="titleOverlay">
+        <div class="panel">
+          <h1 class="title">永遠機関塔</h1>
+          <div class="titleSub">無限2Dアクションバトル</div>
+          <p class="story">蒸気と歯車の塔は、どこまでも続いている。<br>
+          階を制圧し、機関を強化し、守護者を斬り伏せて昇り続けよ。<br>
+          敵は皆強力。だが全ての攻撃には予兆がある――腕前でねじ伏せろ。</p>
+          <div class="menuCol">
+            <button class="bigBtn" id="startBtn" type="button">塔へ挑む</button>
+            <button class="subBtn" id="helpBtn" type="button">遊び方・操作</button>
+            <button class="subBtn" id="settingsBtn" type="button">設定</button>
+          </div>
+          <div class="bestLine" id="bestLine"></div>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div class="overlay" id="helpOverlay">
+        <div class="panel">
+          <h2 class="panelTitle">遊び方・操作</h2>
+          <div class="helpGrid">
+            <div><b>移動</b> <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></div>
+            <div><b>ジャンプ</b> <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd>（離すと低く跳ぶ）</div>
+            <div><b>壁蹴り</b> 空中で壁に触れてジャンプ</div>
+            <div><b>すり抜け落下</b> <kbd>S</kbd>/<kbd>↓</kbd> ＋ ジャンプ</div>
+            <div><b>ダッシュ</b> <kbd>I</kbd> / <kbd>A</kbd><kbd>D</kbd>・<kbd>←</kbd><kbd>→</kbd> 素早く2回押し（無敵時間あり。補助：<kbd>Shift</kbd>/<kbd>E</kbd>）</div>
+            <div><b>弱攻撃3段</b> <kbd>J</kbd> / <kbd>Z</kbd> 連打（手数・ゲージ回収・キャンセル向き）</div>
+            <div><b>溜め強攻撃</b> <kbd>K</kbd> / <kbd>X</kbd> 長押し→離す（一撃・盾崩し・吹き飛ばし向き）</div>
+            <div><b>蒸気射撃</b> <kbd>L</kbd> / <kbd>C</kbd>（蒸気ゲージ消費）</div>
+            <div><b>パリィ</b> <kbd>U</kbd> / <kbd>V</kbd>（成功で即座に次のパリィ可能）</div>
+            <div><b>必殺技</b> <kbd>O</kbd> / <kbd>B</kbd>（必殺ゲージ満タン時）</div>
+            <div><b>回復フラスコ</b> <kbd>H</kbd> / <kbd>F</kbd>（回数制）</div>
+            <div><b>一時停止</b> <kbd>Esc</kbd> / <kbd>P</kbd></div>
+          </div>
+          <p class="helpNote">
+            <b>ルール</b>：各階の敵を全滅させると昇降機が開きます。乗り込むと強化を3択から1つ選んで次の階へ。
+            5階ごとにボス、10階ごとに塔の区画が変わります。死亡でラン終了です。<br>
+            <b>弱攻撃と溜め攻撃</b>：弱攻撃は17→19→30ダメージを計0.90秒で出す持続火力型（約73DPS）で、ヒットごとに必殺ゲージと蒸気エネルギーが溜まり、燃焼・感電・凍結の判定も手数分有利です。3段目が当たると周囲へ小衝撃波も出ます。コンボ中はダッシュ／パリィで即キャンセルでき、コンボ段階は少しの間保持されます。溜め強攻撃は最大溜めで一撃88ダメージ（溜め0.9秒＋硬直0.55秒、約61DPS）と持続火力では劣りますが、盾騎士の装甲を崩し、大きく吹き飛ばす一撃型です。<br>
+            <b>パリィ</b>：成功した瞬間にクールダウンと硬直がリセットされ、入力バッファも受け付けるので、連続攻撃・連続する飛び道具を間髪入れずパリィし続けられます。失敗時の硬直は従来通り残ります。成功すると敵がよろけ、飛び道具は反射され、必殺ゲージが回復します。盾騎士は正面装甲が硬いので、背面・溜め強攻撃・パリィ後の追撃が有効です。<br>
+            <b>強化</b>：全54種。重ね取りでスタックし（4段目追加など一部は初回で解放、重ね取りでその効果が伸びます）、同じ系統を3つ以上集めるとシナジーが発動します。弱攻撃コンボ特化・溜め特化・パリィ反撃・ダッシュ攻撃・空中特化・背水・歯車経済・ドローン新挙動・状態異常連携・フラスコ特化など、ビルドの方向性で選べます。歯車15個からリロールでき、使うたび+5個ずつ増えます（階ごとにリセット）。<br>
+            <b>難易度</b>：敵の強さは階数に対して対数的に緩やかに伸び、数と編成と新パターンで厳しくなります。大ダメージ攻撃は必ず予備動作と危険範囲表示があります。<br>
+            <b>入力</b>：キーボード／ゲームパッド／タッチボタンに対応。ベスト記録はこのセッション内に保持されます。
+          </p>
+          <div class="menuCol"><button class="subBtn" id="helpBackBtn" type="button">戻る</button></div>
+        </div>
+      </div>
+
+      <!-- Upgrade -->
+      <div class="overlay" id="upgradeOverlay">
+        <div class="panel">
+          <h2 class="panelTitle" id="upgradeTitle">機関強化</h2>
+          <div style="text-align:center;color:var(--dim);letter-spacing:.2em" id="upgradeSub">強化を1つ選んでください</div>
+          <div id="cards"></div>
+          <div id="rerollRow">
+            <span id="gearInfo"></span>
+            <button id="rerollBtn" type="button">リロール</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause / build -->
+      <div class="overlay" id="pauseOverlay">
+        <div class="panel">
+          <h2 class="panelTitle">一時停止</h2>
+          <div class="pauseCols">
+            <div>
+              <div style="letter-spacing:.3em;color:var(--dim);margin-bottom:6px">現在の性能</div>
+              <div class="statList" id="statList"></div>
+            </div>
+            <div>
+              <div style="letter-spacing:.3em;color:var(--dim);margin-bottom:6px">取得済みビルド</div>
+              <div class="buildList" id="buildList"></div>
+              <div style="letter-spacing:.3em;color:var(--dim);margin:14px 0 6px">シナジー（同系統3つ以上）</div>
+              <div class="synLine" id="synList"></div>
+            </div>
+          </div>
+          <div class="menuCol" style="margin-top:16px">
+            <button class="bigBtn" id="resumeBtn" type="button">再開する</button>
+            <button class="subBtn" id="pauseSettingsBtn" type="button">設定</button>
+            <button class="subBtn" id="quitBtn" type="button">ランを終了してタイトルへ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="overlay" id="settingsOverlay">
+        <div class="panel" style="max-width:560px">
+          <h2 class="panelTitle">設定</h2>
+          <div class="setRow"><span>画面揺れ</span><button class="toggleBtn" id="setShake" type="button" aria-pressed="true">ON</button></div>
+          <div class="setRow"><span>ダメージ数字</span><button class="toggleBtn" id="setDmgNum" type="button" aria-pressed="true">ON</button></div>
+          <div class="setRow"><span>フラッシュ軽減</span><button class="toggleBtn" id="setFlash" type="button" aria-pressed="false">OFF</button></div>
+          <div class="setRow"><span>タッチボタン表示</span><button class="toggleBtn" id="setTouch" type="button" aria-pressed="false">OFF</button></div>
+          <div class="setRow volRow"><label for="setBgmVolume">BGM音量</label><input type="range" id="setBgmVolume" min="0" max="100" step="1" value="80" aria-label="BGM音量"><output id="bgmVolumeVal" for="setBgmVolume">80%</output></div>
+          <div class="setRow volRow"><label for="setSfxVolume">効果音音量</label><input type="range" id="setSfxVolume" min="0" max="100" step="1" value="70" aria-label="効果音音量"><output id="sfxVolumeVal" for="setSfxVolume">70%</output></div>
+          <div class="setRow"><span>ミュート</span><button class="toggleBtn" id="setMute" type="button" aria-pressed="false">OFF</button></div>
+          <div class="menuCol" style="margin-top:16px"><button class="subBtn" id="settingsBackBtn" type="button">戻る</button></div>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div class="overlay" id="overOverlay">
+        <div class="panel" style="max-width:600px">
+          <h2 class="panelTitle" id="overTitle">塔はまだ続く</h2>
+          <div class="newBest" id="newBest"></div>
+          <div class="resultGrid" id="resultGrid"></div>
+          <div style="margin-top:14px">
+            <div style="letter-spacing:.3em;color:var(--dim);margin-bottom:6px;text-align:center">最終ビルド</div>
+            <div class="buildList" id="finalBuild" style="justify-content:center"></div>
+          </div>
+          <div class="menuCol" style="margin-top:18px">
+            <button class="bigBtn" id="retryBtn" type="button">最初から挑む</button>
+            <button class="subBtn" id="overTitleBtn" type="button">タイトルへ</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="touchBar" aria-label="タッチ操作">
+    <div class="tCluster">
+      <button class="tBtn" data-act="left" type="button" aria-label="左へ">◀</button>
+      <button class="tBtn" data-act="right" type="button" aria-label="右へ">▶</button>
+      <button class="tBtn small" data-act="down" type="button" aria-label="下">▼</button>
+    </div>
+    <div class="tCluster right">
+      <button class="tBtn small" data-act="flask" type="button">回復</button>
+      <button class="tBtn small" data-act="parry" type="button">盾</button>
+      <button class="tBtn small" data-act="special" type="button">必殺</button>
+      <button class="tBtn small" data-act="shot" type="button">射撃</button>
+      <button class="tBtn" data-act="dash" type="button">疾走</button>
+      <button class="tBtn" data-act="heavy" type="button">強撃</button>
+      <button class="tBtn" data-act="attack" type="button">斬撃</button>
+      <button class="tBtn" data-act="jump" type="button">跳躍</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ============================================================
+   永遠機関塔 — 無限2Dアクションバトル
+   スチームパンクの塔を無限に昇るラン形式アクション。
+   外部依存なし（Canvas + WebAudio のみ）。
+   ============================================================ */
+var cv = document.getElementById("game"), ctx = cv.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+var VW = 960, VH = 540;               // 画面解像度
+var WORLD_W = 1280, WORLD_H = 720, GROUND_Y = 648;
+function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+function lerp(a,b,t){return a+(b-a)*t}
+function dist2(ax,ay,bx,by){var dx=ax-bx,dy=ay-by;return dx*dx+dy*dy}
+function mulberry(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+var R = Math.random;
+function rr(a,b){return a+R()*(b-a)}
+function ri(a,b){return Math.floor(rr(a,b+1))}
+function pick(arr){return arr[Math.floor(R()*arr.length)]}
+function fmtTime(s){s=Math.floor(s);return ("0"+Math.floor(s/60)).slice(-2)+":"+("0"+(s%60)).slice(-2)}
+
+/* ---------------- 設定 ---------------- */
+var settings = { shake:true, dmgNum:true, flashReduce:false, touch:false,
+  bgmVolume:0.8, sfxVolume:0.7, muted:false };
+if (window.matchMedia && matchMedia("(pointer:coarse)").matches) settings.touch = true;
+function applyTouch(){ document.body.classList.toggle("touch", settings.touch); }
+applyTouch();
+
+/* ---------------- 音 (WebAudio) ---------------- */
+var AC=null, masterGain=null, bgmGain=null, sfxGain=null, bgmTimer=0, bgmStep=0;
+function initAudio(){
+  if (AC) { if (AC.state==="suspended") AC.resume(); return; }
+  try{
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    /* BGM／効果音を別バスに分け、最後にコンプレッサーで音割れを防ぐ */
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-16; comp.knee.value=18; comp.ratio.value=8;
+    comp.attack.value=0.003; comp.release.value=0.24;
+    comp.connect(AC.destination);
+    masterGain=AC.createGain(); masterGain.gain.value=0.95; masterGain.connect(comp);
+    bgmGain=AC.createGain(); bgmGain.connect(masterGain);
+    sfxGain=AC.createGain(); sfxGain.connect(masterGain);
+    applyVolume();
+  }catch(e){ AC=null; }
+}
+function volCurve(v){ return Math.pow(clamp(v,0,1),1.3); }
+function applyVolume(){
+  if(!AC)return;
+  var t=AC.currentTime;
+  /* ミュートはスライダー値を変えずに両バスを0にする。解除で元の音量に戻る */
+  if(bgmGain)bgmGain.gain.setTargetAtTime(settings.muted?0:volCurve(settings.bgmVolume),t,0.02);
+  if(sfxGain)sfxGain.gain.setTargetAtTime(settings.muted?0:volCurve(settings.sfxVolume),t,0.02);
+}
+function tone(freq,dur,type,vol,slideTo,delay,bus){
+  if(!AC||settings.muted) return;
+  var t=AC.currentTime+(delay||0);
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"square";o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+  g.gain.setValueAtTime(vol||0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g);g.connect(bus==="bgm"?bgmGain:sfxGain);o.start(t);o.stop(t+dur+0.02);
+}
+function noiseSfx(dur,vol,freq,delay,bus){
+  if(!AC||settings.muted) return;
+  var t=AC.currentTime+(delay||0);
+  var len=Math.max(1,AC.sampleRate*dur),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=AC.createBufferSource();src.buffer=buf;
+  var f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||1200;
+  var g=AC.createGain();g.gain.setValueAtTime(vol||0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f);f.connect(g);g.connect(bus==="bgm"?bgmGain:sfxGain);src.start(t);
+}
+var SFX={
+  swing:function(){noiseSfx(0.09,0.10,2600)},
+  heavy:function(){noiseSfx(0.16,0.16,1400);tone(160,0.16,"sawtooth",0.08,60)},
+  hit:function(){noiseSfx(0.07,0.14,900);tone(220,0.07,"square",0.08,90)},
+  crit:function(){tone(1320,0.12,"square",0.10,660);noiseSfx(0.1,0.14,3200)},
+  hurt:function(){tone(180,0.18,"sawtooth",0.16,70);noiseSfx(0.12,0.14,600)},
+  dash:function(){noiseSfx(0.14,0.08,1800)},
+  jump:function(){tone(300,0.1,"sine",0.06,520)},
+  shot:function(){tone(880,0.12,"sawtooth",0.07,220);noiseSfx(0.08,0.08,2400)},
+  parry:function(){tone(1560,0.22,"triangle",0.16,1560);tone(2340,0.3,"sine",0.10,2340,0.03)},
+  explode:function(){noiseSfx(0.45,0.30,300);tone(90,0.45,"sine",0.25,35)},
+  pickup:function(){tone(990,0.08,"triangle",0.07,1320)},
+  upgrade:function(){[523,659,784,1046].forEach(function(f,i){tone(f,0.22,"triangle",0.11,f,i*0.09)})},
+  boss:function(){tone(98,0.7,"sawtooth",0.18,98);tone(147,0.7,"sawtooth",0.14,147,0.05);noiseSfx(0.6,0.10,400)},
+  special:function(){tone(196,0.5,"sawtooth",0.14,784);noiseSfx(0.5,0.16,1600)},
+  flask:function(){tone(660,0.25,"sine",0.10,990)},
+  clear:function(){[392,523,659].forEach(function(f,i){tone(f,0.3,"triangle",0.11,f,i*0.12)})},
+  die:function(){tone(220,0.9,"sawtooth",0.14,40)},
+  ui:function(){tone(740,0.06,"triangle",0.06,740)}
+};
+var BGM_BASS=[110,110,131,98,110,110,165,147];
+var BGM_ARP=[440,523,659,523,587,440,392,494];
+function updateBGM(dt){
+  if(!AC) return;
+  /* スケジューラはメインループ内のここ1箇所だけ。全画面で鳴らし続け、
+     ポーズ／設定の出入りで止まったり二重になったりしない。
+     ミュート中も歩を進め、解除時に途中から自然に戻る。 */
+  bgmTimer-=dt;
+  if(bgmTimer<=0){
+    bgmTimer=0.42;
+    if(!settings.muted&&settings.bgmVolume>0){
+      var s=bgmStep%8;
+      /* 効果音に埋もれないよう、従来の約3倍の音量でBGMバスへ送る */
+      tone(BGM_BASS[s],0.4,"triangle",0.17,BGM_BASS[s],0,"bgm");
+      if(bgmStep%2===0) tone(BGM_ARP[s],0.3,"sine",0.085,BGM_ARP[s],0,"bgm");
+      if(bgmStep%16===15) noiseSfx(0.3,0.035,500,0,"bgm"); // 蒸気の吐息
+    }
+    bgmStep++;
+  }
+}
+
+/* ---------------- 入力 ---------------- */
+var KEYMAP={
+  left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"], down:["ArrowDown","KeyS"], up:["ArrowUp","KeyW"],
+  jump:["Space","KeyW","ArrowUp"], dash:["KeyI","ShiftLeft","ShiftRight","KeyE"],
+  attack:["KeyJ","KeyZ"], heavy:["KeyK","KeyX"], shot:["KeyL","KeyC"],
+  parry:["KeyU","KeyV"], special:["KeyO","KeyB"], flask:["KeyH","KeyF"], pause:["Escape","KeyP"]
+};
+var keysDown={}, keysPressed={}, touchDown={}, touchPressed={};
+var padPrev={}, padDown={};
+window.addEventListener("keydown",function(e){
+  /* スライダー操作中は矢印キー等をスライダー側に渡し、ゲーム入力にしない */
+  var tag=e.target&&e.target.tagName;
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA"){
+    if(e.code==="Escape")e.target.blur();
+    return;
+  }
+  if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code)>=0) e.preventDefault();
+  if(!e.repeat){ keysDown[e.code]=true; keysPressed[e.code]=true; }
+  initAudio();
+});
+window.addEventListener("keyup",function(e){
+  var tag=e.target&&e.target.tagName;
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  keysDown[e.code]=false;
+});
+window.addEventListener("blur",function(){ keysDown={}; if(state==="playing") openPause(); });
+document.addEventListener("visibilitychange",function(){ if(document.hidden&&state==="playing") openPause(); });
+
+function pollPad(){
+  padDown={};
+  try{
+    var pads=navigator.getGamepads?navigator.getGamepads():[];
+    var gp=null; for(var i=0;i<pads.length;i++) if(pads[i]&&pads[i].connected){gp=pads[i];break;}
+    if(!gp){padPrev={};return;}
+    var ax=gp.axes[0]||0, ay=gp.axes[1]||0;
+    function b(n){return !!(gp.buttons[n]&&gp.buttons[n].pressed)}
+    padDown.left=ax<-0.35||b(14); padDown.right=ax>0.35||b(15);
+    padDown.down=ay>0.5||b(13); padDown.up=ay<-0.5||b(12);
+    padDown.jump=b(0); padDown.attack=b(2); padDown.heavy=b(3); padDown.dash=b(1)||b(5);
+    padDown.shot=b(7)||b(6); padDown.parry=b(4); padDown.special=b(9); padDown.flask=b(8); padDown.pause=b(9);
+  }catch(e){}
+}
+function actDown(a){
+  if(touchDown[a]||padDown[a]) return true;
+  var ks=KEYMAP[a]||[]; for(var i=0;i<ks.length;i++) if(keysDown[ks[i]]) return true;
+  return false;
+}
+function actPressed(a){
+  if(touchPressed[a]) return true;
+  if(padDown[a]&&!padPrev[a]) return true;
+  var ks=KEYMAP[a]||[]; for(var i=0;i<ks.length;i++) if(keysPressed[ks[i]]) return true;
+  return false;
+}
+function endFrameInput(){ keysPressed={}; touchPressed={}; padPrev=Object.assign({},padDown); }
+
+/* タッチボタン */
+document.querySelectorAll(".tBtn").forEach(function(btn){
+  var act=btn.getAttribute("data-act");
+  function dn(e){ e.preventDefault(); initAudio(); if(!touchDown[act]) touchPressed[act]=true; touchDown[act]=true; btn.classList.add("held"); }
+  function up(e){ e.preventDefault(); touchDown[act]=false; btn.classList.remove("held"); }
+  btn.addEventListener("pointerdown",dn);
+  btn.addEventListener("pointerup",up);
+  btn.addEventListener("pointercancel",up);
+  btn.addEventListener("pointerleave",up);
+  btn.addEventListener("contextmenu",function(e){e.preventDefault()});
+});
+document.addEventListener("gesturestart",function(e){e.preventDefault()});
+document.addEventListener("dblclick",function(e){e.preventDefault()});
+/* ---------------- テーマ（10階ごと） ---------------- */
+var THEMES=[
+ {name:"ボイラー室", sky:["#2a1a10","#4a2a16"], far:"#33200f", mid:"#4a3018", accent:"#e08a3c", hazard:"steam",
+  weights:{automaton:5,imp:4,turret:2,drone:2,lancer:2,splitter:2,knight:1,artillerist:1,mechanic:1}},
+ {name:"時計仕掛け回廊", sky:["#14201e","#27403a"], far:"#1a2c28", mid:"#2c463e", accent:"#c9b458", hazard:"electric",
+  weights:{automaton:4,lancer:4,drone:3,knight:3,turret:2,splitter:2,imp:1,artillerist:1,mechanic:2}},
+ {name:"飛行船ドック", sky:["#1c2430","#3a4a5a"], far:"#26313e", mid:"#3c4c5c", accent:"#d8b46a", hazard:"wind",
+  weights:{drone:5,lancer:3,automaton:3,turret:3,imp:2,splitter:2,knight:1,artillerist:2,mechanic:2}},
+ {name:"鋳造所", sky:["#26100c","#57200f"], far:"#38160e", mid:"#52261a", accent:"#f0762e", hazard:"lava",
+  weights:{imp:5,knight:3,artillerist:3,automaton:3,splitter:3,turret:2,lancer:2,drone:1,mechanic:1}},
+ {name:"観測塔", sky:["#161a2c","#2c3352"], far:"#20263e", mid:"#343c5e", accent:"#a8c4e0", hazard:"electric",
+  weights:{turret:4,artillerist:4,drone:3,mechanic:3,lancer:3,automaton:2,knight:2,splitter:1,imp:1}},
+ {name:"深淵機関区", sky:["#120e18","#2a1e38"], far:"#1c1528", mid:"#2e2242", accent:"#c46ab0", hazard:"spikes",
+  weights:{knight:4,splitter:4,mechanic:3,artillerist:3,lancer:3,drone:2,automaton:2,turret:2,imp:2}}
+];
+function themeOf(floor){ return THEMES[Math.floor((floor-1)/10)%THEMES.length]; }
+
+/* ---------------- 敵定義 ---------------- */
+var ENEMY_DEF={
+ automaton:{name:"自動人形", hp:52, dmg:16, speed:118, w:34, h:62, gears:4, unlock:1},
+ imp:{name:"ボイラー小鬼", hp:34, dmg:22, speed:150, w:32, h:44, gears:3, unlock:1},
+ turret:{name:"狙撃砲台", hp:58, dmg:18, speed:0, w:42, h:52, gears:5, unlock:2},
+ drone:{name:"哨戒ドローン", hp:36, dmg:15, speed:135, w:40, h:30, gears:4, unlock:2},
+ lancer:{name:"蒸気槍兵", hp:48, dmg:20, speed:128, w:34, h:64, gears:5, unlock:3},
+ splitter:{name:"分裂歯車獣", hp:64, dmg:14, speed:96, w:46, h:46, gears:5, unlock:3},
+ knight:{name:"盾騎士", hp:110, dmg:22, speed:78, w:46, h:72, gears:8, unlock:4},
+ artillerist:{name:"砲術師", hp:56, dmg:20, speed:86, w:38, h:62, gears:7, unlock:4},
+ mechanic:{name:"整備士", hp:50, dmg:10, speed:122, w:34, h:60, gears:7, unlock:6},
+ mini:{name:"小歯車獣", hp:22, dmg:10, speed:168, w:28, h:28, gears:1, unlock:99}
+};
+var AFFIXES=[
+ {id:"swift",name:"疾風",color:"#7fd4c8"},
+ {id:"armored",name:"重装",color:"#b8c4cc"},
+ {id:"volatile",name:"爆発",color:"#f0762e"},
+ {id:"regen",name:"再生",color:"#8fd47a"}
+];
+var BOSSES=[
+ {id:"golem",name:"歯車巨人 グラング", hp:720, dmg:26, speed:72, w:96, h:138, color:"#8a6a34", accent:"#e08a3c"},
+ {id:"duchess",name:"時計仕掛けの公爵夫人", hp:640, dmg:24, speed:108, w:64, h:118, color:"#3f6a72", accent:"#c9b458"},
+ {id:"captain",name:"飛行船提督 ヴァルガス", hp:680, dmg:25, speed:92, w:78, h:124, color:"#5a3a52", accent:"#d8b46a"},
+ {id:"leviathan",name:"炉心獣 イグニス", hp:800, dmg:28, speed:82, w:108, h:120, color:"#7a2e1a", accent:"#f0762e"}
+];
+
+/* ---------------- 強化プール（54種） ---------------- */
+var SCHOOLS={blade:"刃",steam:"蒸気",mobility:"機動",defense:"防御",absorb:"吸収",element:"属性",drone:"随伴",parry:"盾"};
+var SYNERGY={
+ blade:"刃シナジー：クリティカル率+10%、クリティカルダメージ+30%",
+ steam:"蒸気シナジー：蒸気射撃が着弾時に小爆発する",
+ mobility:"機動シナジー：敵撃破でダッシュが1回分回復する",
+ defense:"防御シナジー：シールドが割れた時に衝撃波を放つ",
+ absorb:"吸収シナジー：HP満タン時の回復分がシールドに変換される",
+ element:"属性シナジー：燃焼・感電・凍結の効果が50%強化される",
+ drone:"随伴シナジー：ドローンの射撃速度+40%",
+ parry:"盾シナジー：パリィ成功時に周囲へ衝撃波を放つ"
+};
+var UPGRADES=[
+ {id:"atk",school:"blade",rarity:"common",kanji:"刃",name:"研ぎ澄まされた刃",desc:"攻撃力+12%（乗算でスタック）"},
+ {id:"crit",school:"blade",rarity:"common",kanji:"閃",name:"弱点看破",desc:"クリティカル率+8%"},
+ {id:"critdmg",school:"blade",rarity:"rare",kanji:"裂",name:"断ち切る一閃",desc:"クリティカルダメージ+40%"},
+ {id:"finisher",school:"blade",rarity:"rare",kanji:"終",name:"三段目の重み",desc:"弱攻撃3段目と溜め強攻撃のダメージ+35%"},
+ {id:"atkspeed",school:"blade",rarity:"common",kanji:"疾",name:"連撃機構",desc:"攻撃速度+10%"},
+ {id:"execute",school:"blade",rarity:"epic",kanji:"処",name:"処刑人の歯車",desc:"HP25%以下の敵へのダメージ+50%"},
+ {id:"shotdmg",school:"steam",rarity:"common",kanji:"蒸",name:"高圧ボイラー",desc:"蒸気射撃のダメージ+25%"},
+ {id:"energy",school:"steam",rarity:"common",kanji:"圧",name:"大型蒸気タンク",desc:"蒸気ゲージ最大値+25、回復速度+20%"},
+ {id:"pierce",school:"steam",rarity:"rare",kanji:"貫",name:"貫通蒸気弾",desc:"蒸気射撃が敵を1体多く貫通し、弾速+15%"},
+ {id:"explode",school:"steam",rarity:"epic",kanji:"爆",name:"爆裂蒸気弾",desc:"蒸気射撃が着弾時に爆発し、周囲に60%ダメージ"},
+ {id:"trail",school:"steam",rarity:"rare",kanji:"煙",name:"蒸気の残り香",desc:"ダッシュの軌跡に触れた敵へ毎秒30ダメージの蒸気を残す"},
+ {id:"specialdmg",school:"steam",rarity:"rare",kanji:"砲",name:"主砲の心臓",desc:"必殺技のダメージ+30%"},
+ {id:"speed",school:"mobility",rarity:"common",kanji:"機",name:"軽量フレーム",desc:"移動速度+8%"},
+ {id:"dashcd",school:"mobility",rarity:"common",kanji:"瞬",name:"噴射ノズル改良",desc:"ダッシュのクールダウン-18%"},
+ {id:"doublejump",school:"mobility",rarity:"epic",kanji:"跳",name:"二段噴射ブーツ",desc:"空中ジャンプ+1回"},
+ {id:"dashcharge",school:"mobility",rarity:"epic",kanji:"影",name:"残像機構",desc:"ダッシュのストック+1"},
+ {id:"jump",school:"mobility",rarity:"common",kanji:"翔",name:"バネ仕掛けの脚",desc:"ジャンプ力+10%、空中制御+15%"},
+ {id:"maxhp",school:"defense",rarity:"common",kanji:"防",name:"装甲プレート",desc:"最大HP+20し、20回復する"},
+ {id:"reduce",school:"defense",rarity:"rare",kanji:"壁",name:"衝撃吸収材",desc:"被ダメージ-6%（最大-40%）"},
+ {id:"shield",school:"defense",rarity:"rare",kanji:"膜",name:"蒸気シールド",desc:"最大30のシールドを得る。5秒被弾しないと毎秒6回復"},
+ {id:"flask",school:"defense",rarity:"rare",kanji:"薬",name:"予備フラスコ",desc:"回復フラスコの所持上限+1し、1回分補充する"},
+ {id:"flaskheal",school:"defense",rarity:"common",kanji:"癒",name:"濃縮回復薬",desc:"フラスコの回復量+15"},
+ {id:"iframe",school:"defense",rarity:"common",kanji:"避",name:"危機回避機構",desc:"被弾後の無敵時間+40%"},
+ {id:"lifesteal",school:"absorb",rarity:"rare",kanji:"吸",name:"吸血歯車",desc:"与ダメージの3%をHP回復"},
+ {id:"killheal",school:"absorb",rarity:"common",kanji:"収",name:"残骸回収",desc:"敵撃破時にHP2回復"},
+ {id:"gears",school:"absorb",rarity:"common",kanji:"歯",name:"歯車磁石",desc:"獲得歯車+30%"},
+ {id:"parryheal",school:"absorb",rarity:"rare",kanji:"還",name:"反撃の恩恵",desc:"パリィ成功時にHP4回復"},
+ {id:"burn",school:"element",rarity:"rare",kanji:"炎",name:"燃焼コーティング",desc:"攻撃命中時に燃焼を付与（3秒間、毎秒8ダメージ）"},
+ {id:"shock",school:"element",rarity:"epic",kanji:"雷",name:"感電コイル",desc:"攻撃命中時に近くの敵へ連鎖する感電（12ダメージ）"},
+ {id:"freeze",school:"element",rarity:"rare",kanji:"凍",name:"冷却蒸気",desc:"攻撃命中時に25%で敵を2秒間50%鈍足にする"},
+ {id:"drone",school:"drone",rarity:"epic",kanji:"伴",name:"随伴ドローン",desc:"自動射撃ドローン+1機（1.2秒ごとに10ダメージ）"},
+ {id:"dronedmg",school:"drone",rarity:"rare",kanji:"砲",name:"ドローン武装強化",desc:"ドローンのダメージ+60%、射撃速度+15%"},
+ {id:"parrywindow",school:"parry",rarity:"common",kanji:"盾",name:"受け流しの型",desc:"パリィの受付時間+40%"},
+ {id:"reflect",school:"parry",rarity:"rare",kanji:"返",name:"反射装甲",desc:"パリィ反射ダメージ+80%、敵のよろけ時間+50%"},
+ {id:"gauge",school:"parry",rarity:"common",kanji:"蓄",name:"圧力変換器",desc:"必殺ゲージの溜まりやすさ+25%"},
+ {id:"parrywave",school:"parry",rarity:"epic",kanji:"波",name:"衝撃波パリィ",desc:"パリィ成功時に周囲の敵へ25ダメージの衝撃波"},
+ {id:"combo4",school:"blade",rarity:"epic",kanji:"四",name:"四段連撃機構",desc:"弱攻撃に4段目（38ダメージ・衝撃波・ゲージ大回収）を追加。重ね取りで4段目ダメージ+35%"},
+ {id:"combopower",school:"blade",rarity:"rare",kanji:"圧",name:"連撃圧力計",desc:"コンボ10ごとに与ダメージ+4%（最大+24%）。重ね取りで効果と上限が増加"},
+ {id:"chargespeed",school:"blade",rarity:"rare",kanji:"縮",name:"圧縮バネ",desc:"溜め強攻撃の最大溜め時間を25%短縮（重ね取りで乗算）"},
+ {id:"chargewave",school:"blade",rarity:"rare",kanji:"轟",name:"最大溜め衝撃波",desc:"最大溜め強攻撃が前方へ貫通衝撃波（45ダメージ）を放つ。重ね取りで+45ダメージ"},
+ {id:"parrycounter",school:"parry",rarity:"rare",kanji:"反",name:"反撃斬り機構",desc:"パリィ成功時に近くの敵へ28ダメージの反撃斬り。重ね取りで+28ダメージ"},
+ {id:"parryslow",school:"parry",rarity:"epic",kanji:"静",name:"静止歯車",desc:"パリィ成功時に2秒間、敵と敵の飛び道具が45%減速。重ね取りで時間+1秒"},
+ {id:"dashslash",school:"mobility",rarity:"rare",kanji:"駆",name:"疾走刃",desc:"ダッシュ中に触れた敵へ22ダメージ（1回のダッシュで敵ごとに1回）。重ね取りで+22ダメージ"},
+ {id:"dashboost",school:"mobility",rarity:"common",kanji:"勢",name:"噴射後の刃",desc:"ダッシュ後2秒以内の次の近接攻撃ダメージ+45%。重ね取りで+45%"},
+ {id:"aircombo",school:"mobility",rarity:"rare",kanji:"浮",name:"滞空機構",desc:"空中弱攻撃ダメージ+20%、ヒットで落下が止まり短く滞空。重ね取りで+20%"},
+ {id:"lowhp",school:"absorb",rarity:"rare",kanji:"背",name:"背水ボイラー",desc:"HP35%以下で与ダメージ+35%、移動速度+15%。重ね取りで効果が増加"},
+ {id:"gearpower",school:"absorb",rarity:"rare",kanji:"富",name:"歯車圧力変換",desc:"所持歯車50ごとに与ダメージ+5%（最大+30%）。重ね取りで上限+30%"},
+ {id:"rerolldiscount",school:"absorb",rarity:"common",kanji:"値",name:"値切り歯車",desc:"強化リロールの費用-5（最低5）。重ね取りで-5ずつ"},
+ {id:"flaskwave",school:"defense",rarity:"rare",kanji:"爆",name:"爆薬フラスコ",desc:"フラスコ使用時に周囲へ35ダメージの衝撃波を放ち、敵の飛び道具を消す。重ね取りで+35ダメージ"},
+ {id:"thermal",school:"element",rarity:"epic",kanji:"熱",name:"熱電爆発",desc:"燃焼中の敵に攻撃が当たると爆発して周囲へ40ダメージ（敵ごとに1秒間隔）。重ね取りで+40ダメージ。燃焼と感電の両方所持時のみ出現"},
+ {id:"frostshatter",school:"element",rarity:"rare",kanji:"砕",name:"凍結粉砕",desc:"鈍足中の敵への弱攻撃ダメージ+30%。最終段で鈍足を解除して追加20ダメージ。重ね取りで効果が増加。冷却蒸気所持時のみ出現"},
+ {id:"parrydrone",school:"drone",rarity:"rare",kanji:"迎",name:"迎撃ドローン",desc:"パリィ成功時に全ドローンが即座に迎撃射撃。重ね取りで迎撃ダメージ+60%。ドローン所持時のみ出現"},
+ {id:"healdrone",school:"drone",rarity:"epic",kanji:"修",name:"修復ドローン",desc:"射撃も行うドローン+1機、8秒ごとにHP3回復。重ね取りで機数+1、回復+3"},
+ {id:"overheat",school:"steam",rarity:"rare",kanji:"炉",name:"過熱機関",desc:"蒸気ゲージ80%以上で蒸気射撃ダメージ+40%、消費-30%。重ね取りでダメージ効果が増加"}
+];
+var RARITY_W={common:62,rare:26,epic:10,legendary:2};
+var RARITY_NAME={common:"通常",rare:"希少",epic:"英雄",legendary:"伝説"};
+/* 伝説枠：英雄強化の一部が伝説として出現し効果1.5倍になる代わりに扱うのではなく、
+   専用に格上げ表示する。実装は epic を legendary として抽選する確率で表現。 */
+
+/* ---------------- ゲーム状態 ---------------- */
+var state="title"; // title / playing / upgrade / paused / settings / help / over
+var overlayReturn="title";
+var G=null, P=null;
+var enemies=[], projs=[], particles=[], floaters=[], zones=[], pickups=[], platforms=[], hazards=[];
+var spawnQueue=[], spawnTimer=0, portal=null, bossRef=null;
+var camX=0, shakeT=0, shakeMag=0, hitstop=0, slowmo=0, flashT=0;
+var announceT=0, floorTime=0, bgSeed=1, droneTimer=0, shieldRegenT=0;
+var best={floor:0,kills:0,time:0}; // セッション内ベスト
+var enemySeq=1;
+
+function defaultStats(){
+  return { atkMul:1, crit:0.05, critDmg:1.6, finisherMul:1, atkSpeed:1, execute:0,
+    shotMul:1, energyMax:100, energyRegen:16, pierce:0, explode:0, steamTrail:0, specialMul:1, shotSpeed:1,
+    speedMul:1, dashCd:1.1, dashCharges:1, airJumps:0, jumpMul:1, airControl:1,
+    maxHp:100, dmgReduce:0, shieldMax:0, flaskMax:3, flaskHeal:40, iframeMul:1,
+    lifesteal:0, killHeal:0, gearMul:1, parryHeal:0,
+    burn:0, shock:0, freeze:0, drones:0, droneMul:1, droneRate:1.2,
+    parryWindow:0.22, reflectMul:1, stunMul:1, gaugeMul:1, parryWave:0,
+    combo4:0, comboPower:0, chargeTime:0.9, chargeWave:0,
+    parryCounter:0, parrySlow:0, dashSlash:0, dashBoost:0, airCombo:0,
+    lowHp:0, gearPower:0, rerollDiscount:0, flaskWave:0,
+    thermal:0, frostShatter:0, parryDrone:0, healDrone:0, overheat:0 };
+}
+function schoolCounts(){
+  var c={}; for(var k in SCHOOLS)c[k]=0;
+  for(var id in G.build){ var u=upgradeById(id); if(u)c[u.school]+=G.build[id]; }
+  return c;
+}
+function upgradeById(id){ for(var i=0;i<UPGRADES.length;i++) if(UPGRADES[i].id===id)return UPGRADES[i]; return null; }
+function computeStats(){
+  var s=defaultStats(), b=G.build;
+  function n(id){return b[id]||0}
+  s.atkMul=Math.pow(1.12,n("atk"));
+  s.crit=0.05+0.08*n("crit");
+  s.critDmg=1.6+0.4*n("critdmg");
+  s.finisherMul=1+0.35*n("finisher");
+  s.atkSpeed=1+0.10*n("atkspeed");
+  s.execute=0.5*n("execute");
+  s.shotMul=Math.pow(1.25,n("shotdmg"));
+  s.energyMax=100+25*n("energy"); s.energyRegen=16*Math.pow(1.2,n("energy"));
+  s.pierce=n("pierce"); s.shotSpeed=1+0.15*n("pierce");
+  s.explode=n("explode"); s.steamTrail=n("trail");
+  s.specialMul=1+0.30*n("specialdmg");
+  s.speedMul=Math.pow(1.08,n("speed"));
+  s.dashCd=1.1*Math.pow(0.82,n("dashcd"));
+  s.dashCharges=1+n("dashcharge");
+  s.airJumps=n("doublejump");
+  s.jumpMul=1+0.10*n("jump"); s.airControl=1+0.15*n("jump");
+  s.maxHp=100+20*n("maxhp");
+  s.dmgReduce=Math.min(0.40,0.06*n("reduce"));
+  s.shieldMax=30*n("shield");
+  s.flaskMax=3+n("flask"); s.flaskHeal=40+15*n("flaskheal");
+  s.iframeMul=1+0.4*n("iframe");
+  s.lifesteal=0.03*n("lifesteal"); s.killHeal=2*n("killheal");
+  s.gearMul=1+0.3*n("gears"); s.parryHeal=4*n("parryheal");
+  s.burn=n("burn"); s.shock=n("shock"); s.freeze=n("freeze");
+  s.drones=n("drone"); s.droneMul=Math.pow(1.6,n("dronedmg")); s.droneRate=1.2*Math.pow(0.85,n("dronedmg"));
+  s.parryWindow=0.22*Math.pow(1.4,n("parrywindow"));
+  s.reflectMul=1+0.8*n("reflect"); s.stunMul=1+0.5*n("reflect");
+  s.gaugeMul=1+0.25*n("gauge"); s.parryWave=25*n("parrywave");
+  s.combo4=n("combo4"); s.comboPower=n("combopower");
+  s.chargeTime=Math.max(0.3,0.9*Math.pow(0.75,n("chargespeed")));
+  s.chargeWave=n("chargewave");
+  s.parryCounter=28*n("parrycounter"); s.parrySlow=n("parryslow");
+  s.dashSlash=22*n("dashslash"); s.dashBoost=0.45*n("dashboost");
+  s.airCombo=n("aircombo");
+  s.lowHp=n("lowhp"); s.gearPower=n("gearpower");
+  s.rerollDiscount=5*n("rerolldiscount"); s.flaskWave=35*n("flaskwave");
+  s.thermal=40*n("thermal"); s.frostShatter=n("frostshatter");
+  s.parryDrone=n("parrydrone"); s.healDrone=n("healdrone");
+  s.drones+=s.healDrone;
+  s.overheat=n("overheat");
+  var sc=schoolCounts(); G.syn={};
+  for(var k in SCHOOLS) G.syn[k]=sc[k]>=3;
+  if(G.syn.blade){ s.crit+=0.10; s.critDmg+=0.30; }
+  if(G.syn.drone){ s.droneRate*=0.6; }
+  return s;
+}
+function resetRun(){
+  G={ floor:1, gears:0, kills:0, time:0, build:{}, syn:{}, stats:null,
+      dmgDealt:0, dmgTaken:0, parries:0, maxCombo:0, rerolls:0, seed:(Math.random()*1e9)|0 };
+  G.stats=computeStats();
+  P={ x:180,y:GROUND_Y-64,w:34,h:64,vx:0,vy:0,face:1,hp:G.stats.maxHp,shield:0,
+      energy:G.stats.energyMax,gauge:0,flasks:G.stats.flaskMax,
+      onGround:false,coyote:0,jumpBuf:0,airJumpsLeft:0,wallDir:0,
+      dashT:0,dashDir:1,dashStock:G.stats.dashCharges,dashRecharge:0,
+      atkT:0,atkDur:0,combo:0,comboWindow:0,atkQueued:false,hitSet:{},
+      chargeT:-1,shotCd:0,parryT:0,parryCd:0,parryBuf:0,flaskT:0,iframes:0,dropT:0,
+      dashBoostT:0,dashHitSet:{},boostSwing:false,finisherWaveDone:false,
+      animT:0,hurtT:0,dead:false,deadT:0,comboCount:0,comboResetT:0 };
+  enemies=[];projs=[];particles=[];floaters=[];zones=[];pickups=[];portal=null;bossRef=null;
+  hitstop=0;shakeT=0;flashT=0;camX=0;
+}
+/* ---------------- 階生成 ---------------- */
+function announce(big,sub,dur){
+  document.getElementById("announceBig").textContent=big;
+  document.getElementById("announceSub").textContent=sub||"";
+  document.getElementById("announce").style.opacity="1";
+  announceT=dur||2.2;
+}
+function generateFloor(){
+  var floor=G.floor, theme=themeOf(floor);
+  R=mulberry(G.seed+floor*7919);
+  bgSeed=(G.seed+floor*104729)|0;
+  platforms=[];hazards=[];enemies=[];projs=[];zones=[];pickups=[];portal=null;bossRef=null;
+  floorTime=0; spawnTimer=0.6; G.rerolls=0;
+  /* 足場：ランダム配置（到達可能な高さ差に制限） */
+  var rows=[GROUND_Y-118,GROUND_Y-226,GROUND_Y-334];
+  var nPlat=ri(5,8);
+  for(var i=0;i<nPlat;i++){
+    var row=rows[i%3], w=rr(150,300);
+    var x=rr(60,WORLD_W-60-w);
+    var overlap=false;
+    for(var j=0;j<platforms.length;j++){var q=platforms[j];
+      if(Math.abs(q.y-row)<10&&x<q.x+q.w+40&&x+w>q.x-40)overlap=true;}
+    if(!overlap) platforms.push({x:x,y:row+rr(-14,14),w:w,h:16});
+  }
+  /* 危険物（テーマ依存） */
+  var nHaz=floor<2?1:ri(1,3);
+  for(var h=0;h<nHaz;h++){
+    var hx=rr(240,WORLD_W-340);
+    if(theme.hazard==="steam") hazards.push({type:"steam",x:hx,y:GROUND_Y,w:56,phase:rr(0,3),cycle:3.4});
+    else if(theme.hazard==="lava") hazards.push({type:"lava",x:hx,y:GROUND_Y,w:rr(110,180),phase:rr(0,9)});
+    else if(theme.hazard==="electric") hazards.push({type:"electric",x:hx,y:GROUND_Y,w:70,phase:rr(0,3),cycle:3.0});
+    else if(theme.hazard==="spikes") hazards.push({type:"spikes",x:hx,y:GROUND_Y,w:rr(90,150),phase:0});
+    else if(theme.hazard==="wind") hazards.push({type:"wind",x:hx,y:GROUND_Y,w:90,phase:rr(0,3),cycle:4.2,dir:R()<0.5?-1:1});
+  }
+  /* プレイヤー配置 */
+  P.x=150;P.y=GROUND_Y-P.h;P.vx=0;P.vy=0;P.face=1;P.dashT=0;P.atkT=0;P.chargeT=-1;P.iframes=Math.max(P.iframes,0.5);
+  camX=0;
+  R=Math.random;
+  if(floor%5===0){
+    spawnQueue=[];
+    var bossIdx=(Math.floor(floor/5)-1)%BOSSES.length;
+    var cycle=Math.floor((Math.floor(floor/5)-1)/BOSSES.length);
+    bossRef=makeBoss(BOSSES[bossIdx],cycle);
+    enemies.push(bossRef);
+    announce("警告",bossRef.name+" が現れた",2.6);
+    SFX.boss();
+  }else{
+    var count=Math.min(4+Math.ceil(floor*0.5),15);
+    spawnQueue=[];
+    for(var c=0;c<count;c++) spawnQueue.push(rollEnemyType(theme,floor));
+    announce(floor+" 階",theme.name,1.8);
+  }
+  updateHUD(true);
+}
+function rollEnemyType(theme,floor){
+  var total=0,pool=[];
+  for(var t in theme.weights){
+    if(ENEMY_DEF[t].unlock<=floor){ pool.push([t,theme.weights[t]]); total+=theme.weights[t]; }
+  }
+  var roll=R()*total;
+  for(var i=0;i<pool.length;i++){ roll-=pool[i][1]; if(roll<=0)return pool[i][0]; }
+  return "automaton";
+}
+function scaleHp(floor){ return 1+0.45*Math.log2(Math.max(1,floor)); }
+function scaleDmg(floor){ return 1+0.20*Math.log2(Math.max(1,floor)); }
+function scaleSpd(floor){ return 1+Math.min(0.35,0.05*Math.log2(Math.max(1,floor))); }
+
+function makeEnemy(type,x,y){
+  var d=ENEMY_DEF[type], floor=G.floor;
+  var elite=false, affix=null;
+  if(floor>=3&&type!=="mini"&&R()<Math.min(0.06+floor*0.006,0.28)){ elite=true; affix=pick(AFFIXES); }
+  var hp=d.hp*scaleHp(floor)*(elite?2.2:1);
+  var e={ id:enemySeq++, type:type, name:d.name, x:x,y:y,w:d.w*(elite?1.18:1),h:d.h*(elite?1.18:1),
+    vx:0,vy:0,face:-1,hp:hp,maxhp:hp,dmg:d.dmg*scaleDmg(floor)*(elite?1.25:1),
+    speed:d.speed*scaleSpd(floor)*(elite?1.08:1), gears:d.gears*(elite?4:1),
+    elite:elite,affix:affix,state:"spawn",t:0.75,atkCd:rr(0.5,1.3),flash:0,stun:0,
+    burnT:0,burnDps:0,freezeT:0,shieldHp:(affix&&affix.id==="armored")?hp*0.35:0,
+    seed:R()*100,homeX:x,homeY:y,onGround:false,phase:1,patternT:2,buffT:0,dead:false,
+    aimX:0,aimY:0,tx:0,ty:0 };
+  if(affix&&affix.id==="swift") e.speed*=1.35;
+  return e;
+}
+function makeBoss(def,cycle){
+  var floor=G.floor;
+  var hp=def.hp*(1+0.35*Math.log2(Math.max(1,floor/5)))*(1+cycle*0.55);
+  var e={ id:enemySeq++, type:"boss", bossId:def.id, name:def.name+(cycle>0?" ・"+(cycle+1)+"巡目":""),
+    x:WORLD_W-360,y:GROUND_Y-def.h,w:def.w,h:def.h,vx:0,vy:0,face:-1,
+    hp:hp,maxhp:hp,dmg:def.dmg*scaleDmg(floor)*(1+cycle*0.18),speed:def.speed*(1+cycle*0.07),
+    gears:60+floor*2,elite:false,affix:null,state:"spawn",t:1.2,atkCd:1.6,flash:0,stun:0,
+    burnT:0,burnDps:0,freezeT:0,shieldHp:0,seed:R()*100,homeX:WORLD_W-360,homeY:GROUND_Y-def.h,
+    onGround:true,phase:1,patternT:2.2,buffT:0,dead:false,aimX:0,aimY:0,tx:0,ty:0,
+    color:def.color,accent:def.accent,cycle:cycle };
+  return e;
+}
+function spawnPoint(type){
+  for(var tries=0;tries<24;tries++){
+    var x=rr(90,WORLD_W-130);
+    if(Math.abs(x-P.x)<300) continue;
+    if(type==="drone") return {x:x,y:rr(150,300)};
+    if(type==="turret"&&platforms.length&&R()<0.6){
+      var pl=pick(platforms); return {x:clamp(pl.x+rr(10,pl.w-50),60,WORLD_W-100),y:pl.y-52};
+    }
+    return {x:x,y:GROUND_Y-ENEMY_DEF[type].h};
+  }
+  return {x:P.x<WORLD_W/2?WORLD_W-200:120,y:GROUND_Y-ENEMY_DEF[type].h};
+}
+function updateSpawning(dt){
+  if(!spawnQueue.length) return;
+  var cap=Math.min(4+Math.floor(G.floor/5),7);
+  var alive=enemies.filter(function(e){return !e.dead}).length;
+  spawnTimer-=dt;
+  if(alive<cap&&spawnTimer<=0){
+    spawnTimer=0.55;
+    var type=spawnQueue.shift(), pt=spawnPoint(type);
+    var e=makeEnemy(type,pt.x,pt.y);
+    enemies.push(e);
+    burst(pt.x+e.w/2,pt.y+e.h/2,14,"#c9973f",160,0.5,3);
+    burst(pt.x+e.w/2,pt.y+e.h/2,10,"#d8e6e2",90,0.7,4);
+  }
+}
+
+/* ---------------- パーティクル・表示 ---------------- */
+function burst(x,y,n,color,speed,life,size){
+  for(var i=0;i<n;i++){
+    if(particles.length>380) return;
+    var a=R()*Math.PI*2, sp=rr(0.25,1)*(speed||160);
+    particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:rr(0.5,1)*(life||0.5),
+      maxLife:life||0.5,color:color,size:rr(0.6,1.4)*(size||3),grav:320});
+  }
+}
+function steamPuff(x,y,n,spread){
+  for(var i=0;i<(n||6);i++){
+    if(particles.length>380) return;
+    particles.push({x:x+rr(-spread,spread),y:y+rr(-6,6),vx:rr(-24,24),vy:rr(-90,-40),
+      life:rr(0.5,1.1),maxLife:1.1,color:"rgba(216,230,226,0.5)",size:rr(5,11),grav:-60,steam:true});
+  }
+}
+function floater(x,y,text,color,big){
+  if(!settings.dmgNum&&!big) return;
+  floaters.push({x:x+rr(-8,8),y:y,vy:-72,life:0.85,text:text,color:color||"#f3e7cf",big:!!big});
+  if(floaters.length>60) floaters.shift();
+}
+function addShake(mag,dur){ if(!settings.shake)return; shakeMag=Math.max(shakeMag,mag); shakeT=Math.max(shakeT,dur||0.25); }
+function addHitstop(t){ hitstop=Math.max(hitstop,t); }
+
+/* ---------------- ダメージ処理 ---------------- */
+function healPlayer(amount,allowShieldConvert){
+  if(P.dead) return;
+  var before=P.hp;
+  P.hp=Math.min(G.stats.maxHp,P.hp+amount);
+  var over=amount-(P.hp-before);
+  if(over>0&&allowShieldConvert&&G.syn.absorb&&G.stats.shieldMax>0){
+    P.shield=Math.min(G.stats.shieldMax,P.shield+over);
+  }
+  if(P.hp>before) floater(P.x+P.w/2,P.y-8,"+"+Math.round(P.hp-before),"#8fd47a");
+}
+function gainGauge(amount){ P.gauge=clamp(P.gauge+amount*G.stats.gaugeMul,0,100); }
+function parrySuccess(attacker,proj){
+  G.parries++;
+  /* 成功した瞬間に硬直／クールダウンをリセット：即座に次のパリィが可能。
+     受付時間自体は残すので、同フレームの次の攻撃も受け止められる。
+     失敗時はこのリセットが起きないため、連打で無敵化はしない。 */
+  P.parryCd=0;
+  P.parryT=Math.max(P.parryT,0.08);
+  gainGauge(26);
+  if(G.stats.parrySlow>0) slowmo=Math.max(slowmo,1+G.stats.parrySlow);
+  if(G.stats.parryCounter>0){
+    var ct=(attacker&&!attacker.dead)?attacker:nearestEnemy(P.x+P.w/2,P.y+30,300);
+    if(ct){
+      burst(ct.x+ct.w/2,ct.y+ct.h/2,16,"#ffe9a8",280,0.4,4);
+      damageEnemy(ct,G.stats.parryCounter*G.stats.atkMul,
+        {fromPlayer:true,canCrit:true,source:"parry",fromX:P.x+P.w/2,
+         kb:(ct.x<P.x?-1:1)*300,gauge:0});
+    }
+  }
+  if(G.stats.parryDrone>0&&G.stats.drones>0)
+    fireDrones(1+0.6*(G.stats.parryDrone-1));
+  if(G.stats.parryHeal>0) healPlayer(G.stats.parryHeal,true);
+  SFX.parry(); addHitstop(0.09); addShake(3,0.15);
+  burst(P.x+P.w/2+P.face*22,P.y+30,18,"#ffe9a8",240,0.4,3);
+  floater(P.x+P.w/2,P.y-16,"パリィ！","#ffe9a8",true);
+  if(!settings.flashReduce) flashT=Math.max(flashT,0.08);
+  var wave=G.stats.parryWave+(G.syn.parry?25:0);
+  if(wave>0){
+    burst(P.x+P.w/2,P.y+32,26,"#d8e6e2",300,0.45,4);
+    enemies.forEach(function(e){
+      if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<150*150)
+        damageEnemy(e,wave,{kb:(e.x<P.x?-1:1)*260,source:"parry"});
+    });
+  }
+  if(attacker&&!attacker.dead){
+    attacker.stun=Math.max(attacker.stun,(attacker.type==="boss"?0.9:2.2)*G.stats.stunMul);
+    attacker.state="stun"; attacker.t=attacker.stun; attacker.vx=-attacker.face*140;
+  }
+  if(proj){
+    proj.owner="player"; proj.dmg=proj.dmg*2.2*G.stats.reflectMul; proj.pierce=2;
+    var t=nearestEnemy(P.x,P.y,900);
+    if(t){ var dx=(t.x+t.w/2)-(P.x+P.w/2),dy=(t.y+t.h/2)-(P.y+30),m=Math.hypot(dx,dy)||1;
+      proj.vx=dx/m*640; proj.vy=dy/m*640; }
+    else { proj.vx=P.face*640; proj.vy=0; }
+    proj.life=1.4;
+  }
+}
+function damagePlayer(amount,opts){
+  opts=opts||{};
+  if(P.dead||state!=="playing") return false;
+  /* パリィ判定 */
+  if(P.parryT>0&&!opts.unparryable){ parrySuccess(opts.attacker||null,opts.proj||null); return false; }
+  if(P.dashT>0||P.iframes>0) return false;
+  var dmg=amount*(1-G.stats.dmgReduce);
+  shieldRegenT=5;
+  if(P.shield>0){
+    var absorbed=Math.min(P.shield,dmg);
+    P.shield-=absorbed; dmg-=absorbed;
+    burst(P.x+P.w/2,P.y+30,8,"#9fd4e8",150,0.35,3);
+    if(P.shield<=0&&absorbed>0&&G.syn.defense){
+      burst(P.x+P.w/2,P.y+32,30,"#9fd4e8",320,0.5,4); SFX.explode();
+      enemies.forEach(function(e){
+        if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<170*170)
+          damageEnemy(e,30,{kb:(e.x<P.x?-1:1)*320,source:"shield"});
+      });
+    }
+    if(dmg<=0){ P.iframes=0.35; return true; }
+  }
+  P.hp-=dmg; G.dmgTaken+=dmg;
+  P.iframes=0.9*G.stats.iframeMul; P.hurtT=0.3; P.chargeT=-1;
+  P.vx=(opts.kbDir||1)*300; if(P.onGround)P.vy=-240;
+  P.comboCount=0;
+  SFX.hurt(); addShake(6,0.3); addHitstop(0.05);
+  burst(P.x+P.w/2,P.y+32,14,"#c8432b",200,0.5,3);
+  floater(P.x+P.w/2,P.y-10,"-"+Math.round(dmg),"#ff8a70",true);
+  if(!settings.flashReduce) flashT=Math.max(flashT,0.12);
+  if(P.hp<=0){ P.hp=0; P.dead=true; P.deadT=1.6; SFX.die(); addShake(10,0.6);
+    burst(P.x+P.w/2,P.y+32,60,"#e8c476",320,1.0,4); steamPuff(P.x+P.w/2,P.y+32,24,30); }
+  updateHUD();
+  return true;
+}
+function nearestEnemy(x,y,maxDist){
+  var bestE=null,bd=(maxDist||1e9)*(maxDist||1e9);
+  enemies.forEach(function(e){
+    if(e.dead||e.state==="spawn")return;
+    var d=dist2(e.x+e.w/2,e.y+e.h/2,x,y);
+    if(d<bd){bd=d;bestE=e;}
+  });
+  return bestE;
+}
+function damageEnemy(e,amount,opts){
+  opts=opts||{};
+  if(e.dead||e.state==="spawn") return 0;
+  var dmg=amount, crit=false;
+  if(opts.fromPlayer){
+    var st=G.stats;
+    if(st.comboPower>0)
+      dmg*=1+Math.min(0.24*st.comboPower,Math.floor(P.comboCount/10)*0.04*st.comboPower);
+    if(st.lowHp>0&&P.hp/st.maxHp<=0.35) dmg*=1+0.35*st.lowHp;
+    if(st.gearPower>0)
+      dmg*=1+Math.min(0.30*st.gearPower,Math.floor(G.gears/50)*0.05*st.gearPower);
+  }
+  /* 盾騎士の正面装甲 */
+  var fromFront = opts.fromX!==undefined && ((e.face>0&&opts.fromX>e.x+e.w/2)||(e.face<0&&opts.fromX<e.x+e.w/2));
+  if(e.type==="knight"&&fromFront&&e.stun<=0&&opts.source!=="parry"){
+    if(opts.heavy){ dmg*=0.65; e.stun=Math.max(e.stun,1.1); e.state="stun"; e.t=1.1;
+      floater(e.x+e.w/2,e.y-12,"盾崩し！","#ffe9a8",true); }
+    else { dmg*=0.18; burst(e.x+e.w/2+e.face*26,e.y+34,8,"#ffe9a8",180,0.3,3);
+      floater(e.x+e.w/2,e.y-12,"装甲","#b8c4cc"); SFX.hit(); }
+  }
+  if(opts.canCrit&&R()<G.stats.crit){ crit=true; dmg*=G.stats.critDmg; }
+  if(G.stats.execute>0&&e.hp/e.maxhp<0.25) dmg*=(1+G.stats.execute);
+  if(e.shieldHp>0){ var ab=Math.min(e.shieldHp,dmg); e.shieldHp-=ab; dmg-=ab;
+    burst(e.x+e.w/2,e.y+e.h/2,6,"#b8c4cc",140,0.3,3); if(dmg<=0){e.flash=0.08;return ab;} }
+  e.hp-=dmg; e.flash=0.1; G.dmgDealt+=dmg;
+  if(opts.kb&&e.type!=="boss"&&e.type!=="turret") e.vx+=opts.kb*(e.type==="knight"?0.35:1);
+  if(opts.launch&&e.type!=="boss"&&e.type!=="turret") e.vy=Math.min(e.vy,opts.launch);
+  floater(e.x+e.w/2,e.y-6,Math.round(dmg),crit?"#ffe9a8":"#f3e7cf",crit);
+  burst(e.x+e.w/2,e.y+e.h/2,crit?16:8,crit?"#ffe9a8":"#e8a34c",crit?260:170,0.4,3);
+  if(crit)SFX.crit(); else if(opts.source!=="burn"&&opts.source!=="shock")SFX.hit();
+  if(opts.fromPlayer){
+    P.comboCount++; P.comboResetT=2.2; G.maxCombo=Math.max(G.maxCombo,P.comboCount);
+    gainGauge(opts.gauge===undefined?2.2:opts.gauge);
+    if(opts.energy) P.energy=clamp(P.energy+opts.energy,0,G.stats.energyMax);
+    if(G.stats.lifesteal>0) healPlayer(dmg*G.stats.lifesteal,true);
+    applyStatus(e,opts);
+  }
+  if(e.hp<=0) killEnemy(e);
+  return dmg;
+}
+function applyStatus(e,opts){
+  opts=opts||{};
+  var mul=G.syn.element?1.5:1;
+  /* 熱電爆発：燃焼中の敵への命中で爆発（再燃焼の前に判定） */
+  if(G.stats.thermal>0&&e.burnT>0&&e.hp>0&&(e.thermalCd||0)<=0){
+    e.thermalCd=1;
+    explodeAt(e.x+e.w/2,e.y+e.h/2,105,G.stats.thermal*mul,false);
+    if(e.dead)return;
+  }
+  if(G.stats.burn>0){ e.burnT=3; e.burnDps=8*G.stats.burn*mul; }
+  /* 弱攻撃は手数に加え、1回ごとの凍結判定も有利 */
+  if(G.stats.freeze>0&&R()<(opts.light?0.35:0.25)){ e.freezeT=Math.max(e.freezeT,2*mul); }
+  if(G.stats.shock>0){
+    var targets=enemies.filter(function(o){return o!==e&&!o.dead&&o.state!=="spawn"&&
+      dist2(o.x+o.w/2,o.y+o.h/2,e.x+e.w/2,e.y+e.h/2)<230*230})
+      .sort(function(a,b){return dist2(a.x,a.y,e.x,e.y)-dist2(b.x,b.y,e.x,e.y)}).slice(0,2);
+    targets.forEach(function(o){
+      particles.push({x:(e.x+o.x)/2+e.w/2,y:(e.y+o.y)/2,vx:0,vy:0,life:0.16,maxLife:0.16,
+        color:"#a8e0ff",size:5,grav:0,bolt:{x1:e.x+e.w/2,y1:e.y+e.h/2,x2:o.x+o.w/2,y2:o.y+o.h/2}});
+      damageEnemy(o,12*G.stats.shock*mul,{source:"shock"});
+    });
+    if(targets.length) tone(1800,0.1,"sawtooth",0.05,900);
+  }
+}
+function killEnemy(e){
+  if(e.dead)return;
+  e.dead=true; e.hp=0; G.kills++;
+  burst(e.x+e.w/2,e.y+e.h/2,e.type==="boss"?90:30,e.affix?e.affix.color:"#e8a34c",300,0.8,4);
+  steamPuff(e.x+e.w/2,e.y+e.h/2,e.type==="boss"?30:10,24);
+  if(e.type==="boss"){ SFX.explode(); addShake(12,0.7); addHitstop(0.18);
+    announce("守護者撃破",e.name+" を倒した",2.4);
+    P.flasks=Math.min(G.stats.flaskMax,P.flasks+1);
+    floater(P.x+P.w/2,P.y-24,"フラスコ+1","#8fd47a",true);
+    bossRef=null;
+  } else SFX.explode();
+  /* 歯車ドロップ */
+  var g=Math.max(1,Math.round(e.gears*G.stats.gearMul));
+  pickups.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:rr(-70,70),vy:rr(-260,-140),amount:g,t:0});
+  if(G.stats.killHeal>0) healPlayer(G.stats.killHeal,true);
+  if(G.syn.mobility&&P.dashStock<G.stats.dashCharges){ P.dashStock++; }
+  if(e.type==="splitter"){
+    for(var i=0;i<2;i++){
+      var m=makeEnemy("mini",e.x+rr(-20,20),e.y);
+      m.state="chase"; m.t=0; m.vx=(i===0?-1:1)*220; m.vy=-320;
+      enemies.push(m);
+    }
+  }
+  if(e.affix&&e.affix.id==="volatile") explodeAt(e.x+e.w/2,e.y+e.h/2,95,e.dmg*0.9,true);
+  updateHUD();
+}
+function explodeAt(x,y,radius,dmg,hurtPlayerToo){
+  burst(x,y,36,"#f0762e",340,0.6,5); steamPuff(x,y,12,20);
+  SFX.explode(); addShake(7,0.35);
+  zones.push({type:"blast",x:x,y:y,r:radius,t:0.22,maxT:0.22});
+  enemies.forEach(function(e){
+    if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,x,y)<radius*radius)
+      damageEnemy(e,dmg,{kb:(e.x+e.w/2<x?-1:1)*280,source:"explosion",fromPlayer:true});
+  });
+  if(hurtPlayerToo&&dist2(P.x+P.w/2,P.y+32,x,y)<radius*radius)
+    damagePlayer(dmg,{kbDir:P.x+P.w/2<x?-1:1});
+}
+/* ---------------- 物理 ---------------- */
+var GRAV=2100;
+function physics(e,dt,opts){
+  opts=opts||{};
+  if(!opts.fly) e.vy=Math.min(e.vy+GRAV*dt,1150);
+  var prevBottom=e.y+e.h;
+  e.x+=e.vx*dt; e.y+=e.vy*dt;
+  e.wallDir=0;
+  if(e.x<26){e.x=26;e.wallDir=-1;if(e.vx<0)e.vx=0;}
+  if(e.x>WORLD_W-26-e.w){e.x=WORLD_W-26-e.w;e.wallDir=1;if(e.vx>0)e.vx=0;}
+  var wasGround=e.onGround;
+  e.onGround=false; e.standingY=null;
+  if(e.vy>=0&&!(opts.dropT>0)){
+    for(var i=0;i<platforms.length;i++){
+      var pl=platforms[i];
+      if(e.x+e.w>pl.x+4&&e.x<pl.x+pl.w-4&&prevBottom<=pl.y+14&&e.y+e.h>=pl.y){
+        e.y=pl.y-e.h;e.vy=0;e.onGround=true;e.standingY=pl.y;break;
+      }
+    }
+  }
+  if(e.y+e.h>=GROUND_Y){ e.y=GROUND_Y-e.h;e.vy=0;e.onGround=true;e.standingY=GROUND_Y; }
+  if(e.y<40){e.y=40;if(e.vy<0)e.vy=0;}
+  return wasGround;
+}
+function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+
+/* ---------------- プレイヤー ---------------- */
+var prevJumpHeld=false;
+function lightComboMax(){ return G.stats.combo4>0?4:3; }
+function startLightAttack(){
+  var s=G.stats;
+  /* 弱攻撃：17+19+30=66ダメージ／計0.90秒＝約73DPS（持続火力型）。
+     最大溜め強攻撃は88／1.45秒＝約61DPSで、一撃と装甲破壊に寄せる。 */
+  P.combo=(P.comboWindow>0)?(P.combo+1)%lightComboMax():0;
+  var durs=[0.26,0.26,0.38,0.44];
+  P.atkDur=durs[P.combo]/s.atkSpeed; P.atkT=P.atkDur; P.atkKind="light";
+  P.hitSet={}; P.comboWindow=0; P.finisherWaveDone=false;
+  P.boostSwing=P.dashBoostT>0; if(P.boostSwing)P.dashBoostT=0;
+  if(P.onGround) P.vx=P.face*(P.combo>=2?300:230);
+  SFX.swing();
+}
+function startHeavyAttack(chargeRatio){
+  var s=G.stats;
+  P.atkDur=0.55/s.atkSpeed; P.atkT=P.atkDur; P.atkKind="heavy";
+  P.heavyCharge=chargeRatio; P.hitSet={}; P.comboWindow=0;
+  P.boostSwing=P.dashBoostT>0; if(P.boostSwing)P.dashBoostT=0;
+  if(P.onGround)P.vx=P.face*260;
+  SFX.heavy(); steamPuff(P.x+P.w/2,P.y+20,8,16);
+  if(chargeRatio>=0.99&&s.chargeWave>0){
+    projs.push({x:P.x+P.w/2+P.face*40,y:P.y+34,vx:P.face*620,vy:0,r:17,
+      dmg:45*s.chargeWave*s.atkMul,owner:"player",life:0.85,pierce:99,hitSet:{},
+      heavy:true,wave:true,color:"#ffe9a8"});
+    addShake(5,0.22);
+  }
+}
+function playerAttackHitCheck(){
+  if(P.atkT<=0)return;
+  var elapsed=P.atkDur-P.atkT;
+  var windup=P.atkKind==="heavy"?0.10:0.07;
+  if(elapsed<windup||elapsed>windup+0.16)return;
+  var isFinal=P.atkKind==="light"&&P.combo===lightComboMax()-1;
+  var reach=P.atkKind==="heavy"?104:(P.combo>=2?96:82);
+  var box={x:P.face>0?P.x+P.w-8:P.x-reach+8,y:P.y-14,w:reach,h:P.h+26};
+  var s=G.stats;
+  enemies.forEach(function(e){
+    if(e.dead||e.state==="spawn"||P.hitSet[e.id])return;
+    if(!rectsOverlap(box,e))return;
+    P.hitSet[e.id]=true;
+    var dmg,gauge,energy;
+    if(P.atkKind==="heavy"){
+      /* 一撃26〜88。装甲破壊と吹き飛ばしが役割で、ゲージ回収は弱攻撃より鈍い */
+      dmg=(26+62*(P.heavyCharge||0))*s.atkMul*s.finisherMul;
+      gauge=3; energy=0;
+      addHitstop(0.07+P.heavyCharge*0.05); addShake(4+P.heavyCharge*4,0.2);
+    }else{
+      var base=[17,19,30,38*(1+0.35*Math.max(0,s.combo4-1))][P.combo];
+      dmg=base*s.atkMul*(P.combo===2?s.finisherMul:1);
+      /* 手数分のゲージ／蒸気回収。最終段はさらに大きく回収する */
+      gauge=[3.2,3.2,6,9][P.combo];
+      energy=[4,4,8,12][P.combo];
+      if(!P.onGround&&s.airCombo>0){
+        dmg*=1+0.20*s.airCombo;
+        P.vy=Math.min(P.vy,-170); /* 滞空：落下を止めて追撃できる */
+      }
+      if(s.frostShatter>0&&e.freezeT>0){
+        dmg*=1+0.30*s.frostShatter;
+        if(isFinal){ dmg+=20*s.frostShatter*s.atkMul; e.freezeT=0;
+          burst(e.x+e.w/2,e.y+e.h/2,18,"#bfe8f2",240,0.4,3); }
+      }
+      if(isFinal){addHitstop(0.055);addShake(3,0.16);}
+    }
+    if(P.boostSwing) dmg*=1+s.dashBoost;
+    damageEnemy(e,dmg,{fromPlayer:true,canCrit:true,heavy:P.atkKind==="heavy",
+      light:P.atkKind==="light",
+      fromX:P.x+P.w/2,kb:P.face*(P.atkKind==="heavy"?460:210),
+      launch:isFinal?-260:0,gauge:gauge,energy:energy});
+    /* 最終段が当たったら周囲へ小衝撃波（直接当たった敵以外） */
+    if(isFinal&&!P.finisherWaveDone){
+      P.finisherWaveDone=true;
+      zones.push({type:"nova",x:P.x+P.w/2+P.face*30,y:P.y+32,r:145,t:0.3,maxT:0.3});
+      burst(P.x+P.w/2+P.face*40,P.y+32,20,"#d8e6e2",300,0.4,4);
+      enemies.forEach(function(o){
+        if(o.dead||o.state==="spawn"||P.hitSet[o.id])return;
+        if(dist2(o.x+o.w/2,o.y+o.h/2,P.x+P.w/2,P.y+32)<145*145)
+          damageEnemy(o,12*s.atkMul,{fromPlayer:true,light:true,fromX:P.x+P.w/2,
+            kb:(o.x<P.x?-1:1)*240,gauge:0,energy:0});
+      });
+    }
+  });
+}
+/* 左右移動キーの素早い2回押しでダッシュ（A/D・←/→） */
+var lastTapDir=0,lastTapTime=-9;
+function doubleTapDir(){
+  var now=performance.now()/1000,dir=0;
+  if(keysPressed["KeyA"]||keysPressed["ArrowLeft"])dir=-1;
+  else if(keysPressed["KeyD"]||keysPressed["ArrowRight"])dir=1;
+  if(!dir)return 0;
+  var hit=(dir===lastTapDir&&now-lastTapTime<=0.28)?dir:0;
+  lastTapDir=hit?0:dir; lastTapTime=now;
+  return hit;
+}
+function canCancelAttack(){
+  if(P.atkT<=0)return true;
+  var elapsed=P.atkDur-P.atkT;
+  /* 弱攻撃は判定開始後すぐキャンセル可。溜め強攻撃は後半まで拘束される */
+  return P.atkKind==="light"?elapsed>=0.07:elapsed>=P.atkDur*0.65;
+}
+function tryDash(dir){
+  var s=G.stats;
+  if(P.dashStock<=0||P.dashT>0||!canCancelAttack())return false;
+  P.dashStock--; if(P.dashRecharge<=0)P.dashRecharge=s.dashCd;
+  P.dashDir=dir; P.face=dir;
+  if(P.atkKind==="light"&&P.atkT>0)P.comboWindow=0.7; /* コンボ段階を保持 */
+  P.dashT=0.18; P.atkT=0; P.chargeT=-1; P.dashHitSet={};
+  P.dashBoostT=2;
+  SFX.dash(); steamPuff(P.x+P.w/2,P.y+40,10,14);
+  return true;
+}
+function startParry(){
+  if(P.atkKind==="light"&&P.atkT>0)P.comboWindow=0.7;
+  P.parryT=G.stats.parryWindow; P.parryCd=0.55; P.parryBuf=0; P.atkT=0;
+  tone(520,0.08,"triangle",0.05,760);
+}
+function updatePlayer(dt){
+  var s=G.stats;
+  P.animT+=dt;
+  if(P.dead){ P.deadT-=dt; physics(P,dt); if(P.deadT<=0) gameOver(); return; }
+  /* タイマー類 */
+  P.coyote-=dt;P.jumpBuf-=dt;P.iframes-=dt;P.hurtT-=dt;P.shotCd-=dt;P.parryCd-=dt;
+  P.parryT-=dt;P.parryBuf-=dt;P.dashBoostT-=dt;
+  P.dropT-=dt;P.comboWindow-=dt;P.comboResetT-=dt;
+  if(P.comboResetT<=0)P.comboCount=0;
+  if(P.flaskT>0)P.flaskT-=dt;
+  P.energy=clamp(P.energy+s.energyRegen*dt,0,s.energyMax);
+  shieldRegenT-=dt;
+  if(s.shieldMax>0&&shieldRegenT<=0&&P.shield<s.shieldMax)
+    P.shield=Math.min(s.shieldMax,P.shield+6*dt);
+  /* ダッシュ回復 */
+  if(P.dashStock<s.dashCharges){
+    P.dashRecharge-=dt;
+    if(P.dashRecharge<=0){P.dashStock++;P.dashRecharge=s.dashCd;}
+  }
+  var move=(actDown("right")?1:0)-(actDown("left")?1:0);
+  var busy=P.atkT>0||P.flaskT>0;
+  /* 入力バッファ */
+  if(actPressed("jump"))P.jumpBuf=0.13;
+  if(actPressed("attack")){
+    if(P.atkT<=0&&P.chargeT<0) startLightAttack();
+    else if(P.atkT>0&&(P.atkDur-P.atkT)>P.atkDur*0.35) P.atkQueued=true;
+  }
+  /* 溜め強攻撃 */
+  if(actPressed("heavy")&&P.atkT<=0&&P.chargeT<0){ P.chargeT=0; }
+  if(P.chargeT>=0){
+    if(actDown("heavy")){
+      P.chargeT=Math.min(P.chargeT+dt,s.chargeTime);
+      if(R()<0.5)steamPuff(P.x+P.w/2+P.face*24,P.y+26,1,8);
+    }else{
+      var ratio=P.chargeT/s.chargeTime; P.chargeT=-1;
+      startHeavyAttack(ratio);
+    }
+  }
+  /* パリィ：成功でクールダウンが消えるため、受付中でも押し直せば即再発動。
+     成功直前／直後の入力はバッファされ、成功した次のフレームに再発動する。
+     失敗時はバッファがクールダウン明け前に切れるので連打無敵にはならない。 */
+  if(actPressed("parry")){
+    if(P.chargeT<0&&canCancelAttack()&&P.parryCd<=0) startParry();
+    else P.parryBuf=0.18;
+  }else if(P.parryBuf>0&&P.chargeT<0&&canCancelAttack()&&P.parryCd<=0){
+    startParry();
+  }
+  /* 蒸気射撃 */
+  if(actPressed("shot")&&P.shotCd<=0){
+    var overheated=s.overheat>0&&P.energy>=s.energyMax*0.8;
+    var shotCost=overheated?18*0.7:18;
+    if(P.energy>=shotCost){
+      P.energy-=shotCost; P.shotCd=0.28;
+      projs.push({x:P.x+P.w/2+P.face*26,y:P.y+26,vx:P.face*720*s.shotSpeed,vy:0,r:9,
+        dmg:14*s.shotMul*(overheated?1+0.40*s.overheat:1),owner:"player",life:1.1,pierce:s.pierce,hitSet:{},
+        explosive:s.explode>0||G.syn.steam,explMul:s.explode>0?0.6:0.35,color:"#bfe8f2"});
+      steamPuff(P.x+P.w/2+P.face*30,P.y+26,5,6);
+      if(!P.onGround)P.vx-=P.face*40;
+      SFX.shot();
+    }else{ floater(P.x+P.w/2,P.y-12,"蒸気不足","#9fd4e8"); tone(200,0.1,"square",0.05,140); }
+  }
+  /* 必殺技 */
+  if(actPressed("special")){
+    if(P.gauge>=100){
+      P.gauge=0; P.iframes=Math.max(P.iframes,1.0);
+      SFX.special(); addShake(11,0.55); addHitstop(0.12);
+      if(!settings.flashReduce)flashT=Math.max(flashT,0.22);
+      burst(P.x+P.w/2,P.y+32,80,"#ffe9a8",460,0.8,5);
+      steamPuff(P.x+P.w/2,P.y+32,30,60);
+      zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:350,t:0.45,maxT:0.45});
+      projs=projs.filter(function(pr){return pr.owner==="player"});
+      enemies.forEach(function(e){
+        if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<370*370)
+          damageEnemy(e,95*s.specialMul*s.atkMul,{fromPlayer:true,canCrit:true,heavy:true,
+            fromX:P.x+P.w/2,kb:(e.x<P.x?-1:1)*460,launch:-320,gauge:0});
+      });
+      announce("蒸気解放・機関砲哮","",1.1);
+    }else floater(P.x+P.w/2,P.y-12,"ゲージ不足","#e0a83c");
+  }
+  /* フラスコ */
+  if(actPressed("flask")&&P.flaskT<=0){
+    if(P.flasks>0&&(P.hp<s.maxHp||s.flaskWave>0)){
+      P.flasks--; P.flaskT=0.5; healPlayer(s.flaskHeal,true);
+      SFX.flask(); burst(P.x+P.w/2,P.y+20,16,"#8fd47a",130,0.7,3);
+      if(s.flaskWave>0){
+        zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:175,t:0.35,maxT:0.35});
+        projs=projs.filter(function(pr){return pr.owner==="player"});
+        enemies.forEach(function(e){
+          if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<175*175)
+            damageEnemy(e,s.flaskWave*s.atkMul,{fromPlayer:true,fromX:P.x+P.w/2,
+              kb:(e.x<P.x?-1:1)*340,gauge:0});
+        });
+        addShake(4,0.2);
+      }
+    }else if(P.flasks<=0) floater(P.x+P.w/2,P.y-12,"フラスコなし","#c9b18c");
+  }
+  /* ダッシュ：Iキー（補助Shift/E）または移動キーの素早い2回押し */
+  var tapDir=doubleTapDir();
+  if(tapDir) tryDash(tapDir);
+  else if(actPressed("dash")) tryDash(move!==0?move:P.face);
+  /* 移動 */
+  var speed=295*s.speedMul*(s.lowHp>0&&P.hp/s.maxHp<=0.35?1+0.15*s.lowHp:1);
+  if(P.dashT>0){
+    P.dashT-=dt; P.vx=P.dashDir*800; P.vy=0;
+    if(s.dashSlash>0){
+      var dbox={x:P.x-14,y:P.y-8,w:P.w+28,h:P.h+16};
+      enemies.forEach(function(e){
+        if(e.dead||e.state==="spawn"||P.dashHitSet[e.id]||!rectsOverlap(dbox,e))return;
+        P.dashHitSet[e.id]=true;
+        damageEnemy(e,s.dashSlash*s.atkMul,{fromPlayer:true,canCrit:true,light:true,
+          fromX:P.x+P.w/2,kb:P.dashDir*260,gauge:1.5,energy:2});
+      });
+    }
+    if(R()<0.8)particles.push({x:P.x+P.w/2,y:P.y+rr(8,56),vx:-P.dashDir*60,vy:rr(-20,20),
+      life:0.3,maxLife:0.3,color:"rgba(216,230,226,0.65)",size:rr(4,8),grav:0,steam:true});
+    if(s.steamTrail>0) zones.push({type:"steamTrail",x:P.x+P.w/2,y:P.y+34,r:44,t:1.1,maxT:1.1,dps:30*s.steamTrail,tick:0});
+  }else if(P.chargeT>=0||P.flaskT>0){
+    P.vx=lerp(P.vx,move*speed*0.25,1-Math.pow(0.001,dt));
+  }else if(busy&&P.onGround){
+    P.vx=lerp(P.vx,0,1-Math.pow(0.0001,dt));
+  }else{
+    var accel=P.onGround?14:8*s.airControl;
+    P.vx=lerp(P.vx,move*speed,1-Math.exp(-accel*dt));
+    if(move!==0&&P.atkT<=0)P.face=move;
+  }
+  /* ジャンプ／壁蹴り／すり抜け */
+  var jumpHeld=actDown("jump");
+  if(P.jumpBuf>0&&P.dashT<=0){
+    if(actDown("down")&&P.onGround&&P.standingY!==null&&P.standingY<GROUND_Y-4){
+      P.dropT=0.28; P.y+=6; P.vy=80; P.jumpBuf=0; P.onGround=false;
+    }else if(P.onGround||P.coyote>0){
+      P.vy=-880*s.jumpMul; P.onGround=false; P.coyote=0; P.jumpBuf=0;
+      P.airJumpsLeft=s.airJumps; SFX.jump(); steamPuff(P.x+P.w/2,P.y+P.h,6,16);
+    }else if(P.wallDir!==0){
+      P.vy=-840*s.jumpMul; P.vx=-P.wallDir*430; P.face=-P.wallDir; P.jumpBuf=0;
+      SFX.jump(); burst(P.x+(P.wallDir>0?P.w:0),P.y+40,10,"#e8c476",160,0.35,3);
+    }else if(P.airJumpsLeft>0){
+      P.airJumpsLeft--; P.vy=-800*s.jumpMul; P.jumpBuf=0;
+      SFX.jump(); steamPuff(P.x+P.w/2,P.y+P.h,12,20);
+      burst(P.x+P.w/2,P.y+P.h,10,"#d8e6e2",180,0.35,3);
+    }
+  }
+  if(!jumpHeld&&prevJumpHeld&&P.vy<-300)P.vy=-300; // 可変ジャンプ
+  prevJumpHeld=jumpHeld;
+  /* 壁ずり */
+  var wasGround=P.onGround;
+  physics(P,dt,{dropT:P.dropT});
+  if(!P.onGround&&P.wallDir!==0&&move===P.wallDir&&P.vy>190)P.vy=190;
+  if(P.onGround){
+    P.coyote=0.11; P.airJumpsLeft=s.airJumps;
+    if(!wasGround&&P.vy===0)steamPuff(P.x+P.w/2,P.y+P.h,4,14);
+  }
+  /* 攻撃進行 */
+  if(P.atkT>0){
+    P.atkT-=dt;
+    playerAttackHitCheck();
+    if(P.atkT<=0){
+      P.comboWindow=0.55;
+      if(P.atkQueued){P.atkQueued=false;startLightAttack();}
+    }
+  }
+  /* 昇降機 */
+  if(portal&&!P.dead){
+    var pcx=P.x+P.w/2;
+    if(Math.abs(pcx-portal.x)<52&&P.y+P.h>GROUND_Y-130){
+      portal=null; openUpgrade();
+    }
+  }
+}
+/* ---------------- 敵AI ---------------- */
+function enemyFacePlayer(e){ e.face=(P.x+P.w/2>e.x+e.w/2)?1:-1; }
+function playerDist(e){ return Math.abs((P.x+P.w/2)-(e.x+e.w/2)); }
+function meleeStrike(e,reach,dmgMul){
+  var box={x:e.face>0?e.x+e.w-6:e.x-reach+6,y:e.y-10,w:reach,h:e.h+20};
+  var pbox={x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6};
+  if(rectsOverlap(box,pbox))
+    damagePlayer(e.dmg*(dmgMul||1),{attacker:e,kbDir:e.face});
+  burst(e.x+e.w/2+e.face*(reach*0.7),e.y+e.h/2,7,"#d8e6e2",170,0.25,3);
+}
+function fireProj(e,tx,ty,speed,dmg,opts){
+  opts=opts||{};
+  var dx=tx-(e.x+e.w/2),dy=ty-(e.y+e.h/2),m=Math.hypot(dx,dy)||1;
+  projs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:dx/m*speed,vy:dy/m*speed,r:opts.r||8,
+    dmg:dmg,owner:"enemy",life:opts.life||2.4,pierce:0,hitSet:{},from:e,
+    color:opts.color||"#f0a868",grav:opts.grav||0});
+}
+function updateEnemy(e,dt){
+  if(e.dead)return;
+  e.flash-=dt; e.atkCd-=dt; if(e.thermalCd>0)e.thermalCd-=dt;
+  if(e.buffT>0)e.buffT-=dt;
+  if(e.burnT>0){
+    e.burnT-=dt; e.burnTick=(e.burnTick||0)-dt;
+    if(R()<0.4)particles.push({x:e.x+rr(0,e.w),y:e.y+rr(0,e.h),vx:rr(-20,20),vy:rr(-90,-40),
+      life:0.35,maxLife:0.35,color:"#f0762e",size:4,grav:-100});
+    if(e.burnTick<=0){e.burnTick=0.5;damageEnemy(e,e.burnDps*0.5,{source:"burn"});if(e.dead)return;}
+  }
+  if(e.affix&&e.affix.id==="regen"&&e.state!=="spawn")
+    e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.012*dt);
+  if(e.state==="spawn"){ e.t-=dt; if(e.t<=0){e.state="chase";} return; }
+  if(e.stun>0){
+    e.stun-=dt; e.vx=lerp(e.vx,0,1-Math.exp(-6*dt));
+    if(e.type!=="drone")physics(e,dt);
+    if(e.stun<=0)e.state="chase";
+    return;
+  }
+  var slow=e.freezeT>0?0.5:1;
+  if(e.freezeT>0)e.freezeT-=dt;
+  var spd=e.speed*slow*(e.buffT>0?1.25:1);
+  var d=playerDist(e), dy=(P.y+P.h/2)-(e.y+e.h/2);
+  e.t-=dt;
+  switch(e.type){
+    case "automaton": case "mini": case "splitter": {
+      if(e.state==="chase"){
+        enemyFacePlayer(e);
+        if(e.type==="splitter"||e.type==="mini"){
+          if(e.onGround){ e.vx=e.face*spd; if(R()<dt*1.6)e.vy=-520; }
+        }else e.vx=e.face*spd;
+        var range=e.type==="splitter"?86:76;
+        if(d<range&&Math.abs(dy)<70&&e.atkCd<=0){e.state="windup";e.t=e.type==="mini"?0.34:0.45;e.vx=0;}
+      }else if(e.state==="windup"){
+        e.vx=0;
+        if(e.t<=0){ meleeStrike(e,e.type==="splitter"?84:78,1); SFX.swing();
+          e.state="recover";e.t=0.55;e.atkCd=1.05; }
+      }else if(e.state==="recover"){ e.vx=0; if(e.t<=0)e.state="chase"; }
+      physics(e,dt); break;
+    }
+    case "imp": {
+      if(e.state==="chase"){
+        enemyFacePlayer(e); e.vx=e.face*spd;
+        if(e.onGround&&R()<dt*2)e.vy=-430;
+        if(d<78&&Math.abs(dy)<80){e.state="fuse";e.t=0.68;e.vx=0;}
+      }else if(e.state==="fuse"){
+        e.vx=0;
+        if(R()<0.6)steamPuff(e.x+e.w/2,e.y+6,2,10);
+        if(Math.floor(e.t*10)%2===0)tone(1200,0.04,"square",0.03,1200);
+        if(e.t<=0){ e.dead=true;G.kills++;
+          explodeAt(e.x+e.w/2,e.y+e.h/2,108,e.dmg,true); return; }
+      }
+      physics(e,dt); break;
+    }
+    case "knight": {
+      if(e.state==="chase"){
+        enemyFacePlayer(e); e.vx=e.face*spd;
+        if(d<96&&Math.abs(dy)<80&&e.atkCd<=0){e.state="windup";e.t=0.55;e.vx=0;}
+        else if(d>230&&d<470&&Math.abs(dy)<60&&e.atkCd<=-0.6){e.state="chargeWind";e.t=0.62;e.vx=0;}
+      }else if(e.state==="windup"){
+        if(e.t<=0){meleeStrike(e,96,1.1);SFX.heavy();e.state="recover";e.t=0.7;e.atkCd=1.3;}
+      }else if(e.state==="chargeWind"){
+        enemyFacePlayer(e);
+        if(e.t<=0){e.state="charging";e.t=0.5;SFX.dash();}
+      }else if(e.state==="charging"){
+        e.vx=e.face*540*slow;
+        if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+          damagePlayer(e.dmg*0.9,{attacker:e,kbDir:e.face});
+        if(e.t<=0||e.wallDir!==0){e.state="recover";e.t=0.85;e.atkCd=1.6;e.vx=0;}
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "lancer": {
+      if(e.state==="chase"){
+        enemyFacePlayer(e);
+        var want=270;
+        e.vx=e.face*spd*(d>want+30?1:(d<want-40?-0.8:0));
+        if(e.atkCd<=0&&d>130&&d<520&&Math.abs(dy)<90){e.state="windup";e.t=0.6;e.vx=0;}
+        else if(d<80&&e.atkCd<=0){e.state="windup";e.t=0.42;e.vx=0;}
+      }else if(e.state==="windup"){
+        enemyFacePlayer(e);
+        if(e.t<=0){e.state="charging";e.t=0.4;SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,8,16);}
+      }else if(e.state==="charging"){
+        e.vx=e.face*700*slow;
+        var tip={x:e.face>0?e.x+e.w:e.x-44,y:e.y+18,w:44,h:30};
+        if(rectsOverlap(tip,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+          damagePlayer(e.dmg,{attacker:e,kbDir:e.face});
+        if(e.t<=0||e.wallDir!==0){e.state="recover";e.t=0.9;e.atkCd=1.7;e.vx=0;}
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "turret": {
+      enemyFacePlayer(e); e.vx=0;
+      if(e.state==="chase"){
+        if(e.atkCd<=0){e.state="aim";e.t=0.85;e.aimX=P.x+P.w/2;e.aimY=P.y+30;}
+      }else if(e.state==="aim"){
+        /* 照準はゆっくり追尾するので動き続ければ外せる */
+        e.aimX=lerp(e.aimX,P.x+P.w/2,1-Math.exp(-2.2*dt));
+        e.aimY=lerp(e.aimY,P.y+30,1-Math.exp(-2.2*dt));
+        if(e.t<=0){ fireProj(e,e.aimX,e.aimY,760,e.dmg,{r:7,color:"#ffe9a8"});
+          SFX.shot(); e.state="recover";e.t=0.4;e.atkCd=2.1; }
+      }else if(e.state==="recover"&&e.t<=0)e.state="chase";
+      physics(e,dt); break;
+    }
+    case "drone": {
+      if(e.state==="chase"){
+        var tx=P.x+P.w/2+Math.sin(floorTime*1.3+e.seed)*230;
+        var ty=Math.max(110,P.y-190+Math.sin(floorTime*2.4+e.seed)*36);
+        e.vx=lerp(e.vx,clamp((tx-(e.x+e.w/2))*2.4,-spd*1.5,spd*1.5),1-Math.exp(-3*dt));
+        e.vy=lerp(e.vy,clamp((ty-(e.y+e.h/2))*2.4,-spd,spd),1-Math.exp(-3*dt));
+        enemyFacePlayer(e);
+        if(e.atkCd<=0&&d<460){e.state="windup";e.t=0.52;e.vx*=0.2;e.vy*=0.2;}
+      }else if(e.state==="windup"){
+        e.aimX=P.x+P.w/2;e.aimY=P.y+30;enemyFacePlayer(e);
+        if(e.t<=0){
+          var dx=e.aimX-(e.x+e.w/2),dyy=e.aimY-(e.y+e.h/2),m=Math.hypot(dx,dyy)||1;
+          e.vx=dx/m*580*slow;e.vy=dyy/m*580*slow;e.state="dive";e.t=0.62;SFX.dash();
+        }
+      }else if(e.state==="dive"){
+        if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+          damagePlayer(e.dmg,{attacker:e,kbDir:e.vx>0?1:-1});
+        if(e.t<=0||e.y+e.h>=GROUND_Y-2){e.state="recover";e.t=0.8;e.atkCd=1.9;}
+      }else if(e.state==="recover"){
+        e.vy=lerp(e.vy,-170,1-Math.exp(-4*dt));e.vx=lerp(e.vx,0,1-Math.exp(-3*dt));
+        if(e.t<=0)e.state="chase";
+      }
+      e.x+=e.vx*dt;e.y+=e.vy*dt;
+      e.x=clamp(e.x,26,WORLD_W-26-e.w);e.y=clamp(e.y,50,GROUND_Y-e.h);
+      if(e.y+e.h>=GROUND_Y-1&&e.state==="dive"){e.state="recover";e.t=0.8;e.atkCd=1.9;}
+      break;
+    }
+    case "artillerist": {
+      if(e.state==="chase"){
+        enemyFacePlayer(e);
+        e.vx=d<300?-e.face*spd:(d>560?e.face*spd*0.7:0);
+        if(e.atkCd<=0){e.state="cast";e.t=0.72;e.vx=0;}
+      }else if(e.state==="cast"){
+        if(e.t<=0){
+          var n=G.floor>=16?4:3;
+          for(var i=0;i<n;i++){
+            var zx=clamp(P.x+P.w/2+(i-(n-1)/2)*150+rr(-30,30),70,WORLD_W-70);
+            zones.push({type:"mortar",x:zx,y:GROUND_Y,r:88,t:1.05+i*0.14,maxT:1.05+i*0.14,dmg:e.dmg,from:e});
+          }
+          SFX.shot();e.state="recover";e.t=0.6;e.atkCd=2.9;
+        }
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "mechanic": {
+      var allies=enemies.filter(function(o){return o!==e&&!o.dead&&o.state!=="spawn"&&o.hp<o.maxhp*0.85});
+      if(e.state==="chase"){
+        enemyFacePlayer(e);
+        e.vx=d<260?-e.face*spd:(d>520?e.face*spd*0.6:Math.sin(floorTime*2+e.seed)*40);
+        if(e.atkCd<=0&&allies.length){e.state="heal";e.t=0.85;e.vx=0;
+          allies.sort(function(a,b){return a.hp/a.maxhp-b.hp/b.maxhp});e.healTarget=allies[0];}
+        else if(d<72&&e.atkCd<=0){e.state="windup";e.t=0.4;e.vx=0;}
+      }else if(e.state==="heal"){
+        var tg=e.healTarget;
+        if(tg&&!tg.dead){
+          if(R()<0.7)particles.push({x:lerp(e.x,tg.x,R())+e.w/2,y:lerp(e.y,tg.y,R()),vx:0,vy:-30,
+            life:0.4,maxLife:0.4,color:"#8fd47a",size:4,grav:0});
+          if(e.t<=0){
+            tg.hp=Math.min(tg.maxhp,tg.hp+tg.maxhp*0.16);tg.buffT=4;
+            floater(tg.x+tg.w/2,tg.y-10,"修理！","#8fd47a");
+            burst(tg.x+tg.w/2,tg.y+tg.h/2,14,"#8fd47a",150,0.5,3);
+            e.state="recover";e.t=0.5;e.atkCd=3.4;
+          }
+        }else{e.state="chase";e.atkCd=1;}
+      }else if(e.state==="windup"){
+        if(e.t<=0){meleeStrike(e,70,0.8);e.state="recover";e.t=0.6;e.atkCd=1.4;}
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "boss": updateBoss(e,dt,slow,spd,d,dy); break;
+    default: physics(e,dt);
+  }
+}
+
+/* ---------------- ボス ---------------- */
+function bossPhaseCheck(e){
+  var frac=e.hp/e.maxhp;
+  var ph=frac>0.66?1:(frac>0.33?2:3);
+  if(ph>e.phase){
+    e.phase=ph;
+    announce(ph===2?"機関、過熱":"最終形態",e.name+" の動きが変わった",1.8);
+    SFX.boss();addShake(9,0.5);steamPuff(e.x+e.w/2,e.y+e.h/2,36,50);
+    burst(e.x+e.w/2,e.y+e.h/2,40,e.accent,320,0.7,4);
+    e.patternT=Math.min(e.patternT,0.7);
+  }
+}
+function updateBoss(e,dt,slow,spd,d,dy){
+  bossPhaseCheck(e);
+  var phaseSpeed=1+(e.phase-1)*0.16;
+  if(e.state==="chase"){
+    enemyFacePlayer(e);
+    e.vx=(d>150?e.face*spd*phaseSpeed*slow:0);
+    e.patternT-=dt*phaseSpeed;
+    if(e.patternT<=0){
+      var pool=["sweep","charge","slam","barrage"];
+      if(e.phase>=2)pool.push("summon","laser","charge");
+      if(e.phase>=3)pool.push("spiral","slam","laser");
+      if(e.cycle>0)pool.push("spiral","summon");
+      var pat=pick(pool);
+      if(d<190&&R()<0.6)pat="sweep";
+      if(d>620&&pat==="sweep")pat="charge";
+      e.pattern=pat;e.state="bwindup";
+      e.t={sweep:0.55,charge:0.72,slam:0.6,barrage:0.65,summon:0.8,laser:0.85,spiral:0.7}[pat];
+      e.vx=0;
+      if(pat==="laser"){e.aimY=P.y+30;}
+      if(pat==="slam"){e.tx=P.x+P.w/2;}
+    }
+    physics(e,dt);
+  }else if(e.state==="bwindup"){
+    e.vx=0;
+    if(e.pattern==="charge"||e.pattern==="sweep")enemyFacePlayer(e);
+    if(e.pattern==="laser")e.aimY=lerp(e.aimY,P.y+30,1-Math.exp(-1.6*dt));
+    if(e.pattern==="slam")e.tx=lerp(e.tx,P.x+P.w/2,1-Math.exp(-1.8*dt));
+    if(e.t<=0){
+      var pat=e.pattern;
+      if(pat==="sweep"){
+        meleeStrike(e,168,1.15);SFX.heavy();addShake(5,0.25);
+        projs.push({x:e.x+e.w/2+e.face*70,y:GROUND_Y-26,vx:e.face*330,vy:0,r:24,
+          dmg:e.dmg*0.8,owner:"enemy",life:1.6,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
+        e.state="brecover";e.t=0.75;
+      }else if(pat==="charge"){e.state="bcharge";e.t=0.78;SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,16,30);}
+      else if(pat==="slam"){
+        e.state="bslam";e.vy=-1020;
+        var flight=0.97;e.vx=clamp((e.tx-(e.x+e.w/2))/flight,-620,620);
+        SFX.jump();
+      }else if(pat==="barrage"){e.state="bbarrage";e.t=1.25;e.shotT=0;}
+      else if(pat==="summon"){
+        var kinds={golem:["automaton","imp"],duchess:["drone","lancer"],captain:["drone","automaton"],leviathan:["imp","splitter"]}[e.bossId]||["automaton"];
+        var adds=enemies.filter(function(o){return o!==e&&!o.dead}).length;
+        for(var i=0;i<2&&adds<4;i++){
+          var pt=spawnPoint(kinds[i%kinds.length]);
+          enemies.push(makeEnemy(kinds[i%kinds.length],pt.x,pt.y));adds++;
+        }
+        announce("増援召喚","",1.0);SFX.boss();
+        e.state="brecover";e.t=0.9;
+      }else if(pat==="laser"){e.state="blaser";e.t=0.95;SFX.shot();addShake(4,0.3);}
+      else if(pat==="spiral"){
+        var n=14+e.phase*2;
+        for(var j=0;j<n;j++){
+          var a=(j/n)*Math.PI*2+rr(-0.06,0.06);
+          projs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:9,
+            dmg:e.dmg*0.7,owner:"enemy",life:2.6,pierce:0,hitSet:{},from:e,color:e.accent});
+        }
+        SFX.special();e.state="brecover";e.t=1.0;
+      }
+    }
+    physics(e,dt);
+  }else if(e.state==="bcharge"){
+    e.vx=e.face*(540+e.phase*70)*slow;
+    if(R()<0.7)steamPuff(e.x+e.w/2,e.y+e.h,3,26);
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg,{attacker:e,kbDir:e.face});
+    physics(e,dt);
+    if(e.wallDir!==0){addShake(10,0.45);SFX.explode();burst(e.x+e.w/2,e.y+50,30,"#e8c476",300,0.6,4);
+      e.state="brecover";e.t=1.15;e.vx=0;}
+    else if(e.t<=0){e.state="brecover";e.t=0.8;e.vx=0;}
+  }else if(e.state==="bslam"){
+    var wasAir=!e.onGround;
+    physics(e,dt);
+    if(e.onGround&&wasAir){
+      addShake(12,0.55);SFX.explode();addHitstop(0.06);
+      burst(e.x+e.w/2,GROUND_Y,44,"#c9b18c",380,0.7,5);
+      zones.push({type:"blast",x:e.x+e.w/2,y:GROUND_Y-10,r:185,t:0.3,maxT:0.3});
+      if(Math.abs(P.x+P.w/2-(e.x+e.w/2))<185&&P.y+P.h>GROUND_Y-70)
+        damagePlayer(e.dmg*1.15,{attacker:e,kbDir:P.x<e.x?-1:1});
+      [-1,1].forEach(function(dir){
+        projs.push({x:e.x+e.w/2+dir*70,y:GROUND_Y-26,vx:dir*360,vy:0,r:24,
+          dmg:e.dmg*0.8,owner:"enemy",life:1.5,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
+      });
+      e.state="brecover";e.t=1.0;e.vx=0;
+    }
+  }else if(e.state==="bbarrage"){
+    e.vx=0;enemyFacePlayer(e);
+    e.shotT-=dt;
+    if(e.shotT<=0){
+      e.shotT=0.3;
+      var spread=e.phase>=3?[-0.22,0,0.22]:[0];
+      var baseA=Math.atan2((P.y+30)-(e.y+40),(P.x+P.w/2)-(e.x+e.w/2));
+      spread.forEach(function(off){
+        projs.push({x:e.x+e.w/2,y:e.y+40,vx:Math.cos(baseA+off)*470,vy:Math.sin(baseA+off)*470,
+          r:9,dmg:e.dmg*0.75,owner:"enemy",life:2.4,pierce:0,hitSet:{},from:e,color:e.accent});
+      });
+      SFX.shot();
+    }
+    physics(e,dt);
+    if(e.t<=0){e.state="brecover";e.t=0.8;}
+  }else if(e.state==="blaser"){
+    e.vx=0;
+    var beamY=e.aimY, beamH=48;
+    var inBeam=P.y+P.h>beamY-beamH/2&&P.y<beamY+beamH/2&&
+      (e.face>0?P.x>e.x:P.x+P.w<e.x+e.w);
+    if(inBeam)damagePlayer(e.dmg*0.9,{attacker:e,kbDir:e.face,unparryable:true});
+    if(R()<0.8)burst(e.face>0?WORLD_W-40:40,beamY+rr(-20,20),2,e.accent,140,0.3,3);
+    physics(e,dt);
+    if(e.t<=0){e.state="brecover";e.t=0.95;}
+  }else if(e.state==="brecover"){
+    e.vx=lerp(e.vx,0,1-Math.exp(-6*dt));
+    physics(e,dt);
+    if(e.t<=0){e.state="chase";e.patternT=Math.max(0.85,1.9-e.phase*0.32-e.cycle*0.15)*rr(0.85,1.15);}
+  }else{ physics(e,dt); if(e.t<=0)e.state="chase"; }
+}
+
+/* ---------------- 飛び道具・ゾーン・危険物 ---------------- */
+function updateProjs(dt){
+  for(var i=projs.length-1;i>=0;i--){
+    var pr=projs[i];
+    var pdt=(pr.owner==="enemy"&&slowmo>0)?dt*0.55:dt;
+    if(pr.grav)pr.vy+=pr.grav*pdt;
+    pr.x+=pr.vx*pdt;pr.y+=pr.vy*pdt;pr.life-=pdt;
+    var dead=pr.life<=0||pr.x<16||pr.x>WORLD_W-16||pr.y>GROUND_Y+6||pr.y<20;
+    if(pr.wave&&R()<0.8)particles.push({x:pr.x,y:GROUND_Y-rr(0,40),vx:rr(-30,30),vy:rr(-120,-40),
+      life:0.4,maxLife:0.4,color:"#c9b18c",size:4,grav:200});
+    if(!dead&&pr.owner==="enemy"){
+      if(Math.abs(pr.x-(P.x+P.w/2))<pr.r+P.w/2-4&&Math.abs(pr.y-(P.y+P.h/2))<pr.r+P.h/2-4){
+        var wasParry=P.parryT>0;
+        damagePlayer(pr.dmg,{attacker:pr.from||null,proj:pr,kbDir:pr.vx>0?1:-1});
+        if(!wasParry)dead=true; else if(pr.owner==="enemy")dead=true;
+      }
+    }else if(!dead&&pr.owner==="player"){
+      for(var j=0;j<enemies.length;j++){
+        var e=enemies[j];
+        if(e.dead||e.state==="spawn"||pr.hitSet[e.id])continue;
+        if(pr.x>e.x-pr.r&&pr.x<e.x+e.w+pr.r&&pr.y>e.y-pr.r&&pr.y<e.y+e.h+pr.r){
+          pr.hitSet[e.id]=true;
+          damageEnemy(e,pr.dmg,{fromPlayer:true,canCrit:true,heavy:!!pr.heavy,fromX:pr.x-pr.vx*0.05,
+            kb:(pr.vx>0?1:-1)*(pr.heavy?380:150),gauge:pr.heavy?0:1.6});
+          if(pr.explosive)explodeAt(pr.x,pr.y,86,pr.dmg*pr.explMul,false);
+          if(pr.pierce>0)pr.pierce--;else{dead=true;}
+          break;
+        }
+      }
+    }
+    if(dead){
+      if(pr.explosive&&pr.owner==="player"&&pr.life>0)explodeAt(pr.x,pr.y,86,pr.dmg*pr.explMul,false);
+      else burst(pr.x,pr.y,5,pr.color||"#e8c476",130,0.3,3);
+      projs.splice(i,1);
+    }
+  }
+}
+function updateZones(dt){
+  for(var i=zones.length-1;i>=0;i--){
+    var z=zones[i];z.t-=dt;
+    if(z.type==="mortar"&&z.t<=0){
+      explodeAt(z.x,GROUND_Y-16,z.r,z.dmg,true);
+      zones.splice(i,1);continue;
+    }
+    if(z.type==="steamTrail"){
+      z.tick-=dt;
+      if(z.tick<=0){z.tick=0.25;
+        enemies.forEach(function(e){
+          if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,z.x,z.y)<(z.r+30)*(z.r+30))
+            damageEnemy(e,z.dps*0.25,{source:"steam",fromPlayer:true,gauge:0});
+        });
+      }
+      if(R()<0.5)steamPuff(z.x,z.y,1,20);
+    }
+    if(z.t<=0)zones.splice(i,1);
+  }
+}
+function updateHazards(dt){
+  hazards.forEach(function(hz){
+    hz.phase+=dt;
+    var pcx=P.x+P.w/2, onGround=P.y+P.h>GROUND_Y-8;
+    if(hz.type==="lava"||hz.type==="spikes"){
+      if(onGround&&pcx>hz.x&&pcx<hz.x+hz.w)
+        damagePlayer(hz.type==="lava"?13:11,{kbDir:P.vx>=0?-1:1,unparryable:true});
+      if(hz.type==="lava"&&R()<0.25)particles.push({x:hz.x+R()*hz.w,y:GROUND_Y-4,vx:0,vy:rr(-90,-40),
+        life:0.5,maxLife:0.5,color:"#f0762e",size:4,grav:-60});
+    }else if(hz.type==="steam"||hz.type==="electric"){
+      var cyc=hz.phase%hz.cycle;
+      hz.state=cyc<hz.cycle-1.5?"idle":(cyc<hz.cycle-0.85?"warn":"active");
+      if(hz.state==="warn"&&R()<0.6)steamPuff(hz.x+hz.w/2,GROUND_Y-8,2,18);
+      if(hz.state==="active"){
+        if(hz.type==="steam")steamPuff(hz.x+hz.w/2,GROUND_Y-30,3,20);
+        if(pcx>hz.x&&pcx<hz.x+hz.w&&P.y+P.h>GROUND_Y-230)
+          damagePlayer(15,{kbDir:pcx<hz.x+hz.w/2?-1:1,unparryable:true});
+      }
+    }else if(hz.type==="wind"){
+      var cyc2=hz.phase%hz.cycle;
+      hz.state=cyc2<hz.cycle-1.6?"idle":(cyc2<hz.cycle-0.9?"warn":"active");
+      if(hz.state==="active"){
+        if(pcx>hz.x-160&&pcx<hz.x+hz.w+160)P.vx+=hz.dir*620*dt;
+        if(R()<0.7)particles.push({x:hz.x+hz.w/2,y:GROUND_Y-rr(10,220),vx:hz.dir*rr(240,420),vy:0,
+          life:0.5,maxLife:0.5,color:"rgba(216,230,226,0.6)",size:4,grav:0});
+      }
+    }
+  });
+}
+function updatePickups(dt){
+  for(var i=pickups.length-1;i>=0;i--){
+    var pk=pickups[i];pk.t+=dt;
+    var dx=(P.x+P.w/2)-pk.x,dy=(P.y+30)-pk.y,d=Math.hypot(dx,dy);
+    if(d<170){pk.vx+=dx/d*1500*dt;pk.vy+=dy/d*1500*dt;}
+    else pk.vy+=900*dt;
+    pk.vx*=Math.exp(-2.2*dt);pk.vy*=Math.exp(-1.2*dt);
+    pk.x+=pk.vx*dt;pk.y+=pk.vy*dt;
+    if(pk.y>GROUND_Y-14){pk.y=GROUND_Y-14;pk.vy*=-0.4;}
+    if(d<40){
+      G.gears+=pk.amount;SFX.pickup();
+      floater(P.x+P.w/2,P.y-8,"歯車+"+pk.amount,"#e8c476");
+      pickups.splice(i,1);updateHUD();
+    }
+  }
+}
+/* ---------------- 描画 ---------------- */
+var camY=120;
+function S(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
+function W(x,y,w,h,c){S(x-camX,y-camY,w,h,c);}
+function drawGear(cx,cy,r,teeth,rot,color,holeColor){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.fillStyle=color;
+  for(var i=0;i<teeth;i++){
+    ctx.save();ctx.rotate(i/teeth*Math.PI*2);
+    ctx.fillRect(-r*0.14,-r*1.18,r*0.28,r*0.34);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=holeColor;ctx.beginPath();ctx.arc(0,0,r*0.42,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(0,0,r*0.18,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawBackground(theme){
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,theme.sky[0]);g.addColorStop(1,theme.sky[1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+  var rng=mulberry(bgSeed);
+  /* 遠景：塔の輪郭と窓明かり（視差0.25） */
+  ctx.fillStyle=theme.far;
+  for(var i=0;i<9;i++){
+    var bw=90+rng()*130,bh=220+rng()*300;
+    var bx=i*150-(camX*0.25%150)-60;
+    ctx.fillRect(bx,VH-bh,bw,bh);
+    ctx.fillRect(bx+bw*0.3,VH-bh-34,bw*0.4,34);
+  }
+  rng=mulberry(bgSeed+7);
+  for(var wI=0;wI<70;wI++){
+    var wx=(rng()*1600-camX*0.25)%(VW+40);if(wx<0)wx+=VW+40;
+    var wy=40+rng()*360;
+    ctx.fillStyle=rng()<0.75?"rgba(240,200,120,0.55)":"rgba(160,210,220,0.4)";
+    ctx.fillRect(wx,wy,5,7);
+  }
+  /* 大歯車（視差0.4） */
+  rng=mulberry(bgSeed+13);
+  for(var gi=0;gi<5;gi++){
+    var gr=44+rng()*70;
+    var gx=(gi*330+rng()*120-camX*0.4)%(VW+260);if(gx<-140)gx+=VW+260;
+    var gy=70+rng()*260;
+    drawGear(gx,gy,gr,9,floorTime*(gi%2?0.12:-0.09)+gi,theme.mid,theme.sky[0]);
+  }
+  /* 中景：アーチとパイプ（視差0.6） */
+  ctx.fillStyle=theme.mid;
+  for(var a=0;a<6;a++){
+    var ax=a*240-(camX*0.6%240)-80;
+    ctx.fillRect(ax,90,26,VH-90);ctx.fillRect(ax+150,90,26,VH-90);
+    ctx.fillRect(ax,90,176,26);
+  }
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.fillRect(0,150,VW,10);ctx.fillRect(0,166,VW,6);
+  ctx.fillStyle=theme.accent;
+  for(var pI=0;pI<12;pI++){var px2=pI*96-(camX*0.6%96);ctx.fillRect(px2,146,8,18);}
+  /* 吊り鎖とランプ */
+  rng=mulberry(bgSeed+29);
+  for(var cI=0;cI<7;cI++){
+    var cx2=(cI*190+rng()*70-camX*0.75)%(VW+120);if(cx2<-60)cx2+=VW+120;
+    var len=40+rng()*90;
+    ctx.strokeStyle="rgba(20,14,10,0.8)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(cx2,0);ctx.lineTo(cx2,len);ctx.stroke();
+    var flick=0.75+Math.sin(floorTime*7+cI*2.1)*0.15;
+    ctx.fillStyle="rgba(240,190,100,"+(0.16*flick)+")";
+    ctx.beginPath();ctx.arc(cx2,len+10,30,0,Math.PI*2);ctx.fill();
+    S(cx2-6,len,12,16,"#3a2b1b");S(cx2-4,len+3,8,9,"#f0c476");
+  }
+}
+function drawArena(theme){
+  /* 床 */
+  W(0,GROUND_Y,WORLD_W,WORLD_H-GROUND_Y,"#2e2118");
+  W(0,GROUND_Y,WORLD_W,8,"#8a6a34");
+  W(0,GROUND_Y+8,WORLD_W,4,"#4a3820");
+  for(var x=0;x<WORLD_W;x+=80){
+    W(x,GROUND_Y+16,3,WORLD_H-GROUND_Y-16,"rgba(0,0,0,0.35)");
+    W(x+10,GROUND_Y+22,6,6,"#6e5226");W(x+62,GROUND_Y+22,6,6,"#6e5226");
+  }
+  /* 壁 */
+  W(0,0,26,WORLD_H,"#241a12");W(WORLD_W-26,0,26,WORLD_H,"#241a12");
+  W(22,0,4,WORLD_H,"#8a6a34");W(WORLD_W-26,0,4,WORLD_H,"#8a6a34");
+  for(var y=40;y<WORLD_H;y+=90){W(8,y,9,9,"#6e5226");W(WORLD_W-17,y,9,9,"#6e5226");}
+  /* 足場 */
+  platforms.forEach(function(pl){
+    W(pl.x,pl.y,pl.w,10,"#6e5226");
+    W(pl.x,pl.y,pl.w,4,"#c9973f");
+    W(pl.x+4,pl.y+10,pl.w-8,6,"#3a2b1b");
+    for(var rx=pl.x+12;rx<pl.x+pl.w-8;rx+=42)W(rx,pl.y+3,5,5,"#3a2b1b");
+    W(pl.x+8,pl.y+16,6,26,"rgba(36,26,18,0.85)");
+    W(pl.x+pl.w-14,pl.y+16,6,26,"rgba(36,26,18,0.85)");
+  });
+  /* 危険物 */
+  hazards.forEach(function(hz){
+    if(hz.type==="lava"){
+      W(hz.x,GROUND_Y,hz.w,16,"#a83a14");
+      for(var lx=hz.x+6;lx<hz.x+hz.w-8;lx+=26)
+        W(lx,GROUND_Y+3+Math.sin(floorTime*3+lx)*2,16,5,"#f0762e");
+      W(hz.x,GROUND_Y-3,hz.w,3,"#f0a868");
+    }else if(hz.type==="spikes"){
+      for(var sx=hz.x;sx<hz.x+hz.w-10;sx+=18){
+        ctx.fillStyle="#b8c4cc";ctx.beginPath();
+        ctx.moveTo(sx-camX,GROUND_Y-camY);ctx.lineTo(sx+9-camX,GROUND_Y-34-camY);
+        ctx.lineTo(sx+18-camX,GROUND_Y-camY);ctx.fill();
+      }
+    }else if(hz.type==="steam"||hz.type==="electric"||hz.type==="wind"){
+      /* 噴出口 */
+      W(hz.x+hz.w/2-22,GROUND_Y-14,44,14,"#4a3820");
+      W(hz.x+hz.w/2-16,GROUND_Y-20,32,8,"#8a6a34");
+      if(hz.state==="warn"){
+        ctx.fillStyle="rgba(200,67,43,0.20)";
+        ctx.fillRect(hz.x-camX,GROUND_Y-230-camY,hz.w,230);
+        ctx.strokeStyle="rgba(200,67,43,0.7)";ctx.setLineDash([6,6]);ctx.lineWidth=2;
+        ctx.strokeRect(hz.x-camX,GROUND_Y-230-camY,hz.w,230);ctx.setLineDash([]);
+      }else if(hz.state==="active"){
+        if(hz.type==="electric"){
+          ctx.strokeStyle="#a8e0ff";ctx.lineWidth=4;ctx.beginPath();
+          var ex=hz.x+hz.w/2-camX;
+          ctx.moveTo(ex,GROUND_Y-camY);
+          for(var seg=1;seg<=6;seg++)ctx.lineTo(ex+rr(-18,18),GROUND_Y-seg*38-camY);
+          ctx.stroke();
+          ctx.fillStyle="rgba(120,190,240,0.16)";
+          ctx.fillRect(hz.x-camX,GROUND_Y-230-camY,hz.w,230);
+        }else if(hz.type==="steam"){
+          ctx.fillStyle="rgba(216,230,226,0.30)";
+          ctx.fillRect(hz.x+6-camX,GROUND_Y-230-camY,hz.w-12,230);
+        }
+      }
+    }
+  });
+  /* 昇降機ポータル */
+  if(portal){
+    var px3=portal.x, pulse=0.6+Math.sin(floorTime*4)*0.25;
+    W(px3-46,GROUND_Y-150,92,150,"#241a12");
+    W(px3-46,GROUND_Y-150,92,10,"#c9973f");
+    W(px3-38,GROUND_Y-138,76,138,"rgba(240,200,120,"+(0.35*pulse+0.25)+")");
+    W(px3-3,GROUND_Y-138,6,138,"#8a6a34");
+    drawGear(px3,GROUND_Y-168,20,8,floorTime*1.4,"#c9973f","#241a12");
+    ctx.fillStyle="#ffe9a8";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText("昇降機",px3-camX,GROUND_Y-196-camY);
+    if(R()<0.4)steamPuff(px3+rr(-40,40),GROUND_Y-6,1,4);
+  }
+}
+function drawTelegraphs(){
+  enemies.forEach(function(e){
+    if(e.dead)return;
+    var cx=e.x+e.w/2-camX, cy=e.y+e.h/2-camY;
+    ctx.save();
+    if(e.state==="windup"||e.state==="chargeWind"||(e.state==="bwindup"&&e.pattern!=="laser"&&e.pattern!=="slam")){
+      var reach=e.type==="boss"?175:(e.type==="knight"?104:88);
+      if(e.type==="lancer"||e.state==="chargeWind"||(e.type==="boss"&&e.pattern==="charge")){
+        ctx.fillStyle="rgba(200,67,43,0.18)";
+        var len=e.type==="boss"?640:430;
+        ctx.fillRect(e.face>0?cx:cx-len,cy-26,len,52);
+        ctx.strokeStyle="rgba(200,67,43,0.65)";ctx.setLineDash([8,7]);ctx.lineWidth=2;
+        ctx.strokeRect(e.face>0?cx:cx-len,cy-26,len,52);ctx.setLineDash([]);
+      }else{
+        ctx.fillStyle="rgba(200,67,43,0.20)";
+        ctx.fillRect(e.face>0?cx:cx-reach,e.y-12-camY,reach,e.h+24);
+      }
+      /* 予備動作マーク */
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
+      ctx.fillText("!",cx,e.y-16-camY+Math.sin(floorTime*14)*2);
+    }
+    if(e.type==="turret"&&e.state==="aim"){
+      ctx.strokeStyle="rgba(255,80,60,0.75)";ctx.lineWidth=2;ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.moveTo(cx,cy-8);ctx.lineTo(e.aimX-camX,e.aimY-camY);ctx.stroke();ctx.setLineDash([]);
+      ctx.strokeStyle="rgba(255,80,60,0.9)";
+      ctx.beginPath();ctx.arc(e.aimX-camX,e.aimY-camY,13,0,Math.PI*2);ctx.stroke();
+    }
+    if(e.type==="drone"&&e.state==="windup"){
+      ctx.strokeStyle="rgba(255,80,60,0.6)";ctx.lineWidth=3;ctx.setLineDash([8,7]);
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e.aimX-camX,e.aimY-camY);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(e.type==="imp"&&e.state==="fuse"){
+      ctx.strokeStyle="rgba(255,90,50,"+(0.5+Math.sin(floorTime*24)*0.4)+")";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle="rgba(240,118,46,0.10)";ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.fill();
+    }
+    if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="slam"){
+      ctx.fillStyle="rgba(200,67,43,0.20)";
+      ctx.beginPath();ctx.ellipse(e.tx-camX,GROUND_Y-camY,185,26,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(200,67,43,0.8)";ctx.lineWidth=3;ctx.setLineDash([9,7]);
+      ctx.beginPath();ctx.ellipse(e.tx-camX,GROUND_Y-camY,185,26,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="laser"){
+      ctx.strokeStyle="rgba(255,80,60,0.7)";ctx.lineWidth=2;ctx.setLineDash([9,7]);
+      ctx.beginPath();ctx.moveTo(cx,e.aimY-camY);
+      ctx.lineTo(e.face>0?VW:0,e.aimY-camY);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(e.type==="boss"&&e.state==="blaser"){
+      var by=e.aimY-camY;
+      var grd=ctx.createLinearGradient(0,by-26,0,by+26);
+      grd.addColorStop(0,"rgba(255,120,60,0)");grd.addColorStop(0.5,"rgba(255,220,160,0.95)");
+      grd.addColorStop(1,"rgba(255,120,60,0)");
+      ctx.fillStyle=grd;
+      ctx.fillRect(e.face>0?cx:0,by-26,e.face>0?VW-cx:cx,52);
+    }
+    ctx.restore();
+  });
+  zones.forEach(function(z){
+    if(z.type==="mortar"){
+      var prog=1-z.t/z.maxT;
+      ctx.fillStyle="rgba(200,67,43,"+(0.12+prog*0.22)+")";
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r*prog,24*prog,0,0,Math.PI*2);ctx.stroke();
+      ctx.setLineDash([7,6]);ctx.beginPath();
+      ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }else if(z.type==="blast"||z.type==="nova"){
+      var a=z.t/z.maxT;
+      ctx.strokeStyle="rgba(255,200,110,"+(a*0.9)+")";ctx.lineWidth=7*a+2;
+      ctx.beginPath();ctx.arc(z.x-camX,z.y-camY,z.r*(1.15-a*0.5),0,Math.PI*2);ctx.stroke();
+    }else if(z.type==="steamTrail"){
+      ctx.fillStyle="rgba(216,230,226,"+(0.16*(z.t/z.maxT))+")";
+      ctx.beginPath();ctx.arc(z.x-camX,z.y-camY,z.r,0,Math.PI*2);ctx.fill();
+    }
+  });
+}
+/* ドット絵風キャラクター描画（矩形ブロックで構成） */
+function limb(x,y,w,h,c){S(x,y,w,h,c);}
+function drawPlayer(){
+  if(P.dead&&P.deadT<1.1)return;
+  var x=P.x-camX,y=P.y-camY,f=P.face;
+  var blink=P.iframes>0&&P.dashT<=0&&Math.floor(floorTime*16)%2===0;
+  ctx.save();
+  if(blink)ctx.globalAlpha=0.45;
+  var run=P.onGround&&Math.abs(P.vx)>40;
+  var legSwing=run?Math.sin(P.animT*16)*9:0;
+  var bob=P.onGround?(run?Math.abs(Math.sin(P.animT*16))*3:Math.sin(P.animT*2.4)*1.5):0;
+  var coat="#2e5a54",coatD="#1f403b",skin="#e8b98a",brass="#c9973f",scarf="#b83a2a";
+  if(P.hurtT>0){coat="#a84a3a";}
+  /* 脚 */
+  limb(x+9+legSwing,y+44-bob,9,20,"#33302e");
+  limb(x+19-legSwing,y+44-bob,9,20,"#262422");
+  limb(x+8+legSwing,y+60-bob,12,5,"#4a3820");
+  limb(x+18-legSwing,y+60-bob,12,5,"#4a3820");
+  /* コート */
+  limb(x+6,y+22-bob,23,26,coat);
+  limb(x+6,y+22-bob,23,5,coatD);
+  limb(x+(f>0?22:6),y+27-bob,7,21,coatD);
+  limb(x+13,y+30-bob,4,14,brass); /* 留め金 */
+  /* マフラー（なびく） */
+  var scarfWave=Math.sin(P.animT*9)*3-(P.dashT>0?f*10:0);
+  limb(x+8-f*4,y+18-bob,18,6,scarf);
+  limb(x+8-f*16+scarfWave*0.4,y+20-bob+Math.abs(scarfWave)*0.4,13,5,scarf);
+  /* 頭＋ゴーグル＋帽子 */
+  limb(x+9,y+2-bob,17,17,skin);
+  limb(x+6,y-3-bob,23,7,"#4a3820");
+  limb(x+4,y+3-bob,27,4,"#6e5226");
+  limb(x+9,y+8-bob,17,6,"#2b2016");
+  limb(x+(f>0?18:10),y+9-bob,6,4,"#9fd4e8");
+  drawGear(x+17,y-6-bob,6,6,floorTime*2,brass,"#4a3820");
+  /* 腕と刃 */
+  var atkProg=P.atkT>0?1-P.atkT/P.atkDur:0;
+  var charging=P.chargeT>=0;
+  var handX=x+17+f*10,handY=y+30-bob;
+  if(P.atkT>0){
+    var swingA=lerp(-1.9,0.9,Math.min(1,atkProg*1.25))*f;
+    handX=x+17+Math.sin(swingA)*22;handY=y+30-bob-Math.cos(swingA)*16;
+    /* 斬撃の軌跡 */
+    ctx.strokeStyle=P.atkKind==="heavy"?"rgba(255,220,150,0.95)":"rgba(216,240,245,0.9)";
+    ctx.lineWidth=P.atkKind==="heavy"?11:8;ctx.lineCap="round";
+    ctx.beginPath();
+    var baseA=f>0?0:Math.PI;
+    ctx.arc(x+17,y+30-bob,P.atkKind==="heavy"?62:52,
+      baseA+(f>0?-1.5:1.5)*Math.min(1,atkProg*1.4+0.2),
+      baseA+(f>0?0.7:-0.7)*Math.min(1,atkProg*1.4+0.2),f<0);
+    ctx.stroke();ctx.lineCap="butt";
+  }else if(charging){
+    handX=x+17-f*14;handY=y+16-bob;
+    var cr=P.chargeT/G.stats.chargeTime;
+    ctx.strokeStyle="rgba(255,220,150,"+(0.4+cr*0.6)+")";ctx.lineWidth=3+cr*4;
+    ctx.beginPath();ctx.arc(handX,handY,14+cr*16,floorTime*6,floorTime*6+4.4);ctx.stroke();
+    if(cr>=1){ctx.fillStyle="#ffe9a8";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+      ctx.fillText("MAX",x+17,y-18-bob);}
+  }else if(P.parryT>0){
+    handX=x+17+f*16;handY=y+28-bob;
+    ctx.strokeStyle="rgba(255,233,168,0.95)";ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(x+17+f*10,y+30-bob,34,f>0?-1.2:Math.PI-1.2,f>0?1.2:Math.PI+1.2);ctx.stroke();
+  }else if(P.flaskT>0){
+    handX=x+17+f*8;handY=y+14-bob;
+    limb(handX-4,handY-12,9,13,"#7fc46a");limb(handX-2,handY-16,5,5,"#c9973f");
+  }
+  limb(x+13,y+26-bob,9,9,coatD);
+  limb(handX-4,handY-4,9,9,skin);
+  /* 刃 */
+  ctx.save();ctx.translate(handX,handY);
+  var bladeA=P.atkT>0?lerp(-1.9,0.9,Math.min(1,atkProg*1.25))*f:(charging?-2.4*f:0.5*f);
+  ctx.rotate(bladeA);
+  S(-3,-3,7,7,"#6e5226");
+  S(3,-2.5,40,5,"#d8e6ea");S(3,-2.5,40,2,"#ffffff");
+  ctx.fillStyle="#d8e6ea";ctx.beginPath();ctx.moveTo(43,-2.5);ctx.lineTo(52,0);ctx.lineTo(43,2.5);ctx.fill();
+  ctx.restore();
+  /* 背中のボイラー */
+  limb(x+(f>0?0:27),y+24-bob,8,18,"#8a6a34");
+  limb(x+(f>0?1:28),y+20-bob,6,6,"#b0662f");
+  ctx.restore();
+  /* シールド膜 */
+  if(P.shield>0.5){
+    ctx.strokeStyle="rgba(140,210,240,0.65)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(x+17,y+32,30,40,0,0,Math.PI*2);ctx.stroke();
+  }
+  /* 随伴ドローン */
+  var s=G.stats;
+  for(var i=0;i<s.drones;i++){
+    var a=floorTime*2.2+i*(Math.PI*2/Math.max(1,s.drones));
+    var dx2=x+17+Math.cos(a)*46,dy2=y+6+Math.sin(a)*16;
+    S(dx2-9,dy2-6,18,12,"#6e5226");S(dx2-5,dy2-3,10,6,"#9fd4e8");
+    S(dx2-13,dy2-10,26,3,"rgba(216,230,226,0.8)");
+    S(dx2-2,dy2+6,4,6,"#c9973f");
+  }
+}
+var ENEMY_COLORS={
+ automaton:["#7a5a34","#4a3820","#e08a3c"], imp:["#a84a26","#6e2c14","#f0a868"],
+ turret:["#4a5a62","#2e3a40","#ffe9a8"], drone:["#5a6a72","#38444a","#9fd4e8"],
+ lancer:["#3f5a72","#283c4c","#d8b46a"], splitter:["#5a6e3a","#3a4a26","#c9d47a"],
+ knight:["#6a7078","#42484f","#e8c476"], artillerist:["#6e3a4a","#47242f","#f0a868"],
+ mechanic:["#3a6e5a","#26473b","#8fd47a"], mini:["#6e7f46","#46542c","#c9d47a"]
+};
+function drawEnemy(e){
+  var x=e.x-camX,y=e.y-camY,f=e.face;
+  var col=ENEMY_COLORS[e.type]||["#777","#444","#fc0"];
+  if(e.type==="boss")col=[e.color,"#241a12",e.accent];
+  var flash=e.flash>0&&!settings.flashReduce;
+  var body=flash?"#ffffff":col[0],dark=flash?"#e8e8e8":col[1],acc=col[2];
+  var windup=e.state==="windup"||e.state==="chargeWind"||e.state==="bwindup"||e.state==="fuse"||e.state==="aim"||e.state==="cast";
+  ctx.save();
+  if(e.state==="spawn"){
+    ctx.globalAlpha=0.35+0.4*Math.sin(floorTime*18);
+    ctx.strokeStyle="#c9973f";ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(x+e.w/2,y+e.h, e.w*0.7,12,0,0,Math.PI*2);ctx.stroke();
+  }
+  if(e.elite){
+    ctx.strokeStyle=e.affix.color;ctx.lineWidth=3;
+    ctx.strokeRect(x-3,y-3,e.w+6,e.h+6);
+  }
+  var t=floorTime*8+e.seed;
+  var moving=Math.abs(e.vx)>30;
+  var leg=moving?Math.sin(t*2)*7:0;
+  var crouch=windup?5:0;
+  var u=e.w/34; /* スケール単位 */
+  function B(bx,by,bw,bh,c){S(x+bx*u,y+by*(e.h/64)+crouch*(by>20?0.4:1),bw*u,bh*(e.h/64),c);}
+  switch(e.type){
+    case "automaton": case "lancer": case "artillerist": case "mechanic": {
+      B(8+leg*0.5,44,8,20,dark);B(19-leg*0.5,44,8,20,dark);
+      B(6,20,22,27,body);B(6,20,22,6,dark);
+      B(13,30,8,8,acc); /* 胸のコア */
+      B(9,2,16,16,body);B(9,2,16,5,dark);
+      B(f>0?18:10,9,6,5,windup?"#ff5040":acc); /* 目 */
+      drawGear(x+17*u,y+6*(e.h/64),6*u,6,floorTime*3,acc,dark);
+      if(e.type==="automaton"){
+        var armA=e.state==="windup"?-2.2:(e.state==="recover"?0.9:0.3);
+        ctx.save();ctx.translate(x+17*u+f*10*u,y+28*(e.h/64));ctx.rotate(armA*f);
+        S(0,-3,34*u,6,acc);S(30*u,-4,10*u,8,"#d8e6ea");ctx.restore();
+      }else if(e.type==="lancer"){
+        var lx=x+17*u+f*8*u,ly=y+30*(e.h/64);
+        S(f>0?lx:lx-58*u,ly-3,58*u,6,"#8a6a34");
+        ctx.fillStyle="#d8e6ea";ctx.beginPath();
+        ctx.moveTo(lx+f*58*u,ly-6);ctx.lineTo(lx+f*76*u,ly);ctx.lineTo(lx+f*58*u,ly+6);ctx.fill();
+        B(4,14,10,16,acc); /* 肩当て */
+      }else if(e.type==="artillerist"){
+        var cx2=x+17*u+f*16*u,cy2=y+16*(e.h/64);
+        ctx.save();ctx.translate(cx2,cy2);ctx.rotate(f>0?-0.7:Math.PI+0.7);
+        S(0,-8,44*u,16,dark);S(38*u,-10,10*u,20,acc);ctx.restore();
+        B(2,24,9,20,"#b0662f"); /* 背負い弾薬 */
+      }else{ /* mechanic */
+        B(1,22,9,22,"#8fd47a");
+        var wx=x+17*u+f*14*u,wy=y+32*(e.h/64);
+        ctx.save();ctx.translate(wx,wy);ctx.rotate((e.state==="heal"?floorTime*10:0.6)*f);
+        S(0,-3,22*u,6,"#b8c4cc");S(18*u,-7,9*u,14,"#b8c4cc");ctx.restore();
+        B(7,-4,20,7,"#26473b"); /* 帽子 */
+      }
+      break;
+    }
+    case "knight": {
+      B(9+leg*0.4,48,10,24,dark);B(24-leg*0.4,48,10,24,dark);
+      B(7,22,30,30,body);B(7,22,30,7,dark);
+      B(11,2,22,20,body);B(f>0?24:13,10,8,5,windup?"#ff5040":acc);
+      B(19,-8,6,12,acc); /* 羽飾り */
+      /* 大盾（正面） */
+      var shX=f>0?x+e.w-8:x-16;
+      S(shX,y+12+crouch,24,e.h-18,flash?"#fff":"#565e66");
+      S(shX+3,y+16+crouch,18,e.h-26,"#6a7078");
+      drawGear(shX+12,y+e.h/2,11,8,floorTime*1.2,acc,"#42484f");
+      if(e.stun>0){ctx.fillStyle="#ffe9a8";ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+        ctx.fillText("★ ★",x+e.w/2,y-10);}
+      break;
+    }
+    case "imp": {
+      var swell=e.state==="fuse"?1+Math.sin(floorTime*26)*0.09:1;
+      ctx.save();ctx.translate(x+e.w/2,y+e.h/2);ctx.scale(swell,swell);ctx.translate(-e.w/2,-e.h/2);
+      S(4,10,e.w-8,e.h-14,e.state==="fuse"&&Math.floor(floorTime*12)%2?"#f0762e":body);
+      S(4,10,e.w-8,8,dark);
+      S(e.w/2-7,2,14,10,"#8a6a34"); /* 煙突 */
+      S(f>0?e.w-15:7,20,8,7,windup?"#ffffff":acc);
+      S(10,e.h-16,7,12,dark);S(e.w-17,e.h-16,7,12,dark);
+      drawGear(e.w/2,e.h/2+6,9,7,floorTime*5,acc,dark);
+      ctx.restore();
+      break;
+    }
+    case "turret": {
+      S(x+4,y+e.h-14,e.w-8,14,dark);
+      S(x+8,y+16,e.w-16,e.h-28,body);
+      drawGear(x+e.w/2,y+e.h-20,13,8,floorTime*0.8,acc,dark);
+      var aimA=e.state==="aim"?Math.atan2(e.aimY-(e.y+e.h/2),e.aimX-(e.x+e.w/2)):(f>0?0:Math.PI);
+      ctx.save();ctx.translate(x+e.w/2,y+18);ctx.rotate(aimA);
+      S(0,-6,46,12,dark);S(40,-8,12,16,acc);ctx.restore();
+      S(x+e.w/2-6,y+2,12,12,windup?"#ff5040":acc);
+      break;
+    }
+    case "drone": {
+      S(x+4,y+8,e.w-8,e.h-14,body);S(x+4,y+8,e.w-8,6,dark);
+      S(x+e.w/2-6,y+14,12,9,windup?"#ff5040":acc);
+      var rotor=Math.sin(floorTime*60+e.seed)*4;
+      S(x-6,y+2-rotor*0.3,e.w+12,3,"rgba(216,230,226,0.85)");
+      S(x+8,y+e.h-8,5,8,dark);S(x+e.w-13,y+e.h-8,5,8,dark);
+      if(e.state==="dive"){ctx.strokeStyle="rgba(159,212,232,0.7)";ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(x+e.w/2,y+e.h/2);
+        ctx.lineTo(x+e.w/2-e.vx*0.09,y+e.h/2-e.vy*0.09);ctx.stroke();}
+      break;
+    }
+    case "splitter": case "mini": {
+      var squash=e.onGround?1+Math.sin(t*2)*0.06:1;
+      ctx.save();ctx.translate(x+e.w/2,y+e.h);ctx.scale(2-squash,squash);ctx.translate(-e.w/2,-e.h);
+      S(3,8,e.w-6,e.h-12,body);S(3,8,e.w-6,8,dark);
+      drawGear(e.w/2,e.h/2+2,e.w*0.26,8,floorTime*4,acc,dark);
+      S(f>0?e.w-14:6,14,7,7,windup?"#ff5040":"#2b2016");
+      S(6,e.h-10,9,9,dark);S(e.w-15,e.h-10,9,9,dark);
+      ctx.restore();
+      break;
+    }
+    case "boss": {
+      var bw=e.w,bh=e.h;
+      /* 脚 */
+      S(x+bw*0.2+leg,y+bh*0.72,bw*0.2,bh*0.28,dark);
+      S(x+bw*0.6-leg,y+bh*0.72,bw*0.2,bh*0.28,dark);
+      /* 胴 */
+      S(x+bw*0.12,y+bh*0.3+crouch,bw*0.76,bh*0.46,body);
+      S(x+bw*0.12,y+bh*0.3+crouch,bw*0.76,bh*0.1,dark);
+      drawGear(x+bw/2,y+bh*0.53+crouch,bw*0.24,10,floorTime*(e.phase>=3?3.2:1.6),acc,dark);
+      /* 肩と腕 */
+      S(x-bw*0.08,y+bh*0.3+crouch,bw*0.24,bh*0.2,dark);
+      S(x+bw*0.84,y+bh*0.3+crouch,bw*0.24,bh*0.2,dark);
+      var armSwing=e.state==="bwindup"&&e.pattern==="sweep"?-2.0:0.35;
+      ctx.save();ctx.translate(x+bw/2+f*bw*0.42,y+bh*0.42+crouch);ctx.rotate(armSwing*f);
+      S(0,-bw*0.07,bw*0.85,bw*0.14,body);
+      S(bw*0.8,-bw*0.13,bw*0.3,bw*0.26,acc);ctx.restore();
+      ctx.save();ctx.translate(x+bw/2-f*bw*0.42,y+bh*0.42+crouch);ctx.rotate(-0.3*f);
+      S(0,-bw*0.07,bw*0.7,bw*0.14,body);ctx.restore();
+      /* 頭 */
+      S(x+bw*0.32,y+bh*0.06+crouch,bw*0.36,bh*0.26,body);
+      S(x+bw*0.32,y+bh*0.06+crouch,bw*0.36,bh*0.07,dark);
+      S(x+bw/2+(f>0?bw*0.06:-bw*0.16),y+bh*0.16+crouch,bw*0.1,bh*0.05,
+        e.phase>=3?"#ff4030":acc);
+      if(e.bossId==="duchess"){
+        drawGear(x+bw/2,y-bh*0.04+crouch,bw*0.3,12,floorTime*0.9,acc,dark);
+        S(x+bw*0.2,y+bh*0.68,bw*0.6,bh*0.2,body); /* ドレス裾 */
+      }else if(e.bossId==="captain"){
+        S(x+bw*0.26,y-bh*0.02+crouch,bw*0.48,bh*0.09,dark);
+        S(x+bw*0.4,y-bh*0.12+crouch,bw*0.2,bh*0.11,acc);
+        S(x+bw*0.05,y+bh*0.14,bw*0.9,5,acc); /* 肩章ライン */
+      }else if(e.bossId==="leviathan"){
+        S(x+bw*0.2,y-bh*0.06+crouch,10,bh*0.16,acc);
+        S(x+bw*0.72,y-bh*0.06+crouch,10,bh*0.16,acc);
+        if(R()<0.5)particles.push({x:e.x+rr(0,e.w),y:e.y+10,vx:0,vy:rr(-80,-40),
+          life:0.5,maxLife:0.5,color:"#f0762e",size:5,grav:-80});
+      }else{
+        drawGear(x+bw*0.5,y-bh*0.02+crouch,bw*0.17,8,-floorTime*2,acc,dark);
+        S(x+bw*0.08,y+bh*0.18,12,bh*0.3,"#b0662f");
+        S(x+bw*0.84,y+bh*0.18,12,bh*0.3,"#b0662f");
+      }
+      if(e.phase>=2&&R()<0.4)steamPuff(e.x+e.w/2,e.y+16,2,30);
+      break;
+    }
+  }
+  ctx.restore();
+  /* HPバーと状態 */
+  if(e.type!=="boss"&&e.hp<e.maxhp&&e.state!=="spawn"){
+    var bw2=Math.max(38,e.w);
+    S(x+e.w/2-bw2/2,y-13,bw2,6,"rgba(10,7,5,0.8)");
+    S(x+e.w/2-bw2/2+1,y-12,(bw2-2)*clamp(e.hp/e.maxhp,0,1),4,e.elite?"#f0a868":"#c8432b");
+    if(e.shieldHp>0)S(x+e.w/2-bw2/2+1,y-19,(bw2-2)*clamp(e.shieldHp/e.maxhp,0,1),4,"#b8c4cc");
+  }
+  if(e.elite){
+    ctx.fillStyle=e.affix.color;ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+    ctx.fillText(e.affix.name+"・"+e.name,x+e.w/2,y-20);
+  }
+  var dots=[];
+  if(e.burnT>0)dots.push("#f0762e");
+  if(e.freezeT>0)dots.push("#a8e0ff");
+  if(e.buffT>0)dots.push("#8fd47a");
+  dots.forEach(function(c,i){S(x+e.w/2-8+i*9,y-24,7,7,c);});
+  if(e.stun>0&&e.type!=="knight"){
+    ctx.fillStyle="#ffe9a8";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText("★",x+e.w/2+Math.sin(floorTime*9)*8,y-16);
+  }
+}
+function render(){
+  var theme=themeOf(G?G.floor:1);
+  ctx.save();
+  if(shakeT>0&&settings.shake){
+    ctx.translate(rr(-shakeMag,shakeMag),rr(-shakeMag,shakeMag)*0.7);
+  }
+  drawBackground(theme);
+  drawArena(theme);
+  drawTelegraphs();
+  /* 歯車ピックアップ */
+  pickups.forEach(function(pk){
+    drawGear(pk.x-camX,pk.y-camY,9,7,floorTime*5+pk.t*3,"#e8c476","#6e5226");
+  });
+  enemies.forEach(drawEnemy);
+  drawPlayer();
+  /* 飛び道具 */
+  projs.forEach(function(pr){
+    var x=pr.x-camX,y=pr.y-camY;
+    if(pr.wave){
+      ctx.fillStyle="rgba(232,196,118,0.85)";
+      ctx.beginPath();ctx.moveTo(x-16,y+24);ctx.lineTo(x,y-26);ctx.lineTo(x+16,y+24);ctx.fill();
+      ctx.fillStyle="rgba(255,240,200,0.9)";
+      ctx.beginPath();ctx.moveTo(x-8,y+24);ctx.lineTo(x,y-12);ctx.lineTo(x+8,y+24);ctx.fill();
+    }else{
+      ctx.fillStyle=pr.color||"#f0a868";
+      ctx.beginPath();ctx.arc(x,y,pr.r*0.72,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,0.9)";
+      ctx.beginPath();ctx.arc(x,y,pr.r*0.34,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=pr.color||"#f0a868";ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-pr.vx*0.03,y-pr.vy*0.03);ctx.stroke();
+    }
+  });
+  /* パーティクル */
+  particles.forEach(function(pt){
+    if(pt.bolt){
+      ctx.strokeStyle=pt.color;ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(pt.bolt.x1-camX,pt.bolt.y1-camY);
+      ctx.lineTo((pt.bolt.x1+pt.bolt.x2)/2+rr(-16,16)-camX,(pt.bolt.y1+pt.bolt.y2)/2+rr(-16,16)-camY);
+      ctx.lineTo(pt.bolt.x2-camX,pt.bolt.y2-camY);ctx.stroke();
+    }else{
+      ctx.globalAlpha=clamp(pt.life/pt.maxLife,0,1);
+      ctx.fillStyle=pt.color;
+      var sz=pt.steam?pt.size*(1.6-pt.life/pt.maxLife):pt.size;
+      ctx.fillRect(pt.x-camX-sz/2,pt.y-camY-sz/2,sz,sz);
+      ctx.globalAlpha=1;
+    }
+  });
+  /* ダメージ数字 */
+  floaters.forEach(function(fl){
+    ctx.globalAlpha=clamp(fl.life/0.85,0,1);
+    ctx.font=(fl.big?"bold 21px":"bold 15px")+" sans-serif";
+    ctx.textAlign="center";
+    ctx.fillStyle="rgba(0,0,0,0.75)";
+    ctx.fillText(fl.text,fl.x-camX+2,fl.y-camY+2);
+    ctx.fillStyle=fl.color;
+    ctx.fillText(fl.text,fl.x-camX,fl.y-camY);
+    ctx.globalAlpha=1;
+  });
+  ctx.restore();
+  /* ビネットとフラッシュ */
+  var vg=ctx.createRadialGradient(VW/2,VH/2,VH*0.45,VW/2,VH/2,VH*0.95);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.42)");
+  ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
+  if(flashT>0&&!settings.flashReduce){
+    ctx.fillStyle="rgba(255,240,210,"+clamp(flashT*2.2,0,0.5)+")";
+    ctx.fillRect(0,0,VW,VH);
+  }
+  if(P&&P.hp>0&&P.hp/G.stats.maxHp<0.28&&state==="playing"){
+    ctx.fillStyle="rgba(160,30,20,"+(0.10+Math.sin(floorTime*6)*0.05)+")";
+    ctx.fillRect(0,0,VW,VH);
+  }
+}
+/* ---------------- HUD ---------------- */
+var el={};
+["hpFill","hpNum","enFill","enNum","spFill","spNum","flasks","dashPips","floorLabel","themeLabel",
+ "enemyLabel","gearLabel","timeLabel","bossBar","bossName","bossFill","hintBar","bestLine","muteBtn"]
+ .forEach(function(id){el[id]=document.getElementById(id)});
+var hudCache={};
+var hudEl=document.getElementById("hud");
+function updateHUD(force){
+  if(!G||!P)return;
+  var s=G.stats;
+  el.hpFill.style.width=clamp(P.hp/s.maxHp*100,0,100)+"%";
+  el.hpNum.textContent=Math.ceil(P.hp)+" / "+s.maxHp+(P.shield>0.5?"  +盾"+Math.ceil(P.shield):"");
+  el.enFill.style.width=clamp(P.energy/s.energyMax*100,0,100)+"%";
+  el.enNum.textContent=Math.floor(P.energy)+" / "+s.energyMax;
+  el.spFill.style.width=clamp(P.gauge,0,100)+"%";
+  el.spNum.textContent=P.gauge>=100?"必殺 READY":Math.floor(P.gauge)+"%";
+  var flaskKey=P.flasks+"/"+s.flaskMax;
+  if(force||hudCache.flask!==flaskKey){
+    hudCache.flask=flaskKey;el.flasks.innerHTML="";
+    for(var i=0;i<s.flaskMax;i++){
+      var d=document.createElement("span");
+      d.className="flask"+(i<P.flasks?" full":"");el.flasks.appendChild(d);
+    }
+  }
+  var dashKey=P.dashStock+"/"+s.dashCharges;
+  if(force||hudCache.dash!==dashKey){
+    hudCache.dash=dashKey;el.dashPips.innerHTML="";
+    for(var j=0;j<s.dashCharges;j++){
+      var p=document.createElement("span");
+      p.className="pip"+(j<P.dashStock?" on":"");el.dashPips.appendChild(p);
+    }
+  }
+  el.floorLabel.textContent=G.floor+" 階";
+  el.themeLabel.textContent=themeOf(G.floor).name;
+  var remain=enemies.filter(function(e){return !e.dead}).length+spawnQueue.length;
+  el.enemyLabel.textContent=portal?"昇降機が開いた":(bossRef?"守護者戦":"残敵 "+remain);
+  el.gearLabel.textContent="歯車 "+G.gears;
+  el.timeLabel.textContent=fmtTime(G.time)+"　撃破 "+G.kills;
+  if(bossRef&&!bossRef.dead){
+    el.bossBar.style.display="block";
+    el.bossName.textContent=bossRef.name;
+    el.bossFill.style.width=clamp(bossRef.hp/bossRef.maxhp*100,0,100)+"%";
+  }else el.bossBar.style.display="none";
+  el.hintBar.textContent=portal?"昇降機に乗り込んで次の階へ":
+    (G.floor===1&&floorTime<14?"移動 A/D・ジャンプ Space・斬撃 J・ダッシュ I（A/D 2回押し）・パリィ U・必殺 O":"");
+  el.muteBtn.textContent=settings.muted?"音 OFF":"音 ON";
+}
+
+/* ---------------- 画面遷移 ---------------- */
+var OVERLAYS=["titleOverlay","helpOverlay","upgradeOverlay","pauseOverlay","settingsOverlay","overOverlay"];
+function showOverlay(id){
+  OVERLAYS.forEach(function(o){
+    document.getElementById(o).classList.toggle("show",o===id);
+  });
+}
+function startGame(){
+  initAudio();resetRun();generateFloor();
+  state="playing";showOverlay(null);updateHUD(true);
+}
+function toTitle(){
+  resetRun();generateFloor();
+  enemies=[];spawnQueue=[];bossRef=null;P.x=560;
+  document.getElementById("announce").style.opacity="0";
+  state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);
+}
+function updateBestLine(){
+  el.bestLine.textContent=best.floor>0?
+    "セッションベスト："+best.floor+"階到達 / 撃破"+best.kills+" / "+fmtTime(best.time):
+    "まだ記録はありません。塔の頂は存在しないと言われています。";
+}
+function openPause(){
+  if(state!=="playing")return;
+  state="paused";fillPause();showOverlay("pauseOverlay");SFX.ui();
+}
+function resumeGame(){ if(state!=="paused")return; state="playing";showOverlay(null);SFX.ui(); }
+function openSettings(from){ overlayReturn=from; state="settings"; syncSettingsUI(); showOverlay("settingsOverlay"); }
+function closeSettings(){
+  if(overlayReturn==="paused"){state="paused";fillPause();showOverlay("pauseOverlay");}
+  else{state="title";showOverlay("titleOverlay");}
+}
+function buildChipsHTML(){
+  var ids=Object.keys(G.build);
+  if(!ids.length)return '<span style="color:var(--dim)">まだ強化がありません</span>';
+  return ids.map(function(id){
+    var u=upgradeById(id);
+    return '<span class="buildChip"><b>'+u.kanji+'</b> '+u.name+' ×'+G.build[id]+'</span>';
+  }).join("");
+}
+function fillPause(){
+  var s=G.stats;
+  var rows=[
+    ["到達階",G.floor+" 階"],["攻撃力倍率","×"+s.atkMul.toFixed(2)],
+    ["クリティカル率",Math.round(s.crit*100)+"%"],
+    ["最大HP",s.maxHp],["被ダメージ軽減",Math.round(s.dmgReduce*100)+"%"],
+    ["移動速度倍率","×"+s.speedMul.toFixed(2)],
+    ["ダッシュ",s.dashCharges+"回 / 回復"+s.dashCd.toFixed(2)+"秒"],
+    ["空中ジャンプ",s.airJumps+"回"],["随伴ドローン",s.drones+"機"],
+    ["歯車",G.gears],["撃破数",G.kills]
+  ];
+  document.getElementById("statList").innerHTML=rows.map(function(r){
+    return "<div>"+r[0]+"<b>"+r[1]+"</b></div>";
+  }).join("");
+  document.getElementById("buildList").innerHTML=buildChipsHTML();
+  var sc=schoolCounts();
+  document.getElementById("synList").innerHTML=Object.keys(SCHOOLS).map(function(k){
+    var on=G.syn[k];
+    return '<div class="'+(on?"on":"")+'" style="'+(on?"":"opacity:.55")+'">'+
+      (on?"発動中":"未発動")+"（"+SCHOOLS[k]+" "+sc[k]+"/3）"+SYNERGY[k]+"</div>";
+  }).join("");
+}
+function gameOver(){
+  state="over";
+  var isBest=G.floor>best.floor||(G.floor===best.floor&&G.kills>best.kills);
+  if(isBest)best={floor:G.floor,kills:G.kills,time:G.time};
+  document.getElementById("overTitle").textContent=G.floor+"階で倒れた";
+  document.getElementById("newBest").textContent=isBest?"— セッションベスト更新 —":"";
+  var rows=[
+    ["到達階",G.floor+" 階"],["撃破数",G.kills],["生存時間",fmtTime(G.time)],
+    ["与ダメージ",Math.round(G.dmgDealt)],["被ダメージ",Math.round(G.dmgTaken)],
+    ["パリィ成功",G.parries+" 回"],["最大コンボ",G.maxCombo],
+    ["所持歯車",G.gears],["セッションベスト",best.floor+" 階"]
+  ];
+  document.getElementById("resultGrid").innerHTML=rows.map(function(r){
+    return "<div>"+r[0]+"<b>"+r[1]+"</b></div>";
+  }).join("");
+  document.getElementById("finalBuild").innerHTML=buildChipsHTML();
+  showOverlay("overOverlay");
+}
+
+/* ---------------- 強化選択 ---------------- */
+var currentChoices=[];
+function rollRarity(){
+  var roll=R()*100,acc=0;
+  for(var r in RARITY_W){acc+=RARITY_W[r];if(roll<acc)return r;}
+  return "common";
+}
+function rerollCost(){ return Math.max(5,15+G.rerolls*5-G.stats.rerollDiscount); }
+function rollChoices(){
+  currentChoices=[];
+  var guard=0;
+  while(currentChoices.length<3&&guard++<200){
+    var rarity=rollRarity();
+    var pool=UPGRADES.filter(function(u){
+      if(currentChoices.some(function(c){return c.up.id===u.id}))return false;
+      if(u.id==="dronedmg"&&G.stats.drones===0)return false;
+      if(u.id==="parrydrone"&&G.stats.drones===0)return false;
+      if(u.id==="thermal"&&!(G.stats.burn>0&&G.stats.shock>0))return false;
+      if(u.id==="frostshatter"&&G.stats.freeze===0)return false;
+      if(rarity==="legendary")return u.rarity==="epic";
+      return u.rarity===rarity;
+    });
+    if(!pool.length)continue;
+    currentChoices.push({up:pick(pool),rarity:rarity,stacks:rarity==="legendary"?2:1});
+  }
+  renderCards();
+}
+function renderCards(){
+  var wrap=document.getElementById("cards");
+  wrap.innerHTML="";
+  currentChoices.forEach(function(choice,idx){
+    var u=choice.up;
+    var card=document.createElement("button");
+    card.type="button";card.className="card r-"+choice.rarity;
+    var owned=G.build[u.id]||0;
+    card.innerHTML=
+      '<div class="rarityTag">'+RARITY_NAME[choice.rarity]+'</div>'+
+      '<div class="medal">'+u.kanji+'</div>'+
+      '<div class="school">'+SCHOOLS[u.school]+'系統</div>'+
+      '<div class="name">'+u.name+'</div>'+
+      '<div class="desc">'+u.desc+(choice.stacks>1?'<br><b>伝説：2スタック分を得る</b>':'')+'</div>'+
+      '<div class="stack">'+(owned?"所持 ×"+owned+" → ×"+(owned+choice.stacks):"新規取得")+'</div>';
+    card.addEventListener("click",function(){chooseUpgrade(idx);});
+    wrap.appendChild(card);
+  });
+  var cost=rerollCost();
+  document.getElementById("gearInfo").textContent="所持歯車 "+G.gears;
+  var rb=document.getElementById("rerollBtn");
+  rb.textContent="リロール（歯車"+cost+"）";
+  rb.disabled=G.gears<cost;
+  document.getElementById("upgradeTitle").textContent=G.floor+"階 制圧 — 機関強化";
+  document.getElementById("upgradeSub").textContent=
+    "強化を1つ選んで"+(G.floor+1)+"階へ進みます（同系統3つでシナジー）";
+}
+function openUpgrade(){
+  state="upgrade";rollChoices();showOverlay("upgradeOverlay");SFX.clear();
+}
+function applyUpgrade(choice){
+  var before=G.stats;
+  G.build[choice.up.id]=(G.build[choice.up.id]||0)+choice.stacks;
+  G.stats=computeStats();
+  var s=G.stats;
+  if(s.maxHp>before.maxHp)P.hp=Math.min(s.maxHp,P.hp+(s.maxHp-before.maxHp));
+  if(s.energyMax>before.energyMax)P.energy=s.energyMax;
+  if(s.shieldMax>before.shieldMax)P.shield=s.shieldMax;
+  if(choice.up.id==="flask")P.flasks=Math.min(s.flaskMax,P.flasks+choice.stacks);
+  if(s.dashCharges>before.dashCharges)P.dashStock=s.dashCharges;
+  P.hp=Math.min(P.hp,s.maxHp);
+}
+function chooseUpgrade(idx){
+  if(state!=="upgrade")return;
+  applyUpgrade(currentChoices[idx]);
+  SFX.upgrade();
+  G.floor++;
+  generateFloor();
+  state="playing";showOverlay(null);updateHUD(true);
+}
+document.getElementById("rerollBtn").addEventListener("click",function(){
+  var cost=rerollCost();
+  if(G.gears<cost||state!=="upgrade")return;
+  G.gears-=cost;G.rerolls++;SFX.ui();rollChoices();updateHUD();
+});
+
+/* ---------------- 設定UI ---------------- */
+function syncSettingsUI(){
+  function set(id,val){var b=document.getElementById(id);
+    b.setAttribute("aria-pressed",val?"true":"false");b.textContent=val?"ON":"OFF";}
+  set("setShake",settings.shake);set("setDmgNum",settings.dmgNum);
+  set("setFlash",settings.flashReduce);set("setTouch",settings.touch);
+  set("setMute",settings.muted);
+  var bgmPct=Math.round(settings.bgmVolume*100),sfxPct=Math.round(settings.sfxVolume*100);
+  document.getElementById("setBgmVolume").value=bgmPct;
+  document.getElementById("bgmVolumeVal").textContent=bgmPct+"%";
+  document.getElementById("setSfxVolume").value=sfxPct;
+  document.getElementById("sfxVolumeVal").textContent=sfxPct+"%";
+}
+function bindToggle(id,key,after){
+  document.getElementById(id).addEventListener("click",function(){
+    settings[key]=!settings[key];initAudio();
+    if(after)after();
+    syncSettingsUI();updateHUD();
+    if(!settings.muted)SFX.ui();
+  });
+}
+bindToggle("setShake","shake");
+bindToggle("setDmgNum","dmgNum");
+bindToggle("setFlash","flashReduce");
+bindToggle("setTouch","touch",applyTouch);
+bindToggle("setMute","muted",applyVolume);
+var sfxPreviewT=0;
+function bindVolume(id,key,outId,isSfx){
+  document.getElementById(id).addEventListener("input",function(e){
+    settings[key]=clamp(e.target.value/100,0,1);
+    document.getElementById(outId).textContent=Math.round(settings[key]*100)+"%";
+    /* スライダーを動かしたらミュートを解き、その場で聞いて確認できるようにする */
+    if(settings.muted){
+      settings.muted=false;
+      var mb=document.getElementById("setMute");
+      mb.setAttribute("aria-pressed","false");mb.textContent="OFF";
+      updateHUD();
+    }
+    initAudio();applyVolume();
+    if(isSfx&&performance.now()-sfxPreviewT>140){
+      sfxPreviewT=performance.now();
+      tone(880,0.09,"triangle",0.12,1320);
+    }
+  });
+}
+bindVolume("setBgmVolume","bgmVolume","bgmVolumeVal",false);
+bindVolume("setSfxVolume","sfxVolume","sfxVolumeVal",true);
+
+/* ---------------- ボタン ---------------- */
+function on(id,fn){document.getElementById(id).addEventListener("click",function(){initAudio();fn();});}
+on("startBtn",startGame);
+on("retryBtn",startGame);
+on("helpBtn",function(){overlayReturn="title";state="help";showOverlay("helpOverlay");});
+on("helpBackBtn",function(){state="title";showOverlay("titleOverlay");});
+on("settingsBtn",function(){openSettings("title");});
+on("pauseSettingsBtn",function(){openSettings("paused");});
+on("settingsBackBtn",closeSettings);
+on("resumeBtn",resumeGame);
+on("quitBtn",toTitle);
+on("overTitleBtn",toTitle);
+on("pauseBtn",function(){if(state==="playing")openPause();else if(state==="paused")resumeGame();});
+on("muteBtn",function(){settings.muted=!settings.muted;applyVolume();updateHUD();});
+document.getElementById("stage").addEventListener("contextmenu",function(e){e.preventDefault()});
+
+/* ---------------- メインループ ---------------- */
+function updateParticles(dt){
+  for(var i=particles.length-1;i>=0;i--){
+    var pt=particles[i];pt.life-=dt;
+    pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=(pt.grav||0)*dt;
+    if(pt.life<=0)particles.splice(i,1);
+  }
+  for(var j=floaters.length-1;j>=0;j--){
+    var fl=floaters[j];fl.life-=dt;fl.y+=fl.vy*dt;fl.vy*=Math.exp(-3*dt);
+    if(fl.life<=0)floaters.splice(j,1);
+  }
+}
+function fireDrones(mul){
+  var s=G.stats;
+  if(s.drones<=0)return;
+  var target=nearestEnemy(P.x+P.w/2,P.y+20,560);
+  if(!target)return;
+  for(var i=0;i<s.drones;i++){
+    var a=floorTime*2.2+i*(Math.PI*2/s.drones);
+    var dx=P.x+P.w/2+Math.cos(a)*46,dy=P.y+6+Math.sin(a)*16;
+    var tx=target.x+target.w/2,ty=target.y+target.h/2;
+    var m=Math.hypot(tx-dx,ty-dy)||1;
+    projs.push({x:dx,y:dy,vx:(tx-dx)/m*620,vy:(ty-dy)/m*620,r:7,
+      dmg:10*s.droneMul*(mul||1),owner:"player",life:1.2,pierce:0,hitSet:{},color:"#9fd4e8"});
+  }
+  tone(1180,0.07,"square",0.04,880);
+}
+var healDroneTimer=8;
+function updateDrones(dt){
+  var s=G.stats;
+  if(s.healDrone>0&&!P.dead){
+    healDroneTimer-=dt;
+    if(healDroneTimer<=0){
+      healDroneTimer=8;
+      healPlayer(3*s.healDrone,true);
+      burst(P.x+P.w/2,P.y+10,10,"#8fd47a",110,0.6,3);
+    }
+  }
+  if(s.drones<=0)return;
+  droneTimer-=dt;
+  if(droneTimer>0)return;
+  droneTimer=s.droneRate;
+  fireDrones(1);
+}
+var lastTs=0, clearCheckT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.033,(ts-lastTs)/1000||0.016);
+  lastTs=ts;
+  pollPad();
+  if(actPressed("pause")){
+    if(state==="playing")openPause();
+    else if(state==="paused")resumeGame();
+    else if(state==="settings")closeSettings();
+    else if(state==="help"){state="title";showOverlay("titleOverlay");}
+  }
+  var simDt=dt;
+  if(hitstop>0){hitstop-=dt;simDt=dt*0.07;}
+  if(shakeT>0){shakeT-=dt;if(shakeT<=0)shakeMag=0;}
+  if(flashT>0)flashT-=dt;
+  if(announceT>0){announceT-=dt;
+    if(announceT<=0)document.getElementById("announce").style.opacity="0";}
+  if(state==="playing"){
+    G.time+=simDt;floorTime+=simDt;
+    if(slowmo>0)slowmo-=simDt;
+    var enemyDt=slowmo>0?simDt*0.55:simDt; /* 静止歯車：敵側だけ減速 */
+    updateSpawning(enemyDt);
+    updatePlayer(simDt);
+    enemies.forEach(function(e){updateEnemy(e,enemyDt);});
+    /* 敵同士の分離 */
+    for(var i=0;i<enemies.length;i++)for(var j=i+1;j<enemies.length;j++){
+      var a=enemies[i],b=enemies[j];
+      if(a.dead||b.dead||a.type==="drone"||b.type==="drone"||a.type==="turret"||b.type==="turret")continue;
+      var dx=(b.x+b.w/2)-(a.x+a.w/2);
+      if(Math.abs(dx)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<50){
+        var push=(dx>=0?1:-1)*60*simDt;
+        if(a.type!=="boss")a.x-=push;
+        if(b.type!=="boss")b.x+=push;
+      }
+    }
+    enemies=enemies.filter(function(e){return !e.dead;});
+    updateProjs(simDt);updateZones(simDt);updateHazards(simDt);
+    updatePickups(simDt);updateDrones(simDt);updateParticles(simDt);
+    /* 階制圧チェック */
+    clearCheckT-=simDt;
+    if(state==="playing"&&!portal&&!P.dead&&spawnQueue.length===0&&enemies.length===0&&clearCheckT<=0){
+      var bonus=10+G.floor;
+      G.gears+=bonus;
+      portal={x:WORLD_W/2};
+      announce(G.floor+"階 制圧","昇降機が開いた（歯車+"+bonus+"）",2.2);
+      SFX.clear();updateHUD();
+    }
+    /* カメラ */
+    var targetX=clamp(P.x+P.w/2-VW/2+P.face*40,0,WORLD_W-VW);
+    var targetY=clamp(P.y+P.h/2-VH/2-30,0,WORLD_H-VH);
+    camX=lerp(camX,targetX,1-Math.exp(-6*dt));
+    camY=lerp(camY,targetY,1-Math.exp(-5*dt));
+    updateHUD();
+  }else if(state==="title"||state==="over"){
+    floorTime+=dt;updateParticles(dt);
+    camX=lerp(camX,160+Math.sin(floorTime*0.14)*120,1-Math.exp(-1.2*dt));
+    camY=lerp(camY,120,1-Math.exp(-2*dt));
+    if(R()<0.12)steamPuff(rr(80,WORLD_W-80),GROUND_Y-10,1,10);
+  }else{
+    /* ポーズ・設定・強化選択中はゲームを進めない */
+  }
+  updateBGM(dt);
+  hudEl.style.display=(state==="playing"||state==="paused"||state==="upgrade")?"block":"none";
+  render();
+  endFrameInput();
+}
+
+/* ---------------- 初期化 ---------------- */
+resetRun();
+generateFloor();
+enemies=[];spawnQueue=[];bossRef=null;P.x=560;
+document.getElementById("announce").style.opacity="0";
+state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);
+requestAnimationFrame(loop);
+
+/* 検証用フック（画面には表示されない） */
+window.TOWER_GAME={
+  state:function(){return state;},
+  info:function(){return {floor:G.floor,hp:P.hp,gears:G.gears,kills:G.kills,x:Math.round(P.x),y:Math.round(P.y),
+    enemies:enemies.length,queue:spawnQueue.length,portal:!!portal,
+    build:Object.assign({},G.build),boss:bossRef?bossRef.name:null,
+    parries:G.parries,parryT:P.parryT,parryCd:P.parryCd,
+    dashT:P.dashT,dashStock:P.dashStock,combo:P.combo,gauge:P.gauge,energy:P.energy};},
+  start:startGame,
+  forceFloor:function(n){G.floor=n;generateFloor();state="playing";showOverlay(null);updateHUD(true);},
+  killAll:function(){spawnQueue=[];enemies.slice().forEach(function(e){e.state="chase";damageEnemy(e,1e9,{fromPlayer:true});});},
+  hurt:function(n){P.iframes=0;P.dashT=0;P.parryT=0;damagePlayer(n||9999,{kbDir:1});},
+  choose:function(i){chooseUpgrade(i||0);},
+  pause:openPause,resume:resumeGame,
+  upgrades:function(){return UPGRADES.map(function(u){return u.id;});},
+  choices:function(){return currentChoices.map(function(c){return c.up.id;});},
+  roll:function(){rollChoices();return currentChoices.map(function(c){return c.up.id;});},
+  give:function(id,stacks){applyUpgrade({up:upgradeById(id),stacks:stacks||1});updateHUD(true);},
+  parryHit:function(){return damagePlayer(10,{kbDir:1});},
+  audio:function(){return {bgmVolume:settings.bgmVolume,sfxVolume:settings.sfxVolume,
+    muted:settings.muted,bgmGain:bgmGain?bgmGain.gain.value:null,
+    sfxGain:sfxGain?sfxGain.gain.value:null,bgmStep:bgmStep,
+    acState:AC?AC.state:null};}
+};
+</script>
+</body>
+</html>
