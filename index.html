@@ -60,7 +60,10 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 #bossBar{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(640px,86%);display:none;text-align:center}
 #bossName{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.3em;font-weight:700;color:#f0d9a8;text-shadow:0 2px 4px #000;margin-bottom:3px}
 #bossTrack{height:14px;background:rgba(10,7,5,.85);border:1px solid #a33;border-radius:3px;overflow:hidden}
-#bossFill{height:100%;background:linear-gradient(180deg,#e88a5a,#a02c1c);transition:width .15s}
+#bossFill,#bossFill2{height:100%;background:linear-gradient(180deg,#e88a5a,#a02c1c);transition:width .15s}
+#bossBar2{margin-top:5px;display:none}
+#bossName2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.3em;font-weight:700;color:#f0d9a8;text-shadow:0 2px 4px #000;margin-bottom:3px;font-size:.92em}
+#bossTrack2{height:11px;background:rgba(10,7,5,.85);border:1px solid #a33;border-radius:3px;overflow:hidden}
 #announce{position:absolute;top:26%;left:0;right:0;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #announce .big{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(24px,5.5vw,52px);font-weight:700;letter-spacing:.35em;color:var(--brass2);text-shadow:0 3px 0 #4a2f10,0 6px 18px #000}
 #announce .sub{letter-spacing:.4em;color:var(--parch);text-shadow:0 2px 4px #000;margin-top:4px}
@@ -92,6 +95,10 @@ h2.panelTitle{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacin
 .helpGrid b{color:var(--brass2)}
 .helpNote{font-size:13px;line-height:1.85;color:var(--parch);margin-top:12px}
 .helpNote b{color:var(--brass2)}
+.catalog{font-size:12.5px;line-height:1.75;color:var(--parch);margin-top:8px}
+.catalog h3{color:var(--brass2);letter-spacing:.25em;margin:16px 0 4px;font-size:14px}
+.catalog div{margin:2px 0}
+.catalog b{color:#ffe9a8}
 kbd{background:#17120e;border:1px solid #8a6a34;border-bottom-width:3px;border-radius:4px;padding:0 6px;font-family:inherit;font-size:.92em;white-space:nowrap}
 /* upgrade cards */
 #upgradeOverlay .panel{max-width:920px;background:linear-gradient(180deg,rgba(51,38,26,.96),rgba(36,26,18,.96))}
@@ -195,6 +202,22 @@ body.touch #touchBar{display:flex}
     bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     text-align:center;color:var(--dim);font-size:12px;letter-spacing:.2em}
 }
+/* 必殺技選択 */
+.specLabel{text-align:center;letter-spacing:.3em;color:var(--dim);font-size:13px;margin:4px 0 8px}
+.specLabel b{color:var(--brass2)}
+.specGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.specCard{background:linear-gradient(180deg,#3d2d1d,#2a1f14);border:2px solid #6e5226;border-radius:8px;
+  padding:12px 8px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0}
+.specCard:hover{border-color:var(--brass2)}
+.specCard.sel{border-color:#ffe9a8;box-shadow:0 0 18px rgba(232,196,118,.45);background:linear-gradient(180deg,#5a4126,#3a2b1b)}
+.specCard .medal{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;font-weight:700;color:#fff3da;
+  background:radial-gradient(circle at 35% 30%,#a87c3a,#5f421e 75%);border:2px solid var(--brass2)}
+.specCard.sel .medal{background:radial-gradient(circle at 35% 30%,#ffe9a8,#a87c1e 75%);color:#4a2f10}
+.specCard .sname{font-size:13.5px;font-weight:700;letter-spacing:.04em;line-height:1.45}
+.specCard .scost{font-size:11px;color:var(--sp);letter-spacing:.12em;font-weight:700}
+.specCard .sdesc{font-size:11.5px;line-height:1.6;color:var(--parch)}
+@media (max-width:760px){.specGrid{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
@@ -224,19 +247,22 @@ body.touch #touchBar{display:flex}
             <button class="iconBtn" id="muteBtn" type="button">音 ON</button>
           </div>
         </div>
-        <div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div></div>
+        <div id="bossBar"><div id="bossName"></div><div id="bossTrack"><div id="bossFill"></div></div>
+          <div id="bossBar2"><div id="bossName2"></div><div id="bossTrack2"><div id="bossFill2"></div></div></div></div>
         <div id="announce"><div class="big" id="announceBig"></div><div class="sub" id="announceSub"></div></div>
         <div id="hintBar"></div>
       </div>
 
       <!-- Title -->
       <div class="overlay show" id="titleOverlay">
-        <div class="panel">
+        <div class="panel" style="max-width:880px">
           <h1 class="title">永遠機関塔</h1>
           <div class="titleSub">無限2Dアクションバトル</div>
           <p class="story">蒸気と歯車の塔は、どこまでも続いている。<br>
           階を制圧し、機関を強化し、守護者を斬り伏せて昇り続けよ。<br>
           敵は皆強力。だが全ての攻撃には予兆がある――腕前でねじ伏せろ。</p>
+          <div class="specLabel">必殺技を選ぶ（<b>←→</b>キーでも切替／ラン中は変更不可）</div>
+          <div class="specGrid" id="specGrid" role="radiogroup" aria-label="必殺技選択"></div>
           <div class="menuCol">
             <button class="bigBtn" id="startBtn" type="button">塔へ挑む</button>
             <button class="subBtn" id="helpBtn" type="button">遊び方・操作</button>
@@ -260,19 +286,65 @@ body.touch #touchBar{display:flex}
             <div><b>溜め強攻撃</b> <kbd>K</kbd> / <kbd>X</kbd> 長押し→離す（一撃・盾崩し・吹き飛ばし向き）</div>
             <div><b>蒸気射撃</b> <kbd>L</kbd> / <kbd>C</kbd>（蒸気ゲージ消費）</div>
             <div><b>パリィ</b> <kbd>U</kbd> / <kbd>V</kbd>（成功で即座に次のパリィ可能）</div>
-            <div><b>必殺技</b> <kbd>O</kbd> / <kbd>B</kbd>（必殺ゲージ満タン時）</div>
+            <div><b>必殺技</b> <kbd>O</kbd> / <kbd>B</kbd>（スタート画面で4種から選択。ラン中は変更不可）</div>
             <div><b>回復フラスコ</b> <kbd>H</kbd> / <kbd>F</kbd>（回数制）</div>
             <div><b>一時停止</b> <kbd>Esc</kbd> / <kbd>P</kbd></div>
           </div>
           <p class="helpNote">
             <b>ルール</b>：各階の敵を全滅させると昇降機が開きます。乗り込むと強化を3択から1つ選んで次の階へ。
-            5階ごとにボス、10階ごとに塔の区画が変わります。死亡でラン終了です。<br>
+            5階ごとにボス、10階ごとに塔の区画（全9種）が変わります。死亡でラン終了です。必殺技はスタート画面で4種（機関砲哮／断塔一閃／静止世界・連斬／救援機関）から選び、ラン中は変更できません。<br>
+            <b>回復ポーション</b>：敵を倒すと、強化がなくても稀に緑のポーション瓶を落とします（通常敵3%／エリート12%／ボスは確定）。触れると最大HPの15%回復します。HP満タン時は取得せずその場に残るので、傷ついてから拾えます。落ちてから18秒で消え、消える直前は点滅します。<br>
+            <b>必殺技</b>：機関砲哮は120ダメージ・半径400の全方位爆発、断塔一閃は230ダメージの貫通斬撃波、静止世界・連斬は3.8秒の大幅減速＋全敵へ各36ダメージ×3連斬、救援機関はHP22%回復＋シールド25＋7秒砲台2機（選択中はゲージ回収-10%）です。<br>
             <b>弱攻撃と溜め攻撃</b>：弱攻撃は17→19→30ダメージを計0.90秒で出す持続火力型（約73DPS）で、ヒットごとに必殺ゲージと蒸気エネルギーが溜まり、燃焼・感電・凍結の判定も手数分有利です。3段目が当たると周囲へ小衝撃波も出ます。コンボ中はダッシュ／パリィで即キャンセルでき、コンボ段階は少しの間保持されます。溜め強攻撃は最大溜めで一撃88ダメージ（溜め0.9秒＋硬直0.55秒、約61DPS）と持続火力では劣りますが、盾騎士の装甲を崩し、大きく吹き飛ばす一撃型です。<br>
             <b>パリィ</b>：成功した瞬間にクールダウンと硬直がリセットされ、入力バッファも受け付けるので、連続攻撃・連続する飛び道具を間髪入れずパリィし続けられます。失敗時の硬直は従来通り残ります。成功すると敵がよろけ、飛び道具は反射され、必殺ゲージが回復します。盾騎士は正面装甲が硬いので、背面・溜め強攻撃・パリィ後の追撃が有効です。<br>
-            <b>強化</b>：全54種。重ね取りでスタックし（4段目追加など一部は初回で解放、重ね取りでその効果が伸びます）、同じ系統を3つ以上集めるとシナジーが発動します。弱攻撃コンボ特化・溜め特化・パリィ反撃・ダッシュ攻撃・空中特化・背水・歯車経済・ドローン新挙動・状態異常連携・フラスコ特化など、ビルドの方向性で選べます。歯車15個からリロールでき、使うたび+5個ずつ増えます（階ごとにリセット）。<br>
-            <b>難易度</b>：敵の強さは階数に対して対数的に緩やかに伸び、数と編成と新パターンで厳しくなります。大ダメージ攻撃は必ず予備動作と危険範囲表示があります。<br>
+            <b>強化</b>：全54種。重ね取りでスタックし、同じ系統を3つ以上集めるとシナジーが発動します。歯車15個からリロールでき、使うたび+5個ずつ増えます（階ごとにリセット）。<br>
+            <b>氷の風（属性・凍）</b>：近接攻撃が当たるたびに「冷気」が蓄積し、5回で敵が1.4秒完全凍結します（ボスは0.55秒、氷結冷却塔では4回）。冷気は最後の命中から3.2秒で消え、ドローンや蒸気弾では溜まりません。凍結中の敵は被ダメージ+30%。凍結中に溜め強攻撃かコンボ最終段を当てると粉砕爆発（12+8×凍スタック）が起きます。熱電爆発は18/スタック・1.6秒間隔です。<br>
+            <b>受け流しの型</b>：パリィ受付時間+18%（上限0.38秒）。成功で即座に次のパリィができる基本仕様はそのままです。<br>
+            <b>対策敵</b>：ジャマー枠（妨害塔／凍結妨害塔／電磁妨害塔／腐食ガス散布機／飛行妨害機）はドーム内でドローン弾を無効化し、パルスでドローンを一時停止させます。反射鏡兵・盾騎士（正面）・銃反射エリートは蒸気弾を跳ね返します（反射弾はパリィ／ダッシュで回避）。どちらも近接では通常通り倒せるので、優先的に本体で処理してください。<br>
+            <b>ボス</b>：全8種（5階ごとに登場し、8体で1巡）。従来の共通能力（フェイント、パリィ不可の掴み、機雷、瞬間移動、柱、レーザー、螺旋弾、回復への反応など）は歯車巨人グラングに集約され、他ボスは固有能力のみを使います。飛行ボス「蒼穹要塞アルバトロス」は定期的に低空へ降り、急降下後は弱点が露出します。新ボス「配管這行獣ヴェスパ」は床・壁・天井を這い回り、天井からの落下襲撃や粘着蒸気糸、床下への潜行を使いますが、床を這う時と落下・出現直後は近接の届く隙があります。全攻撃に予備動作と危険表示があり、紫色の攻撃はパリィできません。<br>
+            <b>巡回ルール</b>：ボス8種を1巡とします。1巡目＝5〜40階（通常）、2巡目＝45〜80階（攻撃間隔が約45%短く、予備動作も短く、時々連撃）、3巡目＝85〜120階（ボス2体同時戦闘。各HPは約62%・攻撃力約85%に調整され、攻撃開始が重ならないようずらされます）、4巡目＝125〜160階（ステータス超絶強化：HP約2.6倍・攻撃力約1.7倍・速度約1.35倍）、5巡目以降＝165階から先のボス階は例外として「機構の龍オロボロス」が出現します（とてつもなく強く、巡回が進むごとにさらに強化）。<br>
+            <b>深層（80階以降）</b>：エリートの一部が「超強化」段階になります（エリート能力を2つ持ち、HP・攻撃力・大きさ・報酬が通常エリートより上。金色の二重オーラと「超強化」表示で判別できます）。また通常階にボスの小型版「小型ボス敵」が混ざります（固有パターンを小型・弱体化して再現。1階に最大2体まで）。80階未満にはどちらも出ません。<br>
+            <b>区画テーマ</b>：10階ごとに全9種が切り替わります（氷結冷却塔は床が滑り冷気が活き、雷鳴発電区画は落雷、毒霧錬金区画は毒の池など）。<br>
+            <b>難易度</b>：敵のHP・攻撃力は深い階ほど急激に伸びます（HP倍率は10階で約2.8倍、20階で約3.9倍、30階で約5.0倍）。序盤は従来通りです。大ダメージ攻撃は必ず予備動作と危険範囲表示があります。<br>
             <b>入力</b>：キーボード／ゲームパッド／タッチボタンに対応。ベスト記録はこのセッション内に保持されます。
           </p>
+          <div class="catalog">
+            <h3>敵図鑑（通常敵）</h3>
+            <div><b>自動人形</b>：歩いて近づき斬撃。予兆を見てパリィ／回避。</div>
+            <div><b>ボイラー小鬼</b>：跳ねながら接近し、近距離で自爆導火線。離れるか導火線中に倒す。</div>
+            <div><b>狙撃砲台</b>：照準線の後に高速弾。動き続けて外し、弾はパリィ可能。</div>
+            <div><b>哨戒ドローン</b>：上空を漂い急降下突進。降下の予兆線からずれる。</div>
+            <div><b>蒸気槍兵</b>：距離を取り、槍を構えて高速突進。横へダッシュ。</div>
+            <div><b>分裂歯車獣</b>：跳躍しながら接近し、倒すと小歯車獣2体に分裂。</div>
+            <div><b>小歯車獣</b>：分裂で生まれる小型。素早いが脆い。</div>
+            <div><b>盾騎士</b>：正面装甲が硬く蒸気弾も反射。背面・溜め強攻撃（盾崩し）・パリィ後が有効。遠距離では突進。</div>
+            <div><b>砲術師</b>：距離を取り、着弾予兆付き迫撃砲を複数落とす。予兆円から出る。</div>
+            <div><b>整備士</b>：傷ついた味方を修理して速度強化。優先して倒す。</div>
+            <div><b>転輪歯車車</b>：溜めてから高速転がり、壁で跳ね返る。跳ぶ／ダッシュ。</div>
+            <div><b>爆撃飛行船</b>：上空から照準付き爆弾投下。着弾円から離れる。</div>
+            <div><b>歯車翼獣</b>：波状に近づき急降下。予兆線からずれる。</div>
+            <div><b>妨害塔ジャマー</b>：ドーム半径300でドローン弾無効、パルスでドローン2.6秒停止。本体で倒す。</div>
+            <div><b>凍結妨害塔グレイシア</b>：ドーム270、パルスでドローン3.4秒凍結停止＋プレイヤー鈍足。</div>
+            <div><b>電磁妨害塔ボルテージ</b>：ドーム310、広範囲パルスでドローン2.2秒停止＋蒸気-18。</div>
+            <div><b>腐食ガス散布機ミストラル</b>：ドーム285、パルスでドローン2.8秒停止＋腐食ガス地帯を残す。</div>
+            <div><b>飛行妨害機ジャミングバード</b>：飛び回るドーム280、パルスでドローン2.4秒停止＋風圧で押し戻す。</div>
+            <div><b>反射鏡兵ミラーガード</b>：正面の蒸気弾を反射（反射弾は最大22ダメージ、パリィ可能）。近接・背面・反射直後の隙を突く。遠距離では鏡光弾。</div>
+            <h3>エリート追加能力（名前と色で判別）</h3>
+            <div><b>疾風</b>：移動速度+35%。<b>重装</b>：HP35%分のシールド。<b>爆発</b>：撃破時に爆発。<b>再生</b>：HPが徐々に回復。</div>
+            <div><b>銃反射</b>：正面の蒸気弾を反射する。近接・背面が有効。<b>ドローン無効</b>：半径230のドームでドローン弾が消える。近接・蒸気弾が有効。</div>
+            <div><b>超強化（80階以降のエリート上位段階）</b>：エリート能力を2つ同時に持ち、HPは通常エリートの約1.9倍、攻撃力約1.28倍、体も大きく、金色の二重オーラと「超強化・能力名＋能力名」表示で判別できる。歯車は通常エリートの約2.5倍、ポーション率も高い。</div>
+            <h3>ボス図鑑</h3>
+            <div><b>歯車巨人 グラング（5階）</b>：全部入り。薙ぎ・突進・跳躍叩きつけ・弾幕・召喚・レーザー・螺旋弾・パリィ不可の掴み（紫）・機雷・フェイント・瞬間移動・柱・冷気ブレス、回復フラスコへの反応まで使う。予兆を全部見る総合戦。</div>
+            <div><b>時計仕掛けの公爵夫人（10階）</b>：背後瞬間移動斬り、振り子、歯車雨、時間減速（円の外／ダッシュで回避）、時計針落とし。出現位置の表示を見る。</div>
+            <div><b>飛行船提督 ヴァルガス（15階）</b>：飛行部隊召喚、舷側砲三連射、錨落とし（衝撃波付き）、絨毯爆撃。増援を先に処理。</div>
+            <div><b>炉心獣 イグニス（20階）</b>：炎の軌跡を残す溶岩突進、噴火柱＋炎の池、咆哮衝撃波、溶岩雨。床の炎に立たない。</div>
+            <div><b>冷却塔の番人 フロストギア（25階）</b>：冷気ブレス、狙撃氷柱、氷床、氷柱列、吹雪。氷床と吹雪で足を取られない位置取り。</div>
+            <div><b>雷帝ボルトロン（30階）</b>：落雷、雷光ダッシュ、追尾する連鎖雷、感電床。落雷予兆と感電床から離れる。</div>
+            <div><b>蒼穹要塞 アルバトロス（35階・飛行）</b>：絨毯爆撃、機銃掃射、風圧、急降下爆撃、護衛召喚。2パターンごとに低空へ降り、急降下で着地した直後は弱点露出（被ダメージ+35%）なので近接で畳みかける。</div>
+            <div><b>配管這行獣 ヴェスパ（40階・新規）</b>：床・壁・天井を這い回る。床這い突進、天井からの落下襲撃（着弾予兆付き・着地後は弱点露出）、粘着蒸気糸（床に残ると移動が鈍る糸の巣）、床下への潜行と出現襲撃（出現位置に予兆）。床を這う時・落下直後・出現直後が近接の好機。</div>
+            <div><b>機構の龍 オロボロス（165階以降・5巡目の例外）</b>：巨大な龍型機構。蒸気ブレス、尾の薙ぎ払い、突進、螺旋弾幕、隕石雨、翼の風圧、咆哮を使う。数回攻撃するごとに胸の蒸気核が露出して弱点（被ダメージ+35%）になる。巡回が進むごとにさらに強くなる。</div>
+            <div><b>小型ボス敵（80階以降の通常階）</b>：上記8ボスの小型版。固有パターンの一部を弱体化して使い、通常敵より明確に硬く強い。名前表示と姿でどのボスの小型版か分かる。機構の龍の小型版は出ない。</div>
+          </div>
           <div class="menuCol"><button class="subBtn" id="helpBackBtn" type="button">戻る</button></div>
         </div>
       </div>
@@ -551,17 +623,23 @@ document.addEventListener("dblclick",function(e){e.preventDefault()});
 /* ---------------- テーマ（10階ごと） ---------------- */
 var THEMES=[
  {name:"ボイラー室", sky:["#2a1a10","#4a2a16"], far:"#33200f", mid:"#4a3018", accent:"#e08a3c", hazard:"steam",
-  weights:{automaton:5,imp:4,turret:2,drone:2,lancer:2,splitter:2,knight:1,artillerist:1,mechanic:1}},
+  weights:{automaton:5,imp:4,turret:2,drone:2,lancer:2,splitter:2,roller:2,knight:1,artillerist:1,mechanic:1,jammer:1,mirror:1}},
  {name:"時計仕掛け回廊", sky:["#14201e","#27403a"], far:"#1a2c28", mid:"#2c463e", accent:"#c9b458", hazard:"electric",
-  weights:{automaton:4,lancer:4,drone:3,knight:3,turret:2,splitter:2,imp:1,artillerist:1,mechanic:2}},
+  weights:{automaton:4,lancer:4,drone:3,knight:3,turret:2,splitter:2,roller:2,wyvern:2,imp:1,artillerist:1,mechanic:2,jammer:1,voltjammer:2,mirror:2}},
  {name:"飛行船ドック", sky:["#1c2430","#3a4a5a"], far:"#26313e", mid:"#3c4c5c", accent:"#d8b46a", hazard:"wind",
-  weights:{drone:5,lancer:3,automaton:3,turret:3,imp:2,splitter:2,knight:1,artillerist:2,mechanic:2}},
+  weights:{drone:4,wyvern:4,bomber:3,lancer:3,automaton:3,turret:3,imp:2,splitter:2,knight:1,artillerist:2,mechanic:2,jammer:1,skyjammer:3,mirror:1}},
  {name:"鋳造所", sky:["#26100c","#57200f"], far:"#38160e", mid:"#52261a", accent:"#f0762e", hazard:"lava",
-  weights:{imp:5,knight:3,artillerist:3,automaton:3,splitter:3,turret:2,lancer:2,drone:1,mechanic:1}},
+  weights:{imp:5,knight:3,artillerist:3,automaton:3,splitter:3,roller:3,turret:2,lancer:2,drone:1,bomber:1,mechanic:1,poisonjammer:2,jammer:1}},
  {name:"観測塔", sky:["#161a2c","#2c3352"], far:"#20263e", mid:"#343c5e", accent:"#a8c4e0", hazard:"electric",
-  weights:{turret:4,artillerist:4,drone:3,mechanic:3,lancer:3,automaton:2,knight:2,splitter:1,imp:1}},
+  weights:{turret:4,artillerist:4,drone:3,bomber:3,mechanic:3,lancer:3,jammer:2,wyvern:2,automaton:2,knight:2,splitter:1,imp:1,skyjammer:2,frostjammer:1,mirror:2}},
  {name:"深淵機関区", sky:["#120e18","#2a1e38"], far:"#1c1528", mid:"#2e2242", accent:"#c46ab0", hazard:"spikes",
-  weights:{knight:4,splitter:4,mechanic:3,artillerist:3,lancer:3,drone:2,automaton:2,turret:2,imp:2}}
+  weights:{knight:4,splitter:4,mechanic:3,artillerist:3,lancer:3,drone:2,wyvern:2,jammer:2,roller:2,automaton:2,turret:2,imp:2,mirror:3,poisonjammer:1}},
+ {name:"氷結冷却塔", sky:["#16222e","#2c4658"], far:"#1c2e3c", mid:"#38566c", accent:"#a8e0f0", hazard:"frost",
+  weights:{knight:3,turret:3,wyvern:3,automaton:3,lancer:2,drone:2,bomber:2,jammer:1,roller:2,splitter:1,mechanic:2,imp:1,frostjammer:3,mirror:2}},
+ {name:"雷鳴発電区画", sky:["#1a1c26","#343850"], far:"#22243a", mid:"#3c4060", accent:"#ffe97a", hazard:"tesla",
+  weights:{drone:4,wyvern:3,jammer:2,artillerist:3,lancer:3,turret:2,roller:2,automaton:2,mechanic:2,knight:1,imp:1,voltjammer:3,mirror:1}},
+ {name:"毒霧錬金区画", sky:["#18241a","#2e4630"], far:"#20301f", mid:"#3a5638", accent:"#a8d47a", hazard:"poison",
+  weights:{splitter:4,imp:3,mechanic:3,bomber:3,roller:3,automaton:3,knight:2,lancer:2,drone:2,artillerist:2,jammer:1,wyvern:1,poisonjammer:3,mirror:1}}
 ];
 function themeOf(floor){ return THEMES[Math.floor((floor-1)/10)%THEMES.length]; }
 
@@ -576,20 +654,67 @@ var ENEMY_DEF={
  knight:{name:"盾騎士", hp:110, dmg:22, speed:78, w:46, h:72, gears:8, unlock:4},
  artillerist:{name:"砲術師", hp:56, dmg:20, speed:86, w:38, h:62, gears:7, unlock:4},
  mechanic:{name:"整備士", hp:50, dmg:10, speed:122, w:34, h:60, gears:7, unlock:6},
+ roller:{name:"転輪歯車車", hp:66, dmg:18, speed:205, w:48, h:48, gears:6, unlock:3},
+ bomber:{name:"爆撃飛行船", hp:60, dmg:20, speed:98, w:58, h:40, gears:7, unlock:4},
+ wyvern:{name:"歯車翼獣", hp:46, dmg:19, speed:168, w:52, h:36, gears:6, unlock:5},
+ jammer:{name:"妨害塔ジャマー", hp:88, dmg:14, speed:72, w:44, h:76, gears:10, unlock:6},
+ frostjammer:{name:"凍結妨害塔グレイシア", hp:92, dmg:13, speed:66, w:46, h:78, gears:11, unlock:8},
+ voltjammer:{name:"電磁妨害塔ボルテージ", hp:84, dmg:15, speed:76, w:44, h:76, gears:11, unlock:8},
+ poisonjammer:{name:"腐食ガス散布機ミストラル", hp:96, dmg:12, speed:62, w:48, h:74, gears:11, unlock:9},
+ skyjammer:{name:"飛行妨害機ジャミングバード", hp:70, dmg:14, speed:128, w:52, h:38, gears:10, unlock:7},
+ mirror:{name:"反射鏡兵ミラーガード", hp:86, dmg:17, speed:72, w:42, h:68, gears:9, unlock:5},
  mini:{name:"小歯車獣", hp:22, dmg:10, speed:168, w:28, h:28, gears:1, unlock:99}
 };
 var AFFIXES=[
  {id:"swift",name:"疾風",color:"#7fd4c8"},
  {id:"armored",name:"重装",color:"#b8c4cc"},
  {id:"volatile",name:"爆発",color:"#f0762e"},
- {id:"regen",name:"再生",color:"#8fd47a"}
+ {id:"regen",name:"再生",color:"#8fd47a"},
+ {id:"reflect",name:"銃反射",color:"#9fe8f2"},
+ {id:"dronejam",name:"ドローン無効",color:"#c46ab0"}
 ];
+function isJammerType(t){ return t==="jammer"||t==="frostjammer"||t==="voltjammer"||t==="poisonjammer"||t==="skyjammer"; }
+function isJammer(e){ return isJammerType(e.type); }
+function jammerSpec(e){
+  return {jammer:{dome:300,pulse:340,jam:2.6,color:"#c46ab0",label:"ドローン妨害"},
+    frostjammer:{dome:270,pulse:320,jam:3.4,color:"#a8e0f0",label:"ドローン凍結"},
+    voltjammer:{dome:310,pulse:400,jam:2.2,color:"#ffe97a",label:"電磁妨害"},
+    poisonjammer:{dome:285,pulse:330,jam:2.8,color:"#a8d47a",label:"腐食ガス妨害"},
+    skyjammer:{dome:280,pulse:430,jam:2.4,color:"#d8b46a",label:"飛行妨害"}}[e.type]||
+    {dome:300,pulse:340,jam:2.6,color:"#c46ab0",label:"ドローン妨害"};
+}
 var BOSSES=[
- {id:"golem",name:"歯車巨人 グラング", hp:720, dmg:26, speed:72, w:96, h:138, color:"#8a6a34", accent:"#e08a3c"},
- {id:"duchess",name:"時計仕掛けの公爵夫人", hp:640, dmg:24, speed:108, w:64, h:118, color:"#3f6a72", accent:"#c9b458"},
- {id:"captain",name:"飛行船提督 ヴァルガス", hp:680, dmg:25, speed:92, w:78, h:124, color:"#5a3a52", accent:"#d8b46a"},
- {id:"leviathan",name:"炉心獣 イグニス", hp:800, dmg:28, speed:82, w:108, h:120, color:"#7a2e1a", accent:"#f0762e"}
+ {id:"golem",name:"歯車巨人 グラング", hp:720, dmg:26, speed:72, w:96, h:138, color:"#8a6a34", accent:"#e08a3c", ability:"全部入り：薙ぎ・突進・跳躍叩きつけ・弾幕・召喚・レーザー・螺旋弾・掴み・機雷・フェイント・瞬間移動・柱・ブレス"},
+ {id:"duchess",name:"時計仕掛けの公爵夫人", hp:640, dmg:24, speed:108, w:64, h:118, color:"#3f6a72", accent:"#c9b458", ability:"時間操作：背後瞬間移動斬り・振り子・歯車雨・時間減速・時計針落とし"},
+ {id:"captain",name:"飛行船提督 ヴァルガス", hp:680, dmg:25, speed:92, w:78, h:124, color:"#5a3a52", accent:"#d8b46a", ability:"艦隊指揮：飛行部隊召喚・舷側砲三連射・錨落とし・絨毯爆撃"},
+ {id:"leviathan",name:"炉心獣 イグニス", hp:800, dmg:28, speed:82, w:108, h:120, color:"#7a2e1a", accent:"#f0762e", ability:"炉心の獣：溶岩突進（炎の軌跡）・噴火柱・咆哮衝撃波・溶岩雨"},
+ {id:"frost",name:"冷却塔の番人 フロストギア", hp:700, dmg:24, speed:86, w:92, h:132, color:"#2c5468", accent:"#a8e0f0", ability:"絶対零度：冷気ブレス・氷柱落とし・氷床・氷柱列・吹雪"},
+ {id:"volt",name:"雷帝ボルトロン", hp:660, dmg:25, speed:118, w:70, h:122, color:"#3c4060", accent:"#ffe97a", ability:"雷帝：落雷・雷光ダッシュ・追尾連鎖雷・感電床"},
+ {id:"sky",name:"蒼穹要塞 アルバトロス", hp:660, dmg:25, speed:105, w:112, h:86, color:"#3a4a5e", accent:"#d8b46a", fly:true, ability:"飛行要塞：絨毯爆撃・機銃掃射・風圧・急降下爆撃（着地時に弱点）・護衛召喚"},
+ {id:"crawler",name:"配管這行獣 ヴェスパ", hp:700, dmg:25, speed:168, w:150, h:62, color:"#3f6a4a", accent:"#b8e07a", crawl:true, ability:"壁床這行：床・壁・天井這い・落下襲撃・粘着蒸気糸・床下潜行と出現襲撃・壁からの跳躍襲撃"}
 ];
+/* 5巡目以降の例外ボス（ローテーションには入らない） */
+var DRAGON={id:"dragon",name:"機構の龍 オロボロス", hp:2600, dmg:34, speed:98, w:236, h:168,
+  color:"#3a2e4a", accent:"#ffcf5a",
+  ability:"機構の龍：蒸気ブレス・尾薙ぎ・突進・螺旋弾幕・隕石雨・翼風圧・咆哮・蒸気核露出（弱点）"};
+/* 深層ルール：80階以降に超強化エリートと小型ボス敵が出る */
+var DEEP_FLOOR=80;
+var SUPER_ELITE_RATE=0.30;
+var MINI_BOSS_RATE=0.12;
+function hasAffix(e,id){ return !!((e.affix&&e.affix.id===id)||(e.affix2&&e.affix2.id===id)); }
+function affixNames(e){
+  var n=[]; if(e.affix)n.push(e.affix.name); if(e.affix2)n.push(e.affix2.name);
+  return n.join("＋");
+}
+/* ボス階の巡回計算：8種ローテーション、5階ごと。
+   1巡目5〜40階／2巡目45〜80階／3巡目85〜120階（2体）／4巡目125〜160階（超絶）／5巡目165階〜（機構の龍） */
+function bossPlan(floor){
+  var seq=Math.floor(floor/5);
+  var idx=(seq-1)%BOSSES.length;
+  var cycle=Math.floor((seq-1)/BOSSES.length);
+  return {seq:seq,idx:idx,cycle:cycle,lap:cycle+1,
+    def:BOSSES[idx], def2:BOSSES[(idx+3)%BOSSES.length], dragon:cycle>=4};
+}
 
 /* ---------------- 強化プール（54種） ---------------- */
 var SCHOOLS={blade:"刃",steam:"蒸気",mobility:"機動",defense:"防御",absorb:"吸収",element:"属性",drone:"随伴",parry:"盾"};
@@ -633,10 +758,10 @@ var UPGRADES=[
  {id:"parryheal",school:"absorb",rarity:"rare",kanji:"還",name:"反撃の恩恵",desc:"パリィ成功時にHP4回復"},
  {id:"burn",school:"element",rarity:"rare",kanji:"炎",name:"燃焼コーティング",desc:"攻撃命中時に燃焼を付与（3秒間、毎秒8ダメージ）"},
  {id:"shock",school:"element",rarity:"epic",kanji:"雷",name:"感電コイル",desc:"攻撃命中時に近くの敵へ連鎖する感電（12ダメージ）"},
- {id:"freeze",school:"element",rarity:"rare",kanji:"凍",name:"冷却蒸気",desc:"攻撃命中時に25%で敵を2秒間50%鈍足にする"},
+ {id:"freeze",school:"element",rarity:"rare",kanji:"凍",name:"氷の風",desc:"近接命中で冷気が蓄積し5回で1.4秒完全凍結（凍結中は被ダメージ+30%、冷気は3.2秒で消える）。凍結中に溜め／最終段で粉砕爆発"},
  {id:"drone",school:"drone",rarity:"epic",kanji:"伴",name:"随伴ドローン",desc:"自動射撃ドローン+1機（1.2秒ごとに10ダメージ）"},
  {id:"dronedmg",school:"drone",rarity:"rare",kanji:"砲",name:"ドローン武装強化",desc:"ドローンのダメージ+60%、射撃速度+15%"},
- {id:"parrywindow",school:"parry",rarity:"common",kanji:"盾",name:"受け流しの型",desc:"パリィの受付時間+40%"},
+ {id:"parrywindow",school:"parry",rarity:"rare",kanji:"盾",name:"受け流しの型",desc:"パリィの受付時間+18%（上限0.38秒）"},
  {id:"reflect",school:"parry",rarity:"rare",kanji:"返",name:"反射装甲",desc:"パリィ反射ダメージ+80%、敵のよろけ時間+50%"},
  {id:"gauge",school:"parry",rarity:"common",kanji:"蓄",name:"圧力変換器",desc:"必殺ゲージの溜まりやすさ+25%"},
  {id:"parrywave",school:"parry",rarity:"epic",kanji:"波",name:"衝撃波パリィ",desc:"パリィ成功時に周囲の敵へ25ダメージの衝撃波"},
@@ -653,8 +778,8 @@ var UPGRADES=[
  {id:"gearpower",school:"absorb",rarity:"rare",kanji:"富",name:"歯車圧力変換",desc:"所持歯車50ごとに与ダメージ+5%（最大+30%）。重ね取りで上限+30%"},
  {id:"rerolldiscount",school:"absorb",rarity:"common",kanji:"値",name:"値切り歯車",desc:"強化リロールの費用-5（最低5）。重ね取りで-5ずつ"},
  {id:"flaskwave",school:"defense",rarity:"rare",kanji:"爆",name:"爆薬フラスコ",desc:"フラスコ使用時に周囲へ35ダメージの衝撃波を放ち、敵の飛び道具を消す。重ね取りで+35ダメージ"},
- {id:"thermal",school:"element",rarity:"epic",kanji:"熱",name:"熱電爆発",desc:"燃焼中の敵に攻撃が当たると爆発して周囲へ40ダメージ（敵ごとに1秒間隔）。重ね取りで+40ダメージ。燃焼と感電の両方所持時のみ出現"},
- {id:"frostshatter",school:"element",rarity:"rare",kanji:"砕",name:"凍結粉砕",desc:"鈍足中の敵への弱攻撃ダメージ+30%。最終段で鈍足を解除して追加20ダメージ。重ね取りで効果が増加。冷却蒸気所持時のみ出現"},
+ {id:"thermal",school:"element",rarity:"epic",kanji:"熱",name:"熱電爆発",desc:"燃焼中の敵に近接／蒸気弾が当たると爆発して周囲へ18ダメージ（敵ごとに1.6秒間隔）。重ね取りで+18ダメージ。燃焼と感電の両方所持時のみ出現"},
+ {id:"frostshatter",school:"element",rarity:"rare",kanji:"砕",name:"凍結粉砕",desc:"冷気・凍結中の敵への弱攻撃ダメージ+25%。最終段で粉砕して追加18ダメージ＋冷気爆発。重ね取りで効果が増加。氷の風所持時のみ出現"},
  {id:"parrydrone",school:"drone",rarity:"rare",kanji:"迎",name:"迎撃ドローン",desc:"パリィ成功時に全ドローンが即座に迎撃射撃。重ね取りで迎撃ダメージ+60%。ドローン所持時のみ出現"},
  {id:"healdrone",school:"drone",rarity:"epic",kanji:"修",name:"修復ドローン",desc:"射撃も行うドローン+1機、8秒ごとにHP3回復。重ね取りで機数+1、回復+3"},
  {id:"overheat",school:"steam",rarity:"rare",kanji:"炉",name:"過熱機関",desc:"蒸気ゲージ80%以上で蒸気射撃ダメージ+40%、消費-30%。重ね取りでダメージ効果が増加"}
@@ -664,12 +789,45 @@ var RARITY_NAME={common:"通常",rare:"希少",epic:"英雄",legendary:"伝説"}
 /* 伝説枠：英雄強化の一部が伝説として出現し効果1.5倍になる代わりに扱うのではなく、
    専用に格上げ表示する。実装は epic を legendary として抽選する確率で表現。 */
 
+/* ---------------- 必殺技（スタート画面で選択、ラン中変更不可） ---------------- */
+var SPECIALS=[
+ {id:"nova",kanji:"砲",name:"蒸気解放・機関砲哮",cost:100,
+  desc:"全方位へ大爆発（120ダメージ・半径400）。周囲の敵と敵弾を吹き飛ばす万能型"},
+ {id:"beam",kanji:"断",name:"断塔一閃",cost:100,
+  desc:"前方一直線へ超高火力の斬撃波（230ダメージ・貫通・太さ拡大）。ボス特化の単体火力型"},
+ {id:"time",kanji:"静",name:"静止世界・連斬",cost:90,
+  desc:"敵と敵弾を3.8秒大幅減速し、全敵へ3連斬（各36ダメージ）。立て直し型"},
+ {id:"support",kanji:"援",name:"救援機関・随伴砲台",cost:100,
+  desc:"HP22%回復＋シールド25＋7秒間の一時砲台ドローン2機。選択中はゲージ回収-10%。継戦型"}
+];
+var selectedSpecial="nova";
+function specialById(id){ for(var i=0;i<SPECIALS.length;i++) if(SPECIALS[i].id===id)return SPECIALS[i]; return SPECIALS[0]; }
+function renderSpecSelect(){
+  var wrap=document.getElementById("specGrid");
+  wrap.innerHTML="";
+  SPECIALS.forEach(function(sp){
+    var b=document.createElement("button");
+    b.type="button"; b.className="specCard"+(sp.id===selectedSpecial?" sel":"");
+    b.setAttribute("role","radio");
+    b.setAttribute("aria-checked",sp.id===selectedSpecial?"true":"false");
+    b.innerHTML='<div class="medal">'+sp.kanji+'</div><div class="sname">'+sp.name+'</div>'+
+      '<div class="scost">消費ゲージ '+sp.cost+'</div><div class="sdesc">'+sp.desc+'</div>';
+    b.addEventListener("click",function(){ initAudio(); selectedSpecial=sp.id; renderSpecSelect(); SFX.ui(); });
+    wrap.appendChild(b);
+  });
+}
+function cycleSpecial(dir){
+  var i=0; SPECIALS.forEach(function(sp,j){ if(sp.id===selectedSpecial)i=j; });
+  selectedSpecial=SPECIALS[(i+dir+SPECIALS.length)%SPECIALS.length].id;
+  renderSpecSelect(); SFX.ui();
+}
+
 /* ---------------- ゲーム状態 ---------------- */
 var state="title"; // title / playing / upgrade / paused / settings / help / over
 var overlayReturn="title";
 var G=null, P=null;
 var enemies=[], projs=[], particles=[], floaters=[], zones=[], pickups=[], platforms=[], hazards=[];
-var spawnQueue=[], spawnTimer=0, portal=null, bossRef=null;
+var spawnQueue=[], spawnTimer=0, portal=null, bossRef=null, bossRefs=[];
 var camX=0, shakeT=0, shakeMag=0, hitstop=0, slowmo=0, flashT=0;
 var announceT=0, floorTime=0, bgSeed=1, droneTimer=0, shieldRegenT=0;
 var best={floor:0,kills:0,time:0}; // セッション内ベスト
@@ -722,7 +880,7 @@ function computeStats(){
   s.gearMul=1+0.3*n("gears"); s.parryHeal=4*n("parryheal");
   s.burn=n("burn"); s.shock=n("shock"); s.freeze=n("freeze");
   s.drones=n("drone"); s.droneMul=Math.pow(1.6,n("dronedmg")); s.droneRate=1.2*Math.pow(0.85,n("dronedmg"));
-  s.parryWindow=0.22*Math.pow(1.4,n("parrywindow"));
+  s.parryWindow=Math.min(0.38,0.22*Math.pow(1.18,n("parrywindow"))); /* 受け流しの型：旧+40%乗算→+18%・上限あり */
   s.reflectMul=1+0.8*n("reflect"); s.stunMul=1+0.5*n("reflect");
   s.gaugeMul=1+0.25*n("gauge"); s.parryWave=25*n("parrywave");
   s.combo4=n("combo4"); s.comboPower=n("combopower");
@@ -733,7 +891,7 @@ function computeStats(){
   s.airCombo=n("aircombo");
   s.lowHp=n("lowhp"); s.gearPower=n("gearpower");
   s.rerollDiscount=5*n("rerolldiscount"); s.flaskWave=35*n("flaskwave");
-  s.thermal=40*n("thermal"); s.frostShatter=n("frostshatter");
+  s.thermal=18*n("thermal"); s.frostShatter=n("frostshatter");
   s.parryDrone=n("parrydrone"); s.healDrone=n("healdrone");
   s.drones+=s.healDrone;
   s.overheat=n("overheat");
@@ -744,7 +902,7 @@ function computeStats(){
   return s;
 }
 function resetRun(){
-  G={ floor:1, gears:0, kills:0, time:0, build:{}, syn:{}, stats:null,
+  G={ floor:1, gears:0, kills:0, time:0, build:{}, syn:{}, stats:null, special:selectedSpecial,
       dmgDealt:0, dmgTaken:0, parries:0, maxCombo:0, rerolls:0, seed:(Math.random()*1e9)|0 };
   G.stats=computeStats();
   P={ x:180,y:GROUND_Y-64,w:34,h:64,vx:0,vy:0,face:1,hp:G.stats.maxHp,shield:0,
@@ -753,10 +911,10 @@ function resetRun(){
       dashT:0,dashDir:1,dashStock:G.stats.dashCharges,dashRecharge:0,
       atkT:0,atkDur:0,combo:0,comboWindow:0,atkQueued:false,hitSet:{},
       chargeT:-1,shotCd:0,parryT:0,parryCd:0,parryBuf:0,flaskT:0,iframes:0,dropT:0,
-      dashBoostT:0,dashHitSet:{},boostSwing:false,finisherWaveDone:false,
+      dashBoostT:0,dashHitSet:{},boostSwing:false,finisherWaveDone:false,chillT:0,droneJamT:0,slowT:0,iceT:0,webT:0,
       animT:0,hurtT:0,dead:false,deadT:0,comboCount:0,comboResetT:0 };
-  enemies=[];projs=[];particles=[];floaters=[];zones=[];pickups=[];portal=null;bossRef=null;
-  hitstop=0;shakeT=0;flashT=0;camX=0;
+  enemies=[];projs=[];particles=[];floaters=[];zones=[];pickups=[];portal=null;bossRef=null;bossRefs=[];
+  hitstop=0;shakeT=0;flashT=0;camX=0;tempDroneT=0;slowmo=0;
 }
 /* ---------------- 階生成 ---------------- */
 function announce(big,sub,dur){
@@ -769,7 +927,7 @@ function generateFloor(){
   var floor=G.floor, theme=themeOf(floor);
   R=mulberry(G.seed+floor*7919);
   bgSeed=(G.seed+floor*104729)|0;
-  platforms=[];hazards=[];enemies=[];projs=[];zones=[];pickups=[];portal=null;bossRef=null;
+  platforms=[];hazards=[];enemies=[];projs=[];zones=[];pickups=[];portal=null;bossRef=null;bossRefs=[];
   floorTime=0; spawnTimer=0.6; G.rerolls=0;
   /* 足場：ランダム配置（到達可能な高さ差に制限） */
   var rows=[GROUND_Y-118,GROUND_Y-226,GROUND_Y-334];
@@ -791,6 +949,9 @@ function generateFloor(){
     else if(theme.hazard==="electric") hazards.push({type:"electric",x:hx,y:GROUND_Y,w:70,phase:rr(0,3),cycle:3.0});
     else if(theme.hazard==="spikes") hazards.push({type:"spikes",x:hx,y:GROUND_Y,w:rr(90,150),phase:0});
     else if(theme.hazard==="wind") hazards.push({type:"wind",x:hx,y:GROUND_Y,w:90,phase:rr(0,3),cycle:4.2,dir:R()<0.5?-1:1});
+    else if(theme.hazard==="frost") hazards.push({type:"frost",x:hx,y:GROUND_Y,w:76,phase:rr(0,3),cycle:3.6});
+    else if(theme.hazard==="tesla") hazards.push({type:"tesla",x:hx,y:GROUND_Y,w:64,phase:rr(0,3),cycle:3.2,lockX:hx});
+    else if(theme.hazard==="poison") hazards.push({type:"poison",x:hx,y:GROUND_Y,w:rr(120,190),phase:rr(0,9)});
   }
   /* プレイヤー配置 */
   P.x=150;P.y=GROUND_Y-P.h;P.vx=0;P.vy=0;P.face=1;P.dashT=0;P.atkT=0;P.chargeT=-1;P.iframes=Math.max(P.iframes,0.5);
@@ -798,17 +959,42 @@ function generateFloor(){
   R=Math.random;
   if(floor%5===0){
     spawnQueue=[];
-    var bossIdx=(Math.floor(floor/5)-1)%BOSSES.length;
-    var cycle=Math.floor((Math.floor(floor/5)-1)/BOSSES.length);
-    bossRef=makeBoss(BOSSES[bossIdx],cycle);
-    enemies.push(bossRef);
-    announce("警告",bossRef.name+" が現れた",2.6);
+    var plan=bossPlan(floor);
+    if(plan.dragon){
+      /* 5巡目以降：例外として機構の龍が出現（巡回が進むごとに強化） */
+      bossRef=makeBoss(DRAGON,plan.cycle);
+      enemies.push(bossRef); bossRefs=[bossRef];
+      announce("警告",bossRef.name+" が現れた（"+plan.lap+"巡目）",2.8);
+    }else if(plan.lap===3){
+      /* 3巡目：ボス2体同時戦闘（相方はローテーション+3の決定的な組み合わせ） */
+      var b1=makeBoss(plan.def,plan.cycle);
+      var b2=makeBoss(plan.def2,plan.cycle);
+      b2.x=plan.def2.crawl?40:170;
+      b2.y=plan.def2.fly?190:(plan.def2.crawl?GROUND_Y-b2.h:GROUND_Y-b2.h);
+      b2.face=1; b2.homeX=b2.x; b2.homeY=b2.y;
+      b1.patternT=1.4; b2.patternT=3.0; /* 攻撃開始をずらす */
+      enemies.push(b1); enemies.push(b2);
+      bossRefs=[b1,b2]; bossRef=b1;
+      announce("警告・2体同時",b1.name+" ＆ "+b2.name,2.8);
+    }else{
+      bossRef=makeBoss(plan.def,plan.cycle);
+      enemies.push(bossRef); bossRefs=[bossRef];
+      var lapNote=plan.lap===2?"（2巡目：攻撃頻度上昇）":
+        plan.lap===4?"（4巡目：ステータス超絶強化）":"";
+      announce("警告",bossRef.name+" が現れた"+lapNote,2.6);
+    }
     SFX.boss();
   }else{
-    var count=Math.min(4+Math.ceil(floor*0.5),15);
+    var count=Math.min(4+Math.ceil(floor*0.65),19);
     spawnQueue=[];
-    for(var c=0;c<count;c++) spawnQueue.push(rollEnemyType(theme,floor));
-    announce(floor+" 階",theme.name,1.8);
+    var miniCount=0;
+    for(var c=0;c<count;c++){
+      /* 80階以降：通常敵の一部をボスの小型版に置換（1階最大2体） */
+      if(floor>=DEEP_FLOOR&&miniCount<2&&R()<MINI_BOSS_RATE){
+        spawnQueue.push("miniboss:"+pick(BOSSES).id); miniCount++;
+      }else spawnQueue.push(rollEnemyType(theme,floor));
+    }
+    announce(floor+" 階",theme.name+(floor>=DEEP_FLOOR?"（深層：超強化・小型ボス出現）":""),1.8);
   }
   updateHUD(true);
 }
@@ -821,42 +1007,111 @@ function rollEnemyType(theme,floor){
   for(var i=0;i<pool.length;i++){ roll-=pool[i][1]; if(roll<=0)return pool[i][0]; }
   return "automaton";
 }
-function scaleHp(floor){ return 1+0.45*Math.log2(Math.max(1,floor)); }
-function scaleDmg(floor){ return 1+0.20*Math.log2(Math.max(1,floor)); }
-function scaleSpd(floor){ return 1+Math.min(0.35,0.05*Math.log2(Math.max(1,floor))); }
+/* 旧: HP 1+0.45log2(f)（10階2.49倍/20階2.94倍/30階3.21倍）
+   新: 対数＋累乗で深層ほど急伸（10階2.79倍/20階3.90倍/30階5.00倍/50階7.18倍）。1〜5階はほぼ同じ */
+function scaleHp(floor){ var f=Math.max(1,floor); return 1+0.42*Math.log2(f)+0.02*Math.pow(f-1,1.35); }
+function scaleDmg(floor){ var f=Math.max(1,floor); return 1+0.18*Math.log2(f)+0.008*Math.pow(f-1,1.25); }
+function scaleSpd(floor){ var f=Math.max(1,floor); return 1+Math.min(0.5,0.06*Math.log2(f)+0.002*f); }
 
 function makeEnemy(type,x,y){
   var d=ENEMY_DEF[type], floor=G.floor;
-  var elite=false, affix=null;
-  if(floor>=3&&type!=="mini"&&R()<Math.min(0.06+floor*0.006,0.28)){ elite=true; affix=pick(AFFIXES); }
-  var hp=d.hp*scaleHp(floor)*(elite?2.2:1);
-  var e={ id:enemySeq++, type:type, name:d.name, x:x,y:y,w:d.w*(elite?1.18:1),h:d.h*(elite?1.18:1),
-    vx:0,vy:0,face:-1,hp:hp,maxhp:hp,dmg:d.dmg*scaleDmg(floor)*(elite?1.25:1),
-    speed:d.speed*scaleSpd(floor)*(elite?1.08:1), gears:d.gears*(elite?4:1),
-    elite:elite,affix:affix,state:"spawn",t:0.75,atkCd:rr(0.5,1.3),flash:0,stun:0,
-    burnT:0,burnDps:0,freezeT:0,shieldHp:(affix&&affix.id==="armored")?hp*0.35:0,
+  var elite=false, affix=null, affix2=null, superElite=false;
+  if(floor>=3&&type!=="mini"&&R()<Math.min(0.05+floor*0.009,0.42)){
+    elite=true;
+    /* 既に持っている能力と重複するエリート能力は抽選から外す */
+    var affixPool=AFFIXES.filter(function(a){
+      if(a.id==="dronejam"&&isJammerType(type))return false;
+      if(a.id==="reflect"&&(type==="mirror"||type==="knight"))return false;
+      return true;
+    });
+    affix=pick(affixPool);
+    /* 80階以降：エリートの一部が「超強化」段階になり、能力をもう1つ持つ */
+    if(floor>=DEEP_FLOOR&&R()<SUPER_ELITE_RATE){
+      superElite=true;
+      var pool2=affixPool.filter(function(a){return a.id!==affix.id;});
+      affix2=pick(pool2);
+    }
+  }
+  /* 超強化：HPは通常エリート(2.2倍)の約1.9倍=基礎の4.2倍、攻撃力1.6倍、速度1.18倍、大きさ1.38倍、歯車10倍 */
+  var hpMul=superElite?4.2:(elite?2.2:1);
+  var hp=d.hp*scaleHp(floor)*hpMul;
+  var e={ id:enemySeq++, type:type, name:d.name, x:x,y:y,
+    w:d.w*(superElite?1.38:(elite?1.18:1)),h:d.h*(superElite?1.38:(elite?1.18:1)),
+    vx:0,vy:0,face:-1,hp:hp,maxhp:hp,
+    dmg:d.dmg*scaleDmg(floor)*(superElite?1.6:(elite?1.25:1)),
+    speed:d.speed*scaleSpd(floor)*(superElite?1.18:(elite?1.08:1)),
+    gears:d.gears*(superElite?10:(elite?4:1)),
+    elite:elite,superElite:superElite,affix:affix,affix2:affix2,
+    state:"spawn",t:0.75,atkCd:rr(0.5,1.3),flash:0,stun:0,
+    burnT:0,burnDps:0,freezeT:0,chill:0,chillDecay:0,frozenT:0,reflectCd:0,vulnT:0,
+    shieldHp:hasAffix({affix:affix,affix2:affix2},"armored")?hp*0.35:0,
     seed:R()*100,homeX:x,homeY:y,onGround:false,phase:1,patternT:2,buffT:0,dead:false,
     aimX:0,aimY:0,tx:0,ty:0 };
-  if(affix&&affix.id==="swift") e.speed*=1.35;
+  if(hasAffix(e,"swift")) e.speed*=1.35;
   return e;
 }
 function makeBoss(def,cycle){
-  var floor=G.floor;
-  var hp=def.hp*(1+0.35*Math.log2(Math.max(1,floor/5)))*(1+cycle*0.55);
-  var e={ id:enemySeq++, type:"boss", bossId:def.id, name:def.name+(cycle>0?" ・"+(cycle+1)+"巡目":""),
-    x:WORLD_W-360,y:GROUND_Y-def.h,w:def.w,h:def.h,vx:0,vy:0,face:-1,
-    hp:hp,maxhp:hp,dmg:def.dmg*scaleDmg(floor)*(1+cycle*0.18),speed:def.speed*(1+cycle*0.07),
-    gears:60+floor*2,elite:false,affix:null,state:"spawn",t:1.2,atkCd:1.6,flash:0,stun:0,
-    burnT:0,burnDps:0,freezeT:0,shieldHp:0,seed:R()*100,homeX:WORLD_W-360,homeY:GROUND_Y-def.h,
+  var floor=G.floor, lap=cycle+1;
+  /* 巡回ごとの性質（階層スケーリングとは別枠）：
+     1巡目 通常／2巡目 攻撃頻度上昇（間隔0.55倍・予備動作0.8倍・連撃35%）＋HP1.15倍・攻撃1.1倍・速度1.08倍
+     3巡目 2体同時（各HP0.62倍・攻撃0.85倍・間隔1.25倍でずらす）
+     4巡目 超絶強化（HP2.6倍・攻撃1.7倍・速度1.35倍・間隔0.8倍）
+     5巡目以降 機構の龍（基礎値が桁違い＋巡回ごとにHP+35%・攻撃+12%） */
+  var hpMul=1,dmgMul=1,spdMul=1,atkRateMul=1,windupMul=1;
+  if(def.id==="dragon"){
+    var over=Math.max(0,lap-5);
+    hpMul=1+0.35*over; dmgMul=1+0.12*over; spdMul=1+0.04*over;
+    atkRateMul=Math.max(0.6,0.85*Math.pow(0.95,over)); windupMul=0.9;
+  }else if(lap===2){ hpMul=1.15; dmgMul=1.1; spdMul=1.08; atkRateMul=0.55; windupMul=0.8; }
+  else if(lap===3){ hpMul=0.62; dmgMul=0.85; spdMul=1.0; atkRateMul=1.25; windupMul=1.0; }
+  else if(lap===4){ hpMul=2.6; dmgMul=1.7; spdMul=1.35; atkRateMul=0.8; windupMul=0.85; }
+  var hp=def.hp*(1+0.45*Math.log2(Math.max(1,floor/5))+0.02*Math.max(0,floor-5))*hpMul;
+  var startX=def.id==="dragon"?WORLD_W-470:(def.crawl?WORLD_W-430:WORLD_W-360);
+  var startY=def.fly?190:GROUND_Y-def.h;
+  var e={ id:enemySeq++, type:"boss", bossId:def.id,
+    name:def.name+(cycle>0?" ・"+lap+"巡目":""),
+    x:startX,y:startY,w:def.w,h:def.h,vx:0,vy:0,face:-1,fly:!!def.fly,lowT:0,trailT:0,
+    hp:hp,maxhp:hp,dmg:def.dmg*scaleDmg(floor)*dmgMul,speed:def.speed*spdMul,
+    gears:60+floor*2,elite:false,superElite:false,affix:null,affix2:null,
+    state:"spawn",t:1.2,atkCd:1.6,flash:0,stun:0,
+    burnT:0,burnDps:0,freezeT:0,chill:0,chillDecay:0,frozenT:0,reflectCd:0,vulnT:0,shieldHp:0,
+    seed:R()*100,homeX:startX,homeY:startY,
     onGround:true,phase:1,patternT:2.2,buffT:0,dead:false,aimX:0,aimY:0,tx:0,ty:0,
-    color:def.color,accent:def.accent,cycle:cycle };
+    color:def.color,accent:def.accent,cycle:cycle,lap:lap,
+    atkRateMul:atkRateMul,windupMul:windupMul,
+    surface:"floor",hidden:false,patternCount:0 };
   return e;
 }
+/* 80階以降の通常階に出るボスの小型版（固有パターンを弱体化して再現） */
+function makeMiniBoss(def,x,y){
+  var floor=G.floor, sc=0.55;
+  var hp=def.hp*0.22*scaleHp(floor);
+  var e={ id:enemySeq++, type:"miniboss", bossId:def.id, mini:true,
+    name:"小型・"+def.name,
+    x:x,y:def.fly?Math.min(y,300):GROUND_Y-def.h*sc,
+    w:Math.round(def.w*sc),h:Math.round(def.h*sc),vx:0,vy:0,face:-1,
+    fly:!!def.fly,lowT:0,trailT:0,
+    hp:hp,maxhp:hp,dmg:def.dmg*0.75*scaleDmg(floor),speed:def.speed*1.05,
+    gears:40,elite:false,superElite:false,affix:null,affix2:null,
+    state:"spawn",t:0.9,atkCd:1.2,flash:0,stun:0,
+    burnT:0,burnDps:0,freezeT:0,chill:0,chillDecay:0,frozenT:0,reflectCd:0,vulnT:0,shieldHp:0,
+    seed:R()*100,homeX:x,homeY:y,onGround:true,phase:1,patternT:2.4,buffT:0,dead:false,
+    aimX:0,aimY:0,tx:0,ty:0,color:def.color,accent:def.accent,cycle:0,lap:1,
+    atkRateMul:1.15,windupMul:1.1,surface:"floor",hidden:false,patternCount:0 };
+  return e;
+}
+function bossDefById(id){
+  if(id==="dragon")return DRAGON;
+  for(var i=0;i<BOSSES.length;i++)if(BOSSES[i].id===id)return BOSSES[i];
+  return BOSSES[0];
+}
+function isFlyer(e){ return e.type==="drone"||e.type==="bomber"||e.type==="wyvern"||e.type==="skyjammer"||(e.type==="boss"&&e.fly); }
 function spawnPoint(type){
   for(var tries=0;tries<24;tries++){
     var x=rr(90,WORLD_W-130);
     if(Math.abs(x-P.x)<300) continue;
-    if(type==="drone") return {x:x,y:rr(150,300)};
+    if(type==="drone"||type==="wyvern"||type==="skyjammer") return {x:x,y:rr(150,300)};
+    if(type==="bomber") return {x:x,y:rr(130,210)};
     if(type==="turret"&&platforms.length&&R()<0.6){
       var pl=pick(platforms); return {x:clamp(pl.x+rr(10,pl.w-50),60,WORLD_W-100),y:pl.y-52};
     }
@@ -866,16 +1121,25 @@ function spawnPoint(type){
 }
 function updateSpawning(dt){
   if(!spawnQueue.length) return;
-  var cap=Math.min(4+Math.floor(G.floor/5),7);
+  var cap=Math.min(4+Math.floor(G.floor/4),8);
   var alive=enemies.filter(function(e){return !e.dead}).length;
   spawnTimer-=dt;
   if(alive<cap&&spawnTimer<=0){
     spawnTimer=0.55;
-    var type=spawnQueue.shift(), pt=spawnPoint(type);
-    var e=makeEnemy(type,pt.x,pt.y);
+    var type=spawnQueue.shift();
+    var e;
+    if(type.indexOf("miniboss:")===0){
+      var mdef=bossDefById(type.slice(9));
+      var mpt=spawnPoint(mdef.fly?"wyvern":"automaton");
+      e=makeMiniBoss(mdef,mpt.x,mpt.y);
+      floater(e.x+e.w/2,e.y-24,e.name+" 出現","#ffcf5a",true);
+    }else{
+      var pt=spawnPoint(type);
+      e=makeEnemy(type,pt.x,pt.y);
+    }
     enemies.push(e);
-    burst(pt.x+e.w/2,pt.y+e.h/2,14,"#c9973f",160,0.5,3);
-    burst(pt.x+e.w/2,pt.y+e.h/2,10,"#d8e6e2",90,0.7,4);
+    burst(e.x+e.w/2,e.y+e.h/2,14,"#c9973f",160,0.5,3);
+    burst(e.x+e.w/2,e.y+e.h/2,10,"#d8e6e2",90,0.7,4);
   }
 }
 
@@ -914,7 +1178,12 @@ function healPlayer(amount,allowShieldConvert){
   }
   if(P.hp>before) floater(P.x+P.w/2,P.y-8,"+"+Math.round(P.hp-before),"#8fd47a");
 }
-function gainGauge(amount){ P.gauge=clamp(P.gauge+amount*G.stats.gaugeMul,0,100); }
+function gainGauge(amount){
+  /* 救援機関は消費100に加え、選択中はゲージ回収効率-10%
+     （旧-25%では溜めにくすぎたため緩和。効果自体は据え置き） */
+  var mul=G.stats.gaugeMul*(G.special==="support"?0.90:1);
+  P.gauge=clamp(P.gauge+amount*mul,0,100);
+}
 function parrySuccess(attacker,proj){
   G.parries++;
   /* 成功した瞬間に硬直／クールダウンをリセット：即座に次のパリィが可能。
@@ -929,7 +1198,7 @@ function parrySuccess(attacker,proj){
     if(ct){
       burst(ct.x+ct.w/2,ct.y+ct.h/2,16,"#ffe9a8",280,0.4,4);
       damageEnemy(ct,G.stats.parryCounter*G.stats.atkMul,
-        {fromPlayer:true,canCrit:true,source:"parry",fromX:P.x+P.w/2,
+        {fromPlayer:true,canCrit:true,source:"parry",melee:true,fromX:P.x+P.w/2,
          kb:(ct.x<P.x?-1:1)*300,gauge:0});
     }
   }
@@ -937,7 +1206,8 @@ function parrySuccess(attacker,proj){
     fireDrones(1+0.6*(G.stats.parryDrone-1));
   if(G.stats.parryHeal>0) healPlayer(G.stats.parryHeal,true);
   SFX.parry(); addHitstop(0.09); addShake(3,0.15);
-  burst(P.x+P.w/2+P.face*22,P.y+30,18,"#ffe9a8",240,0.4,3);
+  burst(P.x+P.w/2+P.face*22,P.y+30,24,"#ffe9a8",300,0.45,4);
+  zones.push({type:"nova",x:P.x+P.w/2+P.face*24,y:P.y+30,r:78,t:0.32,maxT:0.32});
   floater(P.x+P.w/2,P.y-16,"パリィ！","#ffe9a8",true);
   if(!settings.flashReduce) flashT=Math.max(flashT,0.08);
   var wave=G.stats.parryWave+(G.syn.parry?25:0);
@@ -949,11 +1219,11 @@ function parrySuccess(attacker,proj){
     });
   }
   if(attacker&&!attacker.dead){
-    attacker.stun=Math.max(attacker.stun,(attacker.type==="boss"?0.9:2.2)*G.stats.stunMul);
+    attacker.stun=Math.max(attacker.stun,(attacker.type==="boss"?0.9:(attacker.type==="miniboss"?1.3:2.2))*G.stats.stunMul);
     attacker.state="stun"; attacker.t=attacker.stun; attacker.vx=-attacker.face*140;
   }
   if(proj){
-    proj.owner="player"; proj.dmg=proj.dmg*2.2*G.stats.reflectMul; proj.pierce=2;
+    proj.owner="player"; proj.source="parryReflect"; proj.reflected=false; proj.dmg=proj.dmg*2.2*G.stats.reflectMul; proj.pierce=2;
     var t=nearestEnemy(P.x,P.y,900);
     if(t){ var dx=(t.x+t.w/2)-(P.x+P.w/2),dy=(t.y+t.h/2)-(P.y+30),m=Math.hypot(dx,dy)||1;
       proj.vx=dx/m*640; proj.vy=dy/m*640; }
@@ -984,7 +1254,7 @@ function damagePlayer(amount,opts){
   }
   P.hp-=dmg; G.dmgTaken+=dmg;
   P.iframes=0.9*G.stats.iframeMul; P.hurtT=0.3; P.chargeT=-1;
-  P.vx=(opts.kbDir||1)*300; if(P.onGround)P.vy=-240;
+  if(!opts.still){ P.vx=(opts.kbDir||1)*300; if(P.onGround)P.vy=-240; }
   P.comboCount=0;
   SFX.hurt(); addShake(6,0.3); addHitstop(0.05);
   burst(P.x+P.w/2,P.y+32,14,"#c8432b",200,0.5,3);
@@ -998,7 +1268,7 @@ function damagePlayer(amount,opts){
 function nearestEnemy(x,y,maxDist){
   var bestE=null,bd=(maxDist||1e9)*(maxDist||1e9);
   enemies.forEach(function(e){
-    if(e.dead||e.state==="spawn")return;
+    if(e.dead||e.state==="spawn"||e.hidden)return;
     var d=dist2(e.x+e.w/2,e.y+e.h/2,x,y);
     if(d<bd){bd=d;bestE=e;}
   });
@@ -1006,7 +1276,7 @@ function nearestEnemy(x,y,maxDist){
 }
 function damageEnemy(e,amount,opts){
   opts=opts||{};
-  if(e.dead||e.state==="spawn") return 0;
+  if(e.dead||e.state==="spawn"||e.hidden) return 0;
   var dmg=amount, crit=false;
   if(opts.fromPlayer){
     var st=G.stats;
@@ -1024,14 +1294,19 @@ function damageEnemy(e,amount,opts){
     else { dmg*=0.18; burst(e.x+e.w/2+e.face*26,e.y+34,8,"#ffe9a8",180,0.3,3);
       floater(e.x+e.w/2,e.y-12,"装甲","#b8c4cc"); SFX.hit(); }
   }
+  if(e.frozenT>0) dmg*=1.30; /* 氷の風：凍結中は脆い */
+  if(e.vulnT>0) dmg*=1.35; /* 飛行ボス着地時などの弱点露出 */
   if(opts.canCrit&&R()<G.stats.crit){ crit=true; dmg*=G.stats.critDmg; }
   if(G.stats.execute>0&&e.hp/e.maxhp<0.25) dmg*=(1+G.stats.execute);
   if(e.shieldHp>0){ var ab=Math.min(e.shieldHp,dmg); e.shieldHp-=ab; dmg-=ab;
     burst(e.x+e.w/2,e.y+e.h/2,6,"#b8c4cc",140,0.3,3); if(dmg<=0){e.flash=0.08;return ab;} }
   e.hp-=dmg; e.flash=0.1; G.dmgDealt+=dmg;
-  if(opts.kb&&e.type!=="boss"&&e.type!=="turret") e.vx+=opts.kb*(e.type==="knight"?0.35:1);
-  if(opts.launch&&e.type!=="boss"&&e.type!=="turret") e.vy=Math.min(e.vy,opts.launch);
-  floater(e.x+e.w/2,e.y-6,Math.round(dmg),crit?"#ffe9a8":"#f3e7cf",crit);
+  if(opts.kb&&e.type!=="boss"&&e.type!=="turret")
+    e.vx+=opts.kb*(e.type==="knight"?0.35:(e.type==="miniboss"?0.25:1));
+  if(opts.launch&&e.type!=="boss"&&e.type!=="miniboss"&&e.type!=="turret") e.vy=Math.min(e.vy,opts.launch);
+  floater(e.x+e.w/2,e.y-6,(crit?"会心 ":"")+Math.round(dmg),crit?"#ffe9a8":"#f3e7cf",crit);
+  if(crit){ zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:64,t:0.3,maxT:0.3});
+    burst(e.x+e.w/2,e.y+e.h/2,14,"#ffe9a8",320,0.45,4); }
   burst(e.x+e.w/2,e.y+e.h/2,crit?16:8,crit?"#ffe9a8":"#e8a34c",crit?260:170,0.4,3);
   if(crit)SFX.crit(); else if(opts.source!=="burn"&&opts.source!=="shock")SFX.hit();
   if(opts.fromPlayer){
@@ -1041,21 +1316,55 @@ function damageEnemy(e,amount,opts){
     if(G.stats.lifesteal>0) healPlayer(dmg*G.stats.lifesteal,true);
     applyStatus(e,opts);
   }
+  /* 粉砕：凍結中に溜め強攻撃／コンボ最終段を当てると爆発して解凍 */
+  if(e.frozenT>0&&e.hp>0&&(opts.heavy||opts.final)&&G.stats.freeze>0){
+    e.frozenT=0; e.chill=0; e.chillDecay=0;
+    floater(e.x+e.w/2,e.y-26,"粉砕！","#bfe8f2",true);
+    burst(e.x+e.w/2,e.y+e.h/2,30,"#bfe8f2",320,0.55,4);
+    zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:95,t:0.35,maxT:0.35});
+    tone(2100,0.18,"triangle",0.10,700); addHitstop(0.05);
+    /* 粉砕爆発：旧(26+18×凍スタック)・半径115 → (12+8×凍スタック)・半径95 */
+    var shatterDmg=(12+8*G.stats.freeze)*G.stats.atkMul;
+    enemies.slice().forEach(function(o){
+      if(!o.dead&&o.state!=="spawn"&&dist2(o.x+o.w/2,o.y+o.h/2,e.x+e.w/2,e.y+e.h/2)<95*95)
+        damageEnemy(o,shatterDmg,{source:"frost",fromPlayer:true,gauge:0});
+    });
+    if(e.dead) return dmg;
+  }
   if(e.hp<=0) killEnemy(e);
   return dmg;
 }
 function applyStatus(e,opts){
   opts=opts||{};
   var mul=G.syn.element?1.5:1;
-  /* 熱電爆発：燃焼中の敵への命中で爆発（再燃焼の前に判定） */
+  /* 属性は本体の直接攻撃（近接／蒸気弾）でのみ付与。ドローン・爆発・衝撃波では溜まらない */
+  var direct=!!opts.melee||opts.source==="shot";
+  if(!direct)return;
+  /* 熱電爆発：旧40/スタック・半径105・1秒間隔 → 18/スタック・半径90・1.6秒間隔 */
   if(G.stats.thermal>0&&e.burnT>0&&e.hp>0&&(e.thermalCd||0)<=0){
-    e.thermalCd=1;
-    explodeAt(e.x+e.w/2,e.y+e.h/2,105,G.stats.thermal*mul,false);
+    e.thermalCd=1.6;
+    floater(e.x+e.w/2,e.y-26,"熱電爆発！","#ffb060",true);
+    explodeAt(e.x+e.w/2,e.y+e.h/2,90,G.stats.thermal*mul,false);
     if(e.dead)return;
   }
   if(G.stats.burn>0){ e.burnT=3; e.burnDps=8*G.stats.burn*mul; }
-  /* 弱攻撃は手数に加え、1回ごとの凍結判定も有利 */
-  if(G.stats.freeze>0&&R()<(opts.light?0.35:0.25)){ e.freezeT=Math.max(e.freezeT,2*mul); }
+  /* 氷の風：近接命中でのみ冷気が溜まり、5回で完全凍結（氷結冷却塔では4回）。
+     冷気は最後の命中から3.2秒で消える。凍結時間と被ダメージ+30%は維持 */
+  if(G.stats.freeze>0&&opts.melee&&e.hp>0&&e.frozenT<=0){
+    e.freezeT=Math.max(e.freezeT,2.5*mul);
+    e.chill=(e.chill||0)+1;
+    e.chillDecay=3.2;
+    var need=themeOf(G.floor).hazard==="frost"?4:5;
+    burst(e.x+e.w/2,e.y+e.h/2,7,"#bfe8f2",150,0.4,3);
+    if(e.chill>=need){
+      e.chill=0; e.chillDecay=0;
+      e.frozenT=(e.type==="boss"?0.55:(e.type==="miniboss"?0.9:1.4))*mul*(1+0.25*(G.stats.freeze-1));
+      floater(e.x+e.w/2,e.y-24,"凍結！","#bfe8f2",true);
+      burst(e.x+e.w/2,e.y+e.h/2,26,"#dff4fa",260,0.6,4);
+      zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:80,t:0.3,maxT:0.3});
+      tone(1700,0.22,"sine",0.09,2400);
+    }
+  }
   if(G.stats.shock>0){
     var targets=enemies.filter(function(o){return o!==e&&!o.dead&&o.state!=="spawn"&&
       dist2(o.x+o.w/2,o.y+o.h/2,e.x+e.w/2,e.y+e.h/2)<230*230})
@@ -1068,20 +1377,42 @@ function applyStatus(e,opts){
     if(targets.length) tone(1800,0.1,"sawtooth",0.05,900);
   }
 }
+/* 回復ポーション：強化なしでも敵が稀に落とす素のドロップ。
+   通常3%／エリート12%／ボス確定。取得で最大HPの15%回復。
+   HP満タン時は取得せずその場に残り、18秒で消える。 */
+var POTION_CHANCE={normal:0.03,elite:0.12,superElite:0.35,miniboss:0.25,boss:1.0};
+var POTION_HEAL_RATE=0.15, POTION_LIFE=18;
 function killEnemy(e){
   if(e.dead)return;
   e.dead=true; e.hp=0; G.kills++;
-  burst(e.x+e.w/2,e.y+e.h/2,e.type==="boss"?90:30,e.affix?e.affix.color:"#e8a34c",300,0.8,4);
+  burst(e.x+e.w/2,e.y+e.h/2,e.type==="boss"?110:(e.superElite||e.type==="miniboss"?70:38),
+    e.superElite?"#ffcf5a":(e.affix?e.affix.color:"#e8a34c"),340,0.85,4);
+  zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:e.type==="boss"?230:82,t:0.4,maxT:0.4});
   steamPuff(e.x+e.w/2,e.y+e.h/2,e.type==="boss"?30:10,24);
   if(e.type==="boss"){ SFX.explode(); addShake(12,0.7); addHitstop(0.18);
-    announce("守護者撃破",e.name+" を倒した",2.4);
-    P.flasks=Math.min(G.stats.flaskMax,P.flasks+1);
-    floater(P.x+P.w/2,P.y-24,"フラスコ+1","#8fd47a",true);
-    bossRef=null;
+    bossRefs=bossRefs.filter(function(b){return b!==e&&!b.dead;});
+    bossRef=bossRefs[0]||null;
+    if(bossRefs.length){
+      announce("守護者撃破",e.name+" を倒した（残り"+bossRefs.length+"体）",2.4);
+    }else{
+      announce("守護者撃破",e.name+" を倒した",2.4);
+      P.flasks=Math.min(G.stats.flaskMax,P.flasks+1);
+      floater(P.x+P.w/2,P.y-24,"フラスコ+1","#8fd47a",true);
+    }
   } else SFX.explode();
   /* 歯車ドロップ */
-  var g=Math.max(1,Math.round(e.gears*G.stats.gearMul));
-  pickups.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:rr(-70,70),vy:rr(-260,-140),amount:g,t:0});
+  var g=Math.max(1,Math.round(e.gears*G.stats.gearMul*(1+G.floor*0.03))); /* 深層ほど歯車も増える */
+  pickups.push({kind:"gear",x:e.x+e.w/2,y:e.y+e.h/2,vx:rr(-70,70),vy:rr(-260,-140),amount:g,t:0});
+  /* 回復ポーションのドロップ（素でも稀に落ちる） */
+  var potionChance=e.type==="boss"?POTION_CHANCE.boss:
+    e.type==="miniboss"?POTION_CHANCE.miniboss:
+    e.superElite?POTION_CHANCE.superElite:
+    (e.elite?POTION_CHANCE.elite:POTION_CHANCE.normal);
+  if(R()<potionChance){
+    pickups.push({kind:"potion",x:e.x+e.w/2,y:e.y+e.h/2,vx:rr(-55,55),vy:rr(-300,-210),t:0,life:POTION_LIFE});
+    burst(e.x+e.w/2,e.y+e.h/2,18,"#8fd47a",200,0.6,3);
+    floater(e.x+e.w/2,e.y-18,"ポーション！","#8fd47a",true);
+  }
   if(G.stats.killHeal>0) healPlayer(G.stats.killHeal,true);
   if(G.syn.mobility&&P.dashStock<G.stats.dashCharges){ P.dashStock++; }
   if(e.type==="splitter"){
@@ -1091,7 +1422,7 @@ function killEnemy(e){
       enemies.push(m);
     }
   }
-  if(e.affix&&e.affix.id==="volatile") explodeAt(e.x+e.w/2,e.y+e.h/2,95,e.dmg*0.9,true);
+  if(hasAffix(e,"volatile")) explodeAt(e.x+e.w/2,e.y+e.h/2,e.superElite?125:95,e.dmg*0.9,true);
   updateHUD();
 }
 function explodeAt(x,y,radius,dmg,hurtPlayerToo){
@@ -1100,7 +1431,7 @@ function explodeAt(x,y,radius,dmg,hurtPlayerToo){
   zones.push({type:"blast",x:x,y:y,r:radius,t:0.22,maxT:0.22});
   enemies.forEach(function(e){
     if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,x,y)<radius*radius)
-      damageEnemy(e,dmg,{kb:(e.x+e.w/2<x?-1:1)*280,source:"explosion",fromPlayer:true});
+      damageEnemy(e,dmg,{kb:(e.x+e.w/2<x?-1:1)*280,source:"explosion",fromPlayer:true,gauge:0});
   });
   if(hurtPlayerToo&&dist2(P.x+P.w/2,P.y+32,x,y)<radius*radius)
     damagePlayer(dmg,{kbDir:P.x+P.w/2<x?-1:1});
@@ -1156,7 +1487,7 @@ function startHeavyAttack(chargeRatio){
   if(chargeRatio>=0.99&&s.chargeWave>0){
     projs.push({x:P.x+P.w/2+P.face*40,y:P.y+34,vx:P.face*620,vy:0,r:17,
       dmg:45*s.chargeWave*s.atkMul,owner:"player",life:0.85,pierce:99,hitSet:{},
-      heavy:true,wave:true,color:"#ffe9a8"});
+      heavy:true,wave:true,color:"#ffe9a8",source:"wave"});
     addShake(5,0.22);
   }
 }
@@ -1189,16 +1520,16 @@ function playerAttackHitCheck(){
         dmg*=1+0.20*s.airCombo;
         P.vy=Math.min(P.vy,-170); /* 滞空：落下を止めて追撃できる */
       }
-      if(s.frostShatter>0&&e.freezeT>0){
-        dmg*=1+0.30*s.frostShatter;
-        if(isFinal){ dmg+=20*s.frostShatter*s.atkMul; e.freezeT=0;
-          burst(e.x+e.w/2,e.y+e.h/2,18,"#bfe8f2",240,0.4,3); }
+      if(s.frostShatter>0&&(e.freezeT>0||e.frozenT>0)){
+        dmg*=1+0.25*s.frostShatter;
+        if(isFinal){ dmg+=18*s.frostShatter*s.atkMul;
+          burst(e.x+e.w/2,e.y+e.h/2,22,"#bfe8f2",260,0.4,3); }
       }
       if(isFinal){addHitstop(0.055);addShake(3,0.16);}
     }
     if(P.boostSwing) dmg*=1+s.dashBoost;
-    damageEnemy(e,dmg,{fromPlayer:true,canCrit:true,heavy:P.atkKind==="heavy",
-      light:P.atkKind==="light",
+    damageEnemy(e,dmg,{fromPlayer:true,canCrit:true,melee:true,heavy:P.atkKind==="heavy",
+      light:P.atkKind==="light",final:isFinal,
       fromX:P.x+P.w/2,kb:P.face*(P.atkKind==="heavy"?460:210),
       launch:isFinal?-260:0,gauge:gauge,energy:energy});
     /* 最終段が当たったら周囲へ小衝撃波（直接当たった敵以外） */
@@ -1248,13 +1579,71 @@ function startParry(){
   P.parryT=G.stats.parryWindow; P.parryCd=0.55; P.parryBuf=0; P.atkT=0;
   tone(520,0.08,"triangle",0.05,760);
 }
+var tempDroneT=0, tempDroneShotT=0;
+function useSpecial(){
+  var s=G.stats, sp=specialById(G.special);
+  if(P.gauge<sp.cost){ floater(P.x+P.w/2,P.y-12,"ゲージ不足（必要"+sp.cost+"）","#e0a83c"); return false; }
+  P.gauge-=sp.cost; P.iframes=Math.max(P.iframes,1.0);
+  SFX.special(); addHitstop(0.12);
+  if(!settings.flashReduce)flashT=Math.max(flashT,0.22);
+  announce(sp.name,"",1.1);
+  if(sp.id==="nova"){
+    addShake(11,0.55);
+    burst(P.x+P.w/2,P.y+32,90,"#ffe9a8",500,0.85,5);
+    burst(P.x+P.w/2,P.y+32,40,"#f0762e",340,0.7,5);
+    steamPuff(P.x+P.w/2,P.y+32,34,70);
+    zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:400,t:0.5,maxT:0.5});
+    zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:260,t:0.65,maxT:0.65});
+    projs=projs.filter(function(pr){return pr.owner==="player"});
+    enemies.forEach(function(e){
+      if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<400*400)
+        damageEnemy(e,120*s.specialMul*s.atkMul,{fromPlayer:true,canCrit:true,heavy:true,final:true,
+          fromX:P.x+P.w/2,kb:(e.x<P.x?-1:1)*460,launch:-320,gauge:0});
+    });
+  }else if(sp.id==="beam"){
+    addShake(9,0.45);
+    burst(P.x+P.w/2+P.face*50,P.y+30,60,"#dff4fa",520,0.6,5);
+    steamPuff(P.x+P.w/2,P.y+32,20,40);
+    zones.push({type:"nova",x:P.x+P.w/2+P.face*60,y:P.y+30,r:150,t:0.4,maxT:0.4});
+    projs.push({x:P.x+P.w/2+P.face*46,y:P.y+30,vx:P.face*880,vy:0,r:44,
+      dmg:230*s.specialMul*s.atkMul,owner:"player",life:1.15,pierce:99,hitSet:{},
+      heavy:true,wave:true,beam:true,color:"#dff4fa",source:"beam"});
+    tone(1400,0.4,"sawtooth",0.12,240);
+  }else if(sp.id==="time"){
+    slowmo=Math.max(slowmo,3.8);
+    addShake(5,0.35);
+    burst(P.x+P.w/2,P.y+32,60,"#a8e0ff",380,0.8,4);
+    zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:430,t:0.7,maxT:0.7});
+    enemies.slice().forEach(function(e){
+      if(e.dead||e.state==="spawn")return;
+      for(var i=0;i<3;i++){
+        if(e.dead)break;
+        particles.push({x:e.x+e.w/2+rr(-30,30),y:e.y+e.h/2+rr(-24,24),vx:0,vy:0,
+          life:0.22,maxLife:0.22,color:"#dff4fa",size:6,grav:0,
+          bolt:{x1:e.x-26,y1:e.y+rr(0,e.h),x2:e.x+e.w+26,y2:e.y+rr(0,e.h)}});
+        damageEnemy(e,36*s.specialMul*s.atkMul,{fromPlayer:true,canCrit:true,light:true,
+          fromX:P.x+P.w/2,kb:(e.x<P.x?-1:1)*120,gauge:0});
+      }
+    });
+    tone(2200,0.5,"sine",0.10,440);
+  }else if(sp.id==="support"){
+    healPlayer(s.maxHp*0.22,true);
+    P.shield+=25;
+    tempDroneT=7; tempDroneShotT=0;
+    burst(P.x+P.w/2,P.y+20,50,"#8fd47a",320,0.8,4);
+    zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:190,t:0.55,maxT:0.55});
+    tone(660,0.4,"triangle",0.12,1320);
+  }
+  updateHUD();
+  return true;
+}
 function updatePlayer(dt){
   var s=G.stats;
   P.animT+=dt;
   if(P.dead){ P.deadT-=dt; physics(P,dt); if(P.deadT<=0) gameOver(); return; }
   /* タイマー類 */
   P.coyote-=dt;P.jumpBuf-=dt;P.iframes-=dt;P.hurtT-=dt;P.shotCd-=dt;P.parryCd-=dt;
-  P.parryT-=dt;P.parryBuf-=dt;P.dashBoostT-=dt;
+  P.parryT-=dt;P.parryBuf-=dt;P.dashBoostT-=dt;P.chillT-=dt;P.droneJamT-=dt;P.slowT-=dt;P.iceT-=dt;P.webT-=dt;
   P.dropT-=dt;P.comboWindow-=dt;P.comboResetT-=dt;
   if(P.comboResetT<=0)P.comboCount=0;
   if(P.flaskT>0)P.flaskT-=dt;
@@ -1303,34 +1692,24 @@ function updatePlayer(dt){
       P.energy-=shotCost; P.shotCd=0.28;
       projs.push({x:P.x+P.w/2+P.face*26,y:P.y+26,vx:P.face*720*s.shotSpeed,vy:0,r:9,
         dmg:14*s.shotMul*(overheated?1+0.40*s.overheat:1),owner:"player",life:1.1,pierce:s.pierce,hitSet:{},
-        explosive:s.explode>0||G.syn.steam,explMul:s.explode>0?0.6:0.35,color:"#bfe8f2"});
+        explosive:s.explode>0||G.syn.steam,explMul:s.explode>0?0.6:0.35,color:"#bfe8f2",source:"shot"});
       steamPuff(P.x+P.w/2+P.face*30,P.y+26,5,6);
       if(!P.onGround)P.vx-=P.face*40;
       SFX.shot();
     }else{ floater(P.x+P.w/2,P.y-12,"蒸気不足","#9fd4e8"); tone(200,0.1,"square",0.05,140); }
   }
-  /* 必殺技 */
-  if(actPressed("special")){
-    if(P.gauge>=100){
-      P.gauge=0; P.iframes=Math.max(P.iframes,1.0);
-      SFX.special(); addShake(11,0.55); addHitstop(0.12);
-      if(!settings.flashReduce)flashT=Math.max(flashT,0.22);
-      burst(P.x+P.w/2,P.y+32,80,"#ffe9a8",460,0.8,5);
-      steamPuff(P.x+P.w/2,P.y+32,30,60);
-      zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:350,t:0.45,maxT:0.45});
-      projs=projs.filter(function(pr){return pr.owner==="player"});
-      enemies.forEach(function(e){
-        if(!e.dead&&dist2(e.x+e.w/2,e.y+e.h/2,P.x+P.w/2,P.y+32)<370*370)
-          damageEnemy(e,95*s.specialMul*s.atkMul,{fromPlayer:true,canCrit:true,heavy:true,
-            fromX:P.x+P.w/2,kb:(e.x<P.x?-1:1)*460,launch:-320,gauge:0});
-      });
-      announce("蒸気解放・機関砲哮","",1.1);
-    }else floater(P.x+P.w/2,P.y-12,"ゲージ不足","#e0a83c");
-  }
+  /* 必殺技（スタート画面で選んだもの。ラン中は変更不可） */
+  if(actPressed("special")) useSpecial();
   /* フラスコ */
   if(actPressed("flask")&&P.flaskT<=0){
     if(P.flasks>0&&(P.hp<s.maxHp||s.flaskWave>0)){
       P.flasks--; P.flaskT=0.5; healPlayer(s.flaskHeal,true);
+      var golemRef=bossRefs.filter(function(b){return !b.dead&&b.state==="chase"&&b.bossId==="golem";})[0];
+      if(golemRef){ /* 回復への反応はグラング固有 */
+        golemRef.patternT=Math.min(golemRef.patternT,0.25);
+        floater(golemRef.x+golemRef.w/2,golemRef.y-24,"守護者が反応した！","#ff8a70",true);
+        tone(196,0.35,"sawtooth",0.10,147);
+      }
       SFX.flask(); burst(P.x+P.w/2,P.y+20,16,"#8fd47a",130,0.7,3);
       if(s.flaskWave>0){
         zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:175,t:0.35,maxT:0.35});
@@ -1349,7 +1728,7 @@ function updatePlayer(dt){
   if(tapDir) tryDash(tapDir);
   else if(actPressed("dash")) tryDash(move!==0?move:P.face);
   /* 移動 */
-  var speed=295*s.speedMul*(s.lowHp>0&&P.hp/s.maxHp<=0.35?1+0.15*s.lowHp:1);
+  var speed=295*s.speedMul*(s.lowHp>0&&P.hp/s.maxHp<=0.35?1+0.15*s.lowHp:1)*(P.chillT>0?0.58:1)*(P.slowT>0?0.55:1)*(P.webT>0?0.52:1);
   if(P.dashT>0){
     P.dashT-=dt; P.vx=P.dashDir*800; P.vy=0;
     if(s.dashSlash>0){
@@ -1357,19 +1736,22 @@ function updatePlayer(dt){
       enemies.forEach(function(e){
         if(e.dead||e.state==="spawn"||P.dashHitSet[e.id]||!rectsOverlap(dbox,e))return;
         P.dashHitSet[e.id]=true;
-        damageEnemy(e,s.dashSlash*s.atkMul,{fromPlayer:true,canCrit:true,light:true,
+        burst(e.x+e.w/2,e.y+e.h/2,16,"#a8e0ff",300,0.4,4);
+        damageEnemy(e,s.dashSlash*s.atkMul,{fromPlayer:true,canCrit:true,light:true,melee:true,
           fromX:P.x+P.w/2,kb:P.dashDir*260,gauge:1.5,energy:2});
       });
     }
-    if(R()<0.8)particles.push({x:P.x+P.w/2,y:P.y+rr(8,56),vx:-P.dashDir*60,vy:rr(-20,20),
+    if(R()<0.9)particles.push({x:P.x+P.w/2,y:P.y+rr(8,56),vx:-P.dashDir*60,vy:rr(-20,20),
       life:0.3,maxLife:0.3,color:"rgba(216,230,226,0.65)",size:rr(4,8),grav:0,steam:true});
+    particles.push({x:P.x+P.w/2,y:P.y+32,vx:0,vy:0,life:0.28,maxLife:0.28,
+      color:"rgba(120,220,230,0.55)",size:34,grav:0,steam:true}); /* 残像 */
     if(s.steamTrail>0) zones.push({type:"steamTrail",x:P.x+P.w/2,y:P.y+34,r:44,t:1.1,maxT:1.1,dps:30*s.steamTrail,tick:0});
   }else if(P.chargeT>=0||P.flaskT>0){
     P.vx=lerp(P.vx,move*speed*0.25,1-Math.pow(0.001,dt));
   }else if(busy&&P.onGround){
     P.vx=lerp(P.vx,0,1-Math.pow(0.0001,dt));
   }else{
-    var accel=P.onGround?14:8*s.airControl;
+    var accel=P.onGround?((themeOf(G.floor).hazard==="frost"||P.iceT>0)?4.5:14):8*s.airControl; /* 冷却塔・氷床は滑る */
     P.vx=lerp(P.vx,move*speed,1-Math.exp(-accel*dt));
     if(move!==0&&P.atkT<=0)P.face=move;
   }
@@ -1437,6 +1819,10 @@ function fireProj(e,tx,ty,speed,dmg,opts){
 function updateEnemy(e,dt){
   if(e.dead)return;
   e.flash-=dt; e.atkCd-=dt; if(e.thermalCd>0)e.thermalCd-=dt;
+  if(e.reflectCd>0)e.reflectCd-=dt;
+  if(e.vulnT>0)e.vulnT-=dt;
+  if((e.chill||0)>0&&e.frozenT<=0){ e.chillDecay=(e.chillDecay||0)-dt;
+    if(e.chillDecay<=0){ e.chill=0; e.freezeT=0; } }
   if(e.buffT>0)e.buffT-=dt;
   if(e.burnT>0){
     e.burnT-=dt; e.burnTick=(e.burnTick||0)-dt;
@@ -1444,16 +1830,26 @@ function updateEnemy(e,dt){
       life:0.35,maxLife:0.35,color:"#f0762e",size:4,grav:-100});
     if(e.burnTick<=0){e.burnTick=0.5;damageEnemy(e,e.burnDps*0.5,{source:"burn"});if(e.dead)return;}
   }
-  if(e.affix&&e.affix.id==="regen"&&e.state!=="spawn")
-    e.hp=Math.min(e.maxhp,e.hp+e.maxhp*0.012*dt);
+  if(hasAffix(e,"regen")&&e.state!=="spawn")
+    e.hp=Math.min(e.maxhp,e.hp+e.maxhp*(e.superElite?0.016:0.012)*dt);
   if(e.state==="spawn"){ e.t-=dt; if(e.t<=0){e.state="chase";} return; }
+  if(e.frozenT>0){ /* 完全凍結：行動不能（飛行敵は落下する） */
+    e.frozenT-=dt; e.vx=lerp(e.vx,0,1-Math.exp(-8*dt));
+    if(isFlyer(e)){ e.vy=Math.min(e.vy+900*dt,420); e.x+=e.vx*dt; e.y+=e.vy*dt;
+      e.x=clamp(e.x,26,WORLD_W-26-e.w); e.y=clamp(e.y,50,GROUND_Y-e.h); }
+    else physics(e,dt);
+    if(R()<0.35)particles.push({x:e.x+rr(0,e.w),y:e.y+rr(0,e.h),vx:0,vy:rr(-30,-10),
+      life:0.5,maxLife:0.5,color:"#dff4fa",size:4,grav:0});
+    return;
+  }
   if(e.stun>0){
     e.stun-=dt; e.vx=lerp(e.vx,0,1-Math.exp(-6*dt));
-    if(e.type!=="drone")physics(e,dt);
+    if(!isFlyer(e))physics(e,dt);
+    else { e.x+=e.vx*dt; e.y=clamp(e.y+e.vy*dt,50,GROUND_Y-e.h); }
     if(e.stun<=0)e.state="chase";
     return;
   }
-  var slow=e.freezeT>0?0.5:1;
+  var slow=(e.freezeT>0?0.55:1)*Math.pow(0.94,e.chill||0); /* 冷気中の鈍足（蓄積が遅くなった分、鈍足も緩和） */
   if(e.freezeT>0)e.freezeT-=dt;
   var spd=e.speed*slow*(e.buffT>0?1.25:1);
   var d=playerDist(e), dy=(P.y+P.h/2)-(e.y+e.h/2);
@@ -1607,7 +2003,139 @@ function updateEnemy(e,dt){
       }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
       physics(e,dt); break;
     }
-    case "boss": updateBoss(e,dt,slow,spd,d,dy); break;
+    case "bomber": { /* 爆撃飛行船：上空を漂い、予兆付きで爆弾を落とす */
+      if(e.state==="chase"){
+        var bx=P.x+P.w/2+Math.sin(floorTime*0.7+e.seed)*260;
+        var by=170+Math.sin(floorTime*1.6+e.seed)*26;
+        e.vx=lerp(e.vx,clamp((bx-(e.x+e.w/2))*1.8,-spd*1.4,spd*1.4),1-Math.exp(-2.4*dt));
+        e.vy=lerp(e.vy,clamp((by-(e.y+e.h/2))*2.2,-spd,spd),1-Math.exp(-2.4*dt));
+        enemyFacePlayer(e);
+        if(e.atkCd<=0&&d<560){e.state="windup";e.t=0.72;e.tx=P.x+P.w/2;}
+      }else if(e.state==="windup"){
+        e.vx*=Math.exp(-3*dt); e.vy*=Math.exp(-3*dt);
+        e.tx=lerp(e.tx,P.x+P.w/2,1-Math.exp(-1.1*dt)); /* 照準はゆっくり追う */
+        if(e.t<=0){
+          zones.push({type:"mortar",x:clamp(e.tx,70,WORLD_W-70),y:GROUND_Y,r:84,
+            t:0.95,maxT:0.95,dmg:e.dmg,from:e});
+          burst(e.x+e.w/2,e.y+e.h,10,"#f0a868",140,0.35,3); SFX.shot();
+          e.state="recover";e.t=0.7;e.atkCd=2.6;
+        }
+      }else if(e.state==="recover"){ if(e.t<=0)e.state="chase"; }
+      e.x+=e.vx*dt;e.y+=e.vy*dt;
+      e.x=clamp(e.x,26,WORLD_W-26-e.w);e.y=clamp(e.y,60,GROUND_Y-e.h-120);
+      break;
+    }
+    case "wyvern": { /* 歯車翼獣：波状に近づき、予兆の後に急降下 */
+      if(e.state==="chase"){
+        var wx=P.x+P.w/2+Math.sin(floorTime*1.9+e.seed)*300;
+        var wy=Math.max(120,P.y-210+Math.sin(floorTime*3.1+e.seed)*44);
+        e.vx=lerp(e.vx,clamp((wx-(e.x+e.w/2))*2.6,-spd*1.6,spd*1.6),1-Math.exp(-3*dt));
+        e.vy=lerp(e.vy,clamp((wy-(e.y+e.h/2))*2.6,-spd*1.2,spd*1.2),1-Math.exp(-3*dt));
+        enemyFacePlayer(e);
+        if(e.atkCd<=0&&d<480){e.state="windup";e.t=0.58;e.vx*=0.15;e.vy*=0.15;}
+      }else if(e.state==="windup"){
+        e.aimX=P.x+P.w/2;e.aimY=P.y+30;enemyFacePlayer(e);
+        if(e.t<=0){
+          var wdx=e.aimX-(e.x+e.w/2),wdy=e.aimY-(e.y+e.h/2),wm=Math.hypot(wdx,wdy)||1;
+          e.vx=wdx/wm*660*slow;e.vy=wdy/wm*660*slow;e.state="dive";e.t=0.66;SFX.dash();
+        }
+      }else if(e.state==="dive"){
+        if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+          damagePlayer(e.dmg,{attacker:e,kbDir:e.vx>0?1:-1});
+        if(R()<0.8)particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:-e.vx*0.12,vy:-e.vy*0.12,
+          life:0.3,maxLife:0.3,color:"rgba(216,230,226,0.6)",size:5,grav:0,steam:true});
+        if(e.t<=0||e.y+e.h>=GROUND_Y-2){e.state="recover";e.t=0.85;e.atkCd=2.0;}
+      }else if(e.state==="recover"){
+        e.vy=lerp(e.vy,-200,1-Math.exp(-4*dt));e.vx=lerp(e.vx,0,1-Math.exp(-3*dt));
+        if(e.t<=0)e.state="chase";
+      }
+      e.x+=e.vx*dt;e.y+=e.vy*dt;
+      e.x=clamp(e.x,26,WORLD_W-26-e.w);e.y=clamp(e.y,50,GROUND_Y-e.h);
+      break;
+    }
+    case "roller": { /* 転輪歯車車：溜めてから高速で転がり、壁で跳ね返る */
+      if(e.state==="chase"){
+        enemyFacePlayer(e); e.vx=e.face*spd*0.55;
+        if(e.atkCd<=0&&d>120&&d<620&&Math.abs(dy)<90){e.state="windup";e.t=0.62;e.vx=0;}
+        else if(d<84&&e.atkCd<=0){e.state="windup";e.t=0.45;e.vx=0;}
+      }else if(e.state==="windup"){
+        enemyFacePlayer(e); e.vx=0;
+        if(R()<0.7)steamPuff(e.x+e.w/2-e.face*20,e.y+e.h-6,2,8);
+        if(e.t<=0){e.state="charging";e.t=1.15;SFX.dash();}
+      }else if(e.state==="charging"){
+        e.vx=e.face*600*slow;
+        if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+          damagePlayer(e.dmg,{attacker:e,kbDir:e.face});
+        if(e.wallDir!==0){ e.face=-e.wallDir; addShake(4,0.2);
+          burst(e.x+e.w/2,e.y+e.h/2,14,"#e8c476",220,0.4,3); SFX.hit(); }
+        if(e.t<=0){e.state="recover";e.t=0.8;e.atkCd=1.8;e.vx=0;}
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "jammer": case "frostjammer": case "voltjammer":
+    case "poisonjammer": case "skyjammer": {
+      /* ジャマー枠：ドーム内でドローン弾が消え、周期パルスでドローンが一時停止。
+         本体の近接・蒸気弾では通常通り倒せる。テーマごとに妨害方法が違う */
+      var js=jammerSpec(e), flying=e.type==="skyjammer";
+      enemyFacePlayer(e);
+      if(e.state==="chase"){
+        if(flying){
+          var jtx=P.x+P.w/2+Math.sin(floorTime*1.1+e.seed)*220;
+          var jty=Math.max(150,P.y-150+Math.sin(floorTime*2.2+e.seed)*30);
+          e.vx=lerp(e.vx,clamp((jtx-(e.x+e.w/2))*2.2,-spd*1.5,spd*1.5),1-Math.exp(-3*dt));
+          e.vy=lerp(e.vy,clamp((jty-(e.y+e.h/2))*2.2,-spd,spd),1-Math.exp(-3*dt));
+        }else e.vx=(d<280?-e.face*spd*0.7:(d>460?e.face*spd:0));
+        e.pulseT=(e.pulseT===undefined?2.2:e.pulseT)-dt;
+        if(e.pulseT<=0){e.state="pulseWind";e.t=0.8;if(!flying)e.vx=0;}
+        else if(e.atkCd<=0&&d<620){e.state="windup";e.t=0.6;if(!flying)e.vx=0;}
+      }else if(e.state==="windup"){
+        if(flying){e.vx*=Math.exp(-3*dt);e.vy*=Math.exp(-3*dt);}
+        if(e.t<=0){ fireProj(e,P.x+P.w/2,P.y+30,420,e.dmg,{r:9,color:js.color});
+          SFX.shot(); e.state="recover";e.t=0.5;e.atkCd=2.8; }
+      }else if(e.state==="pulseWind"){
+        if(flying){e.vx*=Math.exp(-3*dt);e.vy*=Math.exp(-3*dt);}else e.vx=0;
+        if(e.t<=0){
+          e.pulseT=4.2; e.state="recover";e.t=0.7;
+          zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:js.pulse,t:0.45,maxT:0.45});
+          tone(320,0.4,"sawtooth",0.10,90);
+          var inPulse=dist2(P.x+P.w/2,P.y+30,e.x+e.w/2,e.y+e.h/2)<js.pulse*js.pulse;
+          if(inPulse&&(G.stats.drones>0||tempDroneT>0)){
+            P.droneJamT=Math.max(P.droneJamT,js.jam);
+            floater(P.x+P.w/2,P.y-26,js.label+"！",js.color,true);
+          }
+          if(inPulse&&e.type==="frostjammer")P.chillT=Math.max(P.chillT,1.6);
+          if(inPulse&&e.type==="voltjammer"){P.energy=Math.max(0,P.energy-18);
+            floater(P.x+P.w/2,P.y-42,"蒸気-18","#ffe97a");}
+          if(e.type==="poisonjammer")
+            zones.push({type:"poisonGas",x:e.x+e.w/2,y:GROUND_Y,r:165,t:4,maxT:4,dmg:6,tick:0});
+          if(inPulse&&e.type==="skyjammer")P.vx+=(P.x+P.w/2<e.x+e.w/2?-1:1)*420;
+        }
+      }else if(e.state==="recover"){
+        if(flying)e.vy=lerp(e.vy,-120,1-Math.exp(-3*dt));else e.vx=0;
+        if(e.t<=0)e.state="chase";
+      }
+      if(flying){ e.x+=e.vx*dt;e.y+=e.vy*dt;
+        e.x=clamp(e.x,26,WORLD_W-26-e.w);e.y=clamp(e.y,60,GROUND_Y-e.h-110); }
+      else physics(e,dt);
+      break;
+    }
+    case "mirror": { /* 反射鏡兵：正面の蒸気弾を反射する。近接・背面・反射直後の隙が有効 */
+      enemyFacePlayer(e);
+      if(e.state==="chase"){
+        e.vx=(d>300?e.face*spd:(d<150?-e.face*spd*0.6:0));
+        if(d<96&&Math.abs(dy)<80&&e.atkCd<=0){e.state="windup";e.t=0.55;e.vx=0;}
+        else if(e.atkCd<=-1.2&&d>260&&d<620){e.state="cast";e.t=0.7;e.vx=0;}
+      }else if(e.state==="windup"){
+        e.vx=0;
+        if(e.t<=0){meleeStrike(e,92,1.05);SFX.heavy();e.state="recover";e.t=0.7;e.atkCd=1.4;}
+      }else if(e.state==="cast"){
+        e.vx=0;
+        if(e.t<=0){ fireProj(e,P.x+P.w/2,P.y+30,520,e.dmg*0.85,{r:8,color:"#9fe8f2"});
+          SFX.shot();e.state="recover";e.t=0.6;e.atkCd=2.6; }
+      }else if(e.state==="recover"){e.vx=0;if(e.t<=0)e.state="chase";}
+      physics(e,dt); break;
+    }
+    case "boss": case "miniboss": updateBoss(e,dt,slow,spd,d,dy); break;
     default: physics(e,dt);
   }
 }
@@ -1618,56 +2146,177 @@ function bossPhaseCheck(e){
   var ph=frac>0.66?1:(frac>0.33?2:3);
   if(ph>e.phase){
     e.phase=ph;
-    announce(ph===2?"機関、過熱":"最終形態",e.name+" の動きが変わった",1.8);
-    SFX.boss();addShake(9,0.5);steamPuff(e.x+e.w/2,e.y+e.h/2,36,50);
+    if(!e.mini){ announce(ph===2?"機関、過熱":"最終形態",e.name+" の動きが変わった",1.8);
+      SFX.boss();addShake(9,0.5); }
+    else floater(e.x+e.w/2,e.y-30,"小型ボス過熱！","#ffcf5a",true);
+    steamPuff(e.x+e.w/2,e.y+e.h/2,36,50);
     burst(e.x+e.w/2,e.y+e.h/2,40,e.accent,320,0.7,4);
     e.patternT=Math.min(e.patternT,0.7);
   }
 }
+var BOSS_PATTERN_LABEL={sweep:"薙ぎ払い",charge:"突進",slam:"跳躍叩きつけ",barrage:"弾幕",
+ summon:"増援召喚",laser:"レーザー",spiral:"螺旋弾",grab:"掴み（パリィ不可）",mine:"機雷設置",
+ feint:"フェイント",teleport:"瞬間移動",columns:"柱攻撃",breath:"冷気ブレス",
+ pendulum:"振り子",gearRain:"歯車雨",timeSlow:"時間減速",clockStrike:"時計針落とし",
+ broadside:"舷側砲",anchor:"錨落とし",carpet:"絨毯爆撃",magmaCharge:"溶岩突進",
+ eruption:"噴火",roar:"咆哮",lavaRain:"溶岩雨",icicle:"氷柱落とし",iceFloor:"氷床",
+ blizzard:"吹雪",lightning:"落雷",voltDash:"雷光ダッシュ",chain:"連鎖雷",
+ electricFloor:"感電床",strafe:"機銃掃射",gust:"風圧",dive:"急降下爆撃",summonSky:"護衛召喚",
+ crawlDash:"這行突進",dropStrike:"落下襲撃",silk:"粘着蒸気糸",burrow:"床下潜行",leapStrike:"跳躍襲撃",
+ climb:"壁天井這行",tailSweep:"尾薙ぎ払い",dragonBreath:"蒸気ブレス",meteor:"隕石雨",coreExpose:"蒸気核露出"};
+function bossPhysics(e,dt){
+  if(e.fly){
+    e.x+=e.vx*dt;e.y+=e.vy*dt;e.wallDir=0;
+    if(e.x<26){e.x=26;e.wallDir=-1;}
+    if(e.x>WORLD_W-26-e.w){e.x=WORLD_W-26-e.w;e.wallDir=1;}
+    e.y=clamp(e.y,50,GROUND_Y-e.h);
+    e.onGround=e.y+e.h>=GROUND_Y-1;
+  }else physics(e,dt);
+}
+function bossPool(e){
+  /* 現在の共通能力はグラングに集約。他ボスは固有パターンのみ */
+  var pool;
+  switch(e.bossId){
+    case "golem":
+      pool=["sweep","charge","slam","barrage"];
+      if(e.phase>=2)pool.push("summon","laser","grab","mine","feint","teleport","breath");
+      if(e.phase>=3)pool.push("spiral","columns","slam","laser","grab","feint");
+      break;
+    case "duchess":
+      pool=["teleport","pendulum","gearRain"];
+      if(e.phase>=2)pool.push("timeSlow","clockStrike");
+      if(e.phase>=3)pool.push("pendulum","timeSlow","teleport");
+      break;
+    case "captain":
+      pool=["broadside","summon","anchor"];
+      if(e.phase>=2)pool.push("carpet","summon");
+      if(e.phase>=3)pool.push("broadside","carpet","anchor");
+      break;
+    case "leviathan":
+      pool=["magmaCharge","eruption","roar"];
+      if(e.phase>=2)pool.push("lavaRain","eruption");
+      if(e.phase>=3)pool.push("magmaCharge","roar","lavaRain");
+      break;
+    case "frost":
+      pool=["breath","icicle","iceFloor"];
+      if(e.phase>=2)pool.push("columns","breath");
+      if(e.phase>=3)pool.push("blizzard","icicle","columns");
+      break;
+    case "volt":
+      pool=["lightning","voltDash","chain"];
+      if(e.phase>=2)pool.push("electricFloor","lightning");
+      if(e.phase>=3)pool.push("chain","voltDash","electricFloor");
+      break;
+    case "sky":
+      pool=["carpet","strafe","gust"];
+      if(e.phase>=2)pool.push("dive","summonSky");
+      if(e.phase>=3)pool.push("dive","strafe","carpet");
+      break;
+    case "crawler":
+      pool=["crawlDash","silk","climb"];
+      if(e.phase>=2)pool.push("burrow","dropStrike");
+      if(e.phase>=3)pool.push("crawlDash","silk","burrow");
+      break;
+    case "dragon":
+      pool=["dragonBreath","tailSweep","charge","spiral"];
+      if(e.phase>=2)pool.push("meteor","gust","roar");
+      if(e.phase>=3)pool.push("dragonBreath","meteor","spiral","charge");
+      break;
+    default: pool=["sweep","charge"];
+  }
+  if(e.mini){
+    /* 小型版は固有パターンの一部だけを弱体化して使う */
+    var miniPool={golem:["sweep","charge","barrage"],duchess:["teleport","pendulum","gearRain"],
+      captain:["broadside","anchor","carpet"],leviathan:["magmaCharge","eruption","roar"],
+      frost:["breath","icicle","iceFloor"],volt:["lightning","voltDash","chain"],
+      sky:["carpet","strafe","dive"],crawler:["crawlDash","silk","climb","dropStrike"]}[e.bossId];
+    if(miniPool)pool=e.phase>=2?miniPool.concat(miniPool[0]):miniPool.slice(0,3);
+    return pool;
+  }
+  if(e.cycle>0)pool.push(pool[0],pool[1%pool.length]);
+  return pool;
+}
 function updateBoss(e,dt,slow,spd,d,dy){
+  if(e.bossId==="crawler"){ updateCrawler(e,dt,slow,spd,d,dy); return; }
   bossPhaseCheck(e);
   var phaseSpeed=1+(e.phase-1)*0.16;
+  if(e.lowT>0)e.lowT-=dt;
   if(e.state==="chase"){
     enemyFacePlayer(e);
-    e.vx=(d>150?e.face*spd*phaseSpeed*slow:0);
+    if(e.fly){
+      var hoverY=e.lowT>0?GROUND_Y-e.h-40:((e.phase>=3?245:185)+Math.sin(floorTime*1.7+e.seed)*22);
+      var hoverX=P.x+P.w/2+(e.lowT>0?-e.face*190:Math.sin(floorTime*0.8+e.seed)*280);
+      e.vx=lerp(e.vx,clamp((hoverX-(e.x+e.w/2))*2.0,-spd*1.7,spd*1.7),1-Math.exp(-2.6*dt));
+      e.vy=lerp(e.vy,clamp((hoverY-e.y)*2.6,e.lowT>0?-260:-spd*1.3,e.lowT>0?260:spd*1.3),1-Math.exp(-2.6*dt));
+    }else{
+      var want=(e.bossId==="captain"||e.bossId==="frost"||e.bossId==="volt")?230:(e.bossId==="dragon"?260:150);
+      e.vx=(d>want+30?e.face*spd*phaseSpeed*slow:(d<want-70?-e.face*spd*0.55*slow:0));
+    }
     e.patternT-=dt*phaseSpeed;
     if(e.patternT<=0){
-      var pool=["sweep","charge","slam","barrage"];
-      if(e.phase>=2)pool.push("summon","laser","charge");
-      if(e.phase>=3)pool.push("spiral","slam","laser");
-      if(e.cycle>0)pool.push("spiral","summon");
-      var pat=pick(pool);
-      if(d<190&&R()<0.6)pat="sweep";
-      if(d>620&&pat==="sweep")pat="charge";
+      var pat=pick(bossPool(e));
+      var closeSig={golem:"grab",duchess:"teleport",captain:"anchor",leviathan:"roar",
+        frost:"breath",volt:"voltDash",sky:"gust",dragon:"tailSweep"}[e.bossId];
+      var rangedSig={golem:"barrage",duchess:"gearRain",captain:"broadside",leviathan:"eruption",
+        frost:"icicle",volt:"lightning",sky:"carpet",dragon:"meteor"}[e.bossId];
+      var closePats=["sweep","grab","breath","roar","gust","voltDash","magmaCharge","charge","tailSweep","dragonBreath"];
+      if(e.phase<2&&closeSig==="grab")closeSig="sweep";
+      if(d<190&&closePats.indexOf(pat)<0&&R()<0.6)pat=closeSig;
+      if(d>620&&closePats.indexOf(pat)>=0)pat=rangedSig;
+      if(P.y+P.h<GROUND_Y-190&&closePats.indexOf(pat)>=0&&pat!=="gust")pat=rangedSig;
+      /* 機構の龍：3回攻撃するごとに蒸気核が露出する（近接の好機） */
+      if(e.bossId==="dragon"&&(e.patternCount||0)>0&&(e.patternCount%3===0)&&!e.coreDone){
+        pat="coreExpose"; e.coreDone=true;
+      }
       e.pattern=pat;e.state="bwindup";
-      e.t={sweep:0.55,charge:0.72,slam:0.6,barrage:0.65,summon:0.8,laser:0.85,spiral:0.7}[pat];
-      e.vx=0;
-      if(pat==="laser"){e.aimY=P.y+30;}
-      if(pat==="slam"){e.tx=P.x+P.w/2;}
+      e.t=({sweep:0.55,charge:0.72,slam:0.6,barrage:0.65,summon:0.8,laser:0.85,spiral:0.7,
+           grab:0.72,mine:0.7,feint:0.5,teleport:0.65,columns:0.75,breath:0.8,
+           pendulum:0.7,gearRain:0.75,timeSlow:0.85,clockStrike:0.75,broadside:0.7,
+           anchor:0.75,carpet:0.8,magmaCharge:0.72,eruption:0.75,roar:0.65,lavaRain:0.8,
+           icicle:0.7,iceFloor:0.7,blizzard:0.8,lightning:0.65,voltDash:0.55,chain:0.7,
+           electricFloor:0.7,strafe:0.6,gust:0.7,dive:0.75,summonSky:0.8,
+           tailSweep:0.65,dragonBreath:0.85,meteor:0.85,coreExpose:0.7}[pat]||0.7)*(e.windupMul||1);
+      /* 3巡目2体戦：もう1体の攻撃開始をずらして回避不能な重なりを防ぐ */
+      if(e.lap===3&&e.type==="boss"){
+        bossRefs.forEach(function(o){
+          if(o!==e&&!o.dead&&o.state==="chase")o.patternT=Math.max(o.patternT,0.95);
+        });
+      }
+      if(!e.fly)e.vx=0;
+      e.aimY=P.y+30;e.tx=P.x+P.w/2;e.ty=P.y+30;
     }
-    physics(e,dt);
+    bossPhysics(e,dt);
   }else if(e.state==="bwindup"){
-    e.vx=0;
-    if(e.pattern==="charge"||e.pattern==="sweep")enemyFacePlayer(e);
-    if(e.pattern==="laser")e.aimY=lerp(e.aimY,P.y+30,1-Math.exp(-1.6*dt));
-    if(e.pattern==="slam")e.tx=lerp(e.tx,P.x+P.w/2,1-Math.exp(-1.8*dt));
+    if(e.fly){e.vx*=Math.exp(-2.4*dt);e.vy=lerp(e.vy,0,1-Math.exp(-3*dt));}
+    else e.vx=0;
+    if(["charge","sweep","grab","feint","breath","pendulum","magmaCharge","voltDash","blizzard","gust","strafe","tailSweep","dragonBreath"].indexOf(e.pattern)>=0)enemyFacePlayer(e);
+    if(e.pattern==="teleport"||e.pattern==="slam"||e.pattern==="dive")
+      e.tx=lerp(e.tx,P.x+P.w/2,1-Math.exp(-1.5*dt));
+    if(e.pattern==="dive")e.ty=lerp(e.ty,P.y+30,1-Math.exp(-1.5*dt));
+    if(e.pattern==="laser"||e.pattern==="pendulum")
+      e.aimY=lerp(e.aimY,P.y+30,1-Math.exp(-1.6*dt));
     if(e.t<=0){
       var pat=e.pattern;
+      floater(e.x+e.w/2,e.y-34,BOSS_PATTERN_LABEL[pat]||pat,e.accent,true);
       if(pat==="sweep"){
         meleeStrike(e,168,1.15);SFX.heavy();addShake(5,0.25);
         projs.push({x:e.x+e.w/2+e.face*70,y:GROUND_Y-26,vx:e.face*330,vy:0,r:24,
           dmg:e.dmg*0.8,owner:"enemy",life:1.6,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
         e.state="brecover";e.t=0.75;
-      }else if(pat==="charge"){e.state="bcharge";e.t=0.78;SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,16,30);}
-      else if(pat==="slam"){
+      }else if(pat==="charge"||pat==="magmaCharge"){
+        e.state="bcharge";e.t=0.78;e.chargeKind=pat;e.trailT=0;
+        SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,16,30);
+      }else if(pat==="slam"){
         e.state="bslam";e.vy=-1020;
-        var flight=0.97;e.vx=clamp((e.tx-(e.x+e.w/2))/flight,-620,620);
-        SFX.jump();
-      }else if(pat==="barrage"){e.state="bbarrage";e.t=1.25;e.shotT=0;}
-      else if(pat==="summon"){
-        var kinds={golem:["automaton","imp"],duchess:["drone","lancer"],captain:["drone","automaton"],leviathan:["imp","splitter"]}[e.bossId]||["automaton"];
-        var adds=enemies.filter(function(o){return o!==e&&!o.dead}).length;
-        for(var i=0;i<2&&adds<4;i++){
+        e.vx=clamp((e.tx-(e.x+e.w/2))/0.97,-620,620);SFX.jump();
+      }else if(pat==="barrage"||pat==="broadside"){
+        e.state="bbarrage";e.t=pat==="broadside"?1.5:1.25;e.shotT=0;e.barrageKind=pat;
+      }else if(pat==="summon"||pat==="summonSky"){
+        var kinds=e.bossId==="captain"?(e.phase>=2?["bomber","skyjammer"]:["bomber","drone"]):
+          e.bossId==="sky"?["drone","wyvern"]:["automaton","roller"];
+        var adds=enemies.filter(function(o){return o!==e&&!o.dead&&o.type!=="boss"}).length;
+        var summonN=e.mini?1:2;
+        for(var i=0;i<summonN&&adds<4;i++){
           var pt=spawnPoint(kinds[i%kinds.length]);
           enemies.push(makeEnemy(kinds[i%kinds.length],pt.x,pt.y));adds++;
         }
@@ -1682,21 +2331,157 @@ function updateBoss(e,dt,slow,spd,d,dy){
             dmg:e.dmg*0.7,owner:"enemy",life:2.6,pierce:0,hitSet:{},from:e,color:e.accent});
         }
         SFX.special();e.state="brecover";e.t=1.0;
-      }
+      }else if(pat==="grab"){
+        e.state="bgrab";e.t=0.42;SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,12,24);
+      }else if(pat==="mine"){
+        var mn=4+e.phase;
+        for(var mi=0;mi<mn;mi++){
+          var mx=clamp(P.x+P.w/2+(mi-(mn-1)/2)*170+rr(-40,40),70,WORLD_W-70);
+          zones.push({type:"mine",x:mx,y:GROUND_Y,r:92,t:1.5+mi*0.22,maxT:1.5+mi*0.22,
+            dmg:e.dmg*0.95,from:e});
+        }
+        SFX.shot();e.state="brecover";e.t=0.85;
+      }else if(pat==="feint"){
+        e.state="bfeint";e.t=0.34;
+        floater(e.x+e.w/2,e.y-30,"！？","#ffcf5a",true);
+      }else if(pat==="teleport"){
+        burst(e.x+e.w/2,e.y+e.h/2,30,e.accent,300,0.5,4);steamPuff(e.x+e.w/2,e.y+e.h/2,16,30);
+        e.x=clamp(e.tx+(P.face>0?-150:150)-e.w/2,40,WORLD_W-40-e.w);
+        e.y=GROUND_Y-e.h;enemyFacePlayer(e);
+        burst(e.x+e.w/2,e.y+e.h/2,30,e.accent,300,0.5,4);
+        SFX.dash();e.state="bteleSweep";e.t=0.42;e.vx=0;
+      }else if(pat==="columns"){
+        var cn=5+e.phase;
+        for(var ci=0;ci<cn;ci++){
+          var cx3=clamp(120+ci*(WORLD_W-240)/(cn-1)+rr(-30,30),70,WORLD_W-70);
+          zones.push({type:"column",phase:"warn",x:cx3,y:GROUND_Y,r:46,
+            t:0.85+ci*0.13,maxT:0.85+ci*0.13,dmg:e.dmg*0.9,from:e,color:e.accent});
+        }
+        SFX.boss();e.state="brecover";e.t=1.0;
+      }else if(pat==="breath"){e.state="bbreath";e.t=0.95;SFX.shot();}
+      else if(pat==="pendulum"){
+        projs.push({x:e.x+e.w/2+e.face*50,y:e.aimY,vx:e.face*450,vy:0,r:30,
+          dmg:e.dmg*1.05,owner:"enemy",life:2.2,pierce:0,hitSet:{},from:e,color:e.accent,pendulum:true});
+        SFX.heavy();e.state="brecover";e.t=0.9;
+      }else if(pat==="gearRain"||pat==="lavaRain"||pat==="carpet"){
+        var rn=pat==="carpet"?6:5;
+        for(var ri2=0;ri2<rn;ri2++){
+          var rx=pat==="carpet"?clamp(110+ri2*(WORLD_W-220)/(rn-1)+rr(-26,26),70,WORLD_W-70)
+            :clamp(P.x+P.w/2+(ri2-(rn-1)/2)*165+rr(-36,36),70,WORLD_W-70);
+          zones.push({type:"mortar",x:rx,y:GROUND_Y,r:pat==="carpet"?92:84,
+            t:0.95+ri2*0.16,maxT:0.95+ri2*0.16,dmg:e.dmg*0.9,from:e,pool:pat==="lavaRain"});
+        }
+        SFX.shot();e.state="brecover";e.t=0.95;
+      }else if(pat==="timeSlow"){
+        zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:380,t:0.5,maxT:0.5});
+        tone(1600,0.5,"sine",0.10,400);
+        if(dist2(P.x+P.w/2,P.y+30,e.x+e.w/2,e.y+e.h/2)<380*380&&P.dashT<=0){
+          P.slowT=Math.max(P.slowT,2.4);
+          floater(P.x+P.w/2,P.y-26,"時間減速！","#c9b458",true);
+        }else floater(P.x+P.w/2,P.y-26,"回避！","#ffe9a8",true);
+        e.state="brecover";e.t=0.9;
+      }else if(pat==="clockStrike"||pat==="lightning"||pat==="icicle"){
+        var ln=3+e.phase-1;
+        for(var li=0;li<ln;li++){
+          zones.push({type:"column",phase:"warn",
+            x:clamp(P.x+P.w/2+(li-(ln-1)/2)*190+rr(-24,24),70,WORLD_W-70),y:GROUND_Y,
+            r:pat==="icicle"?36:44,t:(pat==="lightning"?0.65:0.85)+li*0.18,
+            maxT:(pat==="lightning"?0.65:0.85)+li*0.18,dmg:e.dmg*0.92,from:e,color:e.accent});
+        }
+        SFX.boss();e.state="brecover";e.t=0.95;
+      }else if(pat==="anchor"){
+        zones.push({type:"anchor",x:clamp(P.x+P.w/2,80,WORLD_W-80),y:GROUND_Y,r:112,
+          t:1.05,maxT:1.05,dmg:e.dmg*1.1,from:e});
+        SFX.heavy();e.state="brecover";e.t=0.9;
+      }else if(pat==="eruption"){
+        for(var ei=0;ei<4;ei++){
+          var ex2=clamp(P.x+P.w/2+(ei-1.5)*210+rr(-30,30),70,WORLD_W-70);
+          zones.push({type:"column",phase:"warn",x:ex2,y:GROUND_Y,r:48,
+            t:0.8+ei*0.15,maxT:0.8+ei*0.15,dmg:e.dmg*0.92,from:e,color:"#f0762e"});
+          zones.push({type:"firePool",x:ex2,y:GROUND_Y,r:74,t:3.6,maxT:3.6,dmg:7,tick:0.8});
+        }
+        SFX.boss();e.state="brecover";e.t=1.0;
+      }else if(pat==="roar"){
+        addShake(8,0.45);SFX.boss();
+        zones.push({type:"nova",x:e.x+e.w/2,y:e.y+e.h/2,r:300,t:0.45,maxT:0.45});
+        [-1,1].forEach(function(dir){
+          projs.push({x:e.x+e.w/2+dir*70,y:GROUND_Y-26,vx:dir*380,vy:0,r:26,
+            dmg:e.dmg*0.85,owner:"enemy",life:1.7,pierce:0,hitSet:{},from:e,color:"#f0762e",wave:true});
+        });
+        if(d<250&&P.y+P.h>GROUND_Y-70)damagePlayer(e.dmg*0.6,{attacker:e,kbDir:P.x<e.x?-1:1});
+        e.state="brecover";e.t=0.95;
+      }else if(pat==="iceFloor"){
+        zones.push({type:"iceFloor",x:clamp(P.x+P.w/2,180,WORLD_W-180),y:GROUND_Y,r:265,t:6,maxT:6});
+        floater(P.x+P.w/2,GROUND_Y-70,"氷床！","#bfe8f2",true);
+        SFX.shot();e.state="brecover";e.t=0.85;
+      }else if(pat==="blizzard"){e.state="bblizzard";e.t=1.2;SFX.shot();}
+      else if(pat==="voltDash"){e.state="bvoltDash";e.t=0.55;SFX.dash();
+        burst(e.x+e.w/2,e.y+e.h/2,24,"#ffe97a",300,0.4,4);}
+      else if(pat==="chain"){
+        for(var hi=0;hi<3;hi++){
+          var ha=Math.atan2((P.y+30)-(e.y+40),(P.x+P.w/2)-(e.x+e.w/2))+(hi-1)*0.42;
+          projs.push({x:e.x+e.w/2,y:e.y+40,vx:Math.cos(ha)*420,vy:Math.sin(ha)*420,r:10,
+            dmg:e.dmg*0.7,owner:"enemy",life:2.6,pierce:0,hitSet:{},from:e,color:"#ffe97a",homing:true});
+        }
+        SFX.shot();e.state="brecover";e.t=0.95;
+      }else if(pat==="electricFloor"){
+        zones.push({type:"electricFloor",x:clamp(P.x+P.w/2,180,WORLD_W-180),y:GROUND_Y,r:245,t:5,maxT:5,dmg:8,tick:0.8});
+        floater(P.x+P.w/2,GROUND_Y-70,"感電床！","#ffe97a",true);
+        SFX.shot();e.state="brecover";e.t=0.85;
+      }else if(pat==="strafe"){e.state="bstrafe";e.t=1.25;e.shotT=0;}
+      else if(pat==="gust"){e.state="bgust";e.t=0.9;SFX.dash();}
+      else if(pat==="dive"){
+        var ddx=e.tx-(e.x+e.w/2),ddy=(GROUND_Y-e.h/2)-(e.y+e.h/2),dm=Math.hypot(ddx,ddy)||1;
+        e.vx=ddx/dm*760;e.vy=Math.max(340,ddy/dm*760);
+        e.state="bdive";e.t=0.9;SFX.dash();addShake(4,0.25);
+      }else if(pat==="tailSweep"){
+        /* 尾薙ぎ：両側へ衝撃波＋近距離薙ぎ */
+        meleeStrike(e,190,1.1);SFX.heavy();addShake(7,0.35);
+        [-1,1].forEach(function(dir){
+          projs.push({x:e.x+e.w/2+dir*110,y:GROUND_Y-30,vx:dir*420,vy:0,r:30,
+            dmg:e.dmg*0.85,owner:"enemy",life:1.8,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
+        });
+        e.state="brecover";e.t=0.85;
+      }else if(pat==="dragonBreath"){e.state="bbreath";e.t=1.25;e.dragonBreath=true;SFX.shot();}
+      else if(pat==="meteor"){
+        var mn2=7;
+        for(var mi2=0;mi2<mn2;mi2++){
+          var mx2=clamp(100+mi2*(WORLD_W-200)/(mn2-1)+rr(-34,34),70,WORLD_W-70);
+          zones.push({type:"mortar",x:mx2,y:GROUND_Y,r:96,
+            t:1.0+mi2*0.15,maxT:1.0+mi2*0.15,dmg:e.dmg*0.95,from:e,pool:true});
+        }
+        SFX.boss();e.state="brecover";e.t=1.0;
+      }else if(pat==="coreExpose"){
+        e.state="bcore";e.t=4.0;e.vulnT=4.0;
+        floater(e.x+e.w/2,e.y-36,"蒸気核露出！弱点","#ffcf5a",true);
+        steamPuff(e.x+e.w/2,e.y+e.h/2,30,44);SFX.boss();
+      }else{e.state="brecover";e.t=0.8;}
     }
-    physics(e,dt);
+    bossPhysics(e,dt);
+  }else if(e.state==="bcore"){
+    /* 蒸気核露出中は停止して弱点（被ダメージ+35%）。近接で畳みかける好機 */
+    e.vx=0;
+    if(R()<0.7)steamPuff(e.x+e.w/2,e.y+e.h*0.45,2,30);
+    bossPhysics(e,dt);
+    if(e.t<=0){e.state="brecover";e.t=0.7;e.coreDone=false;}
   }else if(e.state==="bcharge"){
     e.vx=e.face*(540+e.phase*70)*slow;
     if(R()<0.7)steamPuff(e.x+e.w/2,e.y+e.h,3,26);
+    if(e.chargeKind==="magmaCharge"){
+      e.trailT-=dt;
+      if(e.trailT<=0){e.trailT=0.16;
+        zones.push({type:"firePool",x:e.x+e.w/2,y:GROUND_Y,r:72,t:3,maxT:3,dmg:7,tick:0.5});
+        burst(e.x+e.w/2,GROUND_Y-10,8,"#f0762e",180,0.4,4);}
+    }
     if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
       damagePlayer(e.dmg,{attacker:e,kbDir:e.face});
-    physics(e,dt);
+    bossPhysics(e,dt);
     if(e.wallDir!==0){addShake(10,0.45);SFX.explode();burst(e.x+e.w/2,e.y+50,30,"#e8c476",300,0.6,4);
       e.state="brecover";e.t=1.15;e.vx=0;}
     else if(e.t<=0){e.state="brecover";e.t=0.8;e.vx=0;}
   }else if(e.state==="bslam"){
     var wasAir=!e.onGround;
-    physics(e,dt);
+    bossPhysics(e,dt);
     if(e.onGround&&wasAir){
       addShake(12,0.55);SFX.explode();addHitstop(0.06);
       burst(e.x+e.w/2,GROUND_Y,44,"#c9b18c",380,0.7,5);
@@ -1709,20 +2494,23 @@ function updateBoss(e,dt,slow,spd,d,dy){
       });
       e.state="brecover";e.t=1.0;e.vx=0;
     }
-  }else if(e.state==="bbarrage"){
-    e.vx=0;enemyFacePlayer(e);
+  }else if(e.state==="bbarrage"||e.state==="bstrafe"){
+    if(e.state==="bstrafe"){
+      e.vx=e.face*300;e.vy=lerp(e.vy,clamp((215-e.y)*2,-160,160),1-Math.exp(-3*dt));
+      enemyFacePlayer(e);
+    }else{e.vx=0;enemyFacePlayer(e);}
     e.shotT-=dt;
     if(e.shotT<=0){
-      e.shotT=0.3;
-      var spread=e.phase>=3?[-0.22,0,0.22]:[0];
+      e.shotT=(e.barrageKind==="broadside"?0.42:(e.state==="bstrafe"?0.26:0.3))*(e.atkRateMul||1);
+      var spread=(e.barrageKind==="broadside"||e.phase>=3)?[-0.22,0,0.22]:[0];
       var baseA=Math.atan2((P.y+30)-(e.y+40),(P.x+P.w/2)-(e.x+e.w/2));
       spread.forEach(function(off){
-        projs.push({x:e.x+e.w/2,y:e.y+40,vx:Math.cos(baseA+off)*470,vy:Math.sin(baseA+off)*470,
+        projs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:Math.cos(baseA+off)*470,vy:Math.sin(baseA+off)*470,
           r:9,dmg:e.dmg*0.75,owner:"enemy",life:2.4,pierce:0,hitSet:{},from:e,color:e.accent});
       });
       SFX.shot();
     }
-    physics(e,dt);
+    bossPhysics(e,dt);
     if(e.t<=0){e.state="brecover";e.t=0.8;}
   }else if(e.state==="blaser"){
     e.vx=0;
@@ -1731,13 +2519,347 @@ function updateBoss(e,dt,slow,spd,d,dy){
       (e.face>0?P.x>e.x:P.x+P.w<e.x+e.w);
     if(inBeam)damagePlayer(e.dmg*0.9,{attacker:e,kbDir:e.face,unparryable:true});
     if(R()<0.8)burst(e.face>0?WORLD_W-40:40,beamY+rr(-20,20),2,e.accent,140,0.3,3);
-    physics(e,dt);
+    bossPhysics(e,dt);
     if(e.t<=0){e.state="brecover";e.t=0.95;}
+  }else if(e.state==="bgrab"){
+    e.vx=e.face*620*slow;
+    if(R()<0.7)steamPuff(e.x+e.w/2,e.y+e.h,3,22);
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6})){
+      var grabbed=damagePlayer(e.dmg*1.3,{attacker:e,kbDir:e.face,unparryable:true});
+      if(grabbed){ P.vx=e.face*720; P.vy=-520; floater(P.x+P.w/2,P.y-30,"掴まれた！","#c46ab0",true); }
+      e.state="brecover";e.t=0.9;e.vx=0;
+    }
+    bossPhysics(e,dt);
+    if(e.state==="bgrab"&&(e.t<=0||e.wallDir!==0)){e.state="brecover";e.t=0.85;e.vx=0;}
+  }else if(e.state==="bfeint"){
+    e.vx=0;enemyFacePlayer(e);
+    bossPhysics(e,dt);
+    if(e.t<=0){e.state="bcharge";e.chargeKind="charge";e.t=0.78;SFX.dash();steamPuff(e.x+e.w/2,e.y+e.h,16,30);}
+  }else if(e.state==="bteleSweep"){
+    e.vx=0;enemyFacePlayer(e);
+    bossPhysics(e,dt);
+    if(e.t<=0){ meleeStrike(e,168,1.15);SFX.heavy();addShake(5,0.25);
+      e.state="brecover";e.t=0.8; }
+  }else if(e.state==="bbreath"){
+    e.vx=0;
+    var breathLen=e.dragonBreath?520:330;
+    var breathBox={x:e.face>0?e.x+e.w:e.x-breathLen,y:e.y+6,w:breathLen,h:e.h+30};
+    if(R()<0.9)particles.push({x:e.x+e.w/2+e.face*rr(40,breathLen-10),y:e.y+rr(6,e.h),
+      vx:e.face*rr(60,160),vy:rr(-30,30),life:0.55,maxLife:0.55,
+      color:e.dragonBreath?"rgba(255,207,90,0.8)":"rgba(190,232,245,0.75)",size:rr(6,12),grav:-40,steam:true});
+    if(rectsOverlap(breathBox,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6})){
+      if(!e.dragonBreath)P.chillT=Math.max(P.chillT,1.1);
+      damagePlayer(e.dmg*(e.dragonBreath?0.7:0.55),{attacker:e,kbDir:e.face});
+    }
+    bossPhysics(e,dt);
+    if(e.t<=0){e.state="brecover";e.t=0.95;e.dragonBreath=false;}
+  }else if(e.state==="bblizzard"||e.state==="bgust"){
+    if(e.fly){e.vx*=Math.exp(-2*dt);e.vy=lerp(e.vy,0,1-Math.exp(-3*dt));}else e.vx=0;
+    var pushDir=e.state==="bgust"?(P.x+P.w/2<e.x+e.w/2?-1:1):e.face;
+    var inWind=e.state==="bgust"?d<560:
+      ((e.face>0&&P.x>e.x)||(e.face<0&&P.x+P.w<e.x+e.w))&&d<620;
+    if(inWind&&P.dashT<=0){
+      P.vx+=pushDir*(e.state==="bgust"?980:620)*dt;
+      if(e.state==="bblizzard")P.chillT=Math.max(P.chillT,0.7);
+    }
+    if(R()<0.9)particles.push({x:e.x+e.w/2+pushDir*rr(30,300),y:e.y+rr(-10,e.h+40),
+      vx:pushDir*rr(240,420),vy:rr(-24,24),life:0.5,maxLife:0.5,
+      color:e.state==="bblizzard"?"rgba(190,232,245,0.8)":"rgba(216,230,226,0.65)",size:6,grav:0,steam:true});
+    bossPhysics(e,dt);
+    if(e.t<=0){e.state="brecover";e.t=0.9;}
+  }else if(e.state==="bvoltDash"){
+    e.vx=e.face*780*slow;
+    if(R()<0.9)particles.push({x:e.x+e.w/2,y:e.y+rr(0,e.h),vx:-e.face*rr(60,180),vy:rr(-60,60),
+      life:0.3,maxLife:0.3,color:"#ffe97a",size:5,grav:0});
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg*0.95,{attacker:e,kbDir:e.face});
+    bossPhysics(e,dt);
+    if(e.t<=0||e.wallDir!==0){e.state="brecover";e.t=0.85;e.vx=0;
+      burst(e.x+e.w/2,e.y+e.h/2,20,"#ffe97a",260,0.4,4);}
+  }else if(e.state==="bdive"){
+    if(R()<0.9)steamPuff(e.x+e.w/2,e.y+e.h/2,2,26);
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg*1.1,{attacker:e,kbDir:e.vx>0?1:-1});
+    bossPhysics(e,dt);
+    if(e.y+e.h>=GROUND_Y-2||e.t<=0){
+      e.y=GROUND_Y-e.h;e.vx=0;e.vy=0;
+      addShake(11,0.5);SFX.explode();addHitstop(0.05);
+      burst(e.x+e.w/2,GROUND_Y,46,"#c9b18c",380,0.7,5);
+      zones.push({type:"blast",x:e.x+e.w/2,y:GROUND_Y-10,r:175,t:0.3,maxT:0.3});
+      if(Math.abs(P.x+P.w/2-(e.x+e.w/2))<175&&P.y+P.h>GROUND_Y-70)
+        damagePlayer(e.dmg*1.05,{attacker:e,kbDir:P.x<e.x?-1:1});
+      [-1,1].forEach(function(dir){
+        projs.push({x:e.x+e.w/2+dir*70,y:GROUND_Y-26,vx:dir*350,vy:0,r:24,
+          dmg:e.dmg*0.8,owner:"enemy",life:1.5,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
+      });
+      /* 着地後は低空で弱点露出：近接で殴れる */
+      e.vulnT=3.2;e.lowT=3.2;
+      floater(e.x+e.w/2,e.y-30,"弱点露出！","#ffe9a8",true);
+      e.state="brecover";e.t=1.15;
+    }
   }else if(e.state==="brecover"){
-    e.vx=lerp(e.vx,0,1-Math.exp(-6*dt));
-    physics(e,dt);
-    if(e.t<=0){e.state="chase";e.patternT=Math.max(0.85,1.9-e.phase*0.32-e.cycle*0.15)*rr(0.85,1.15);}
-  }else{ physics(e,dt); if(e.t<=0)e.state="chase"; }
+    if(e.fly){
+      var recY=e.lowT>0?GROUND_Y-e.h-40:200;
+      e.vx=lerp(e.vx,0,1-Math.exp(-3*dt));
+      e.vy=lerp(e.vy,clamp((recY-e.y)*2.2,-220,220),1-Math.exp(-3*dt));
+    }else e.vx=lerp(e.vx,0,1-Math.exp(-6*dt));
+    bossPhysics(e,dt);
+    if(e.t<=0){
+      e.state="chase";
+      e.patternT=Math.max(0.45,(1.9-e.phase*0.32))*(e.atkRateMul||1)*rr(0.85,1.15);
+      e.patternCount=(e.patternCount||0)+1;
+      /* 2巡目：35%で間髪入れず連撃 */
+      if(e.lap===2&&R()<0.35){
+        e.patternT=0.22;
+        floater(e.x+e.w/2,e.y-30,"連撃！","#ff8a70",true);
+      }
+      /* 飛行ボスは2パターンごとに低空へ降り、近接の届く時間を必ず作る */
+      if(e.fly&&e.patternCount%2===0)e.lowT=Math.max(e.lowT,3.5);
+    }
+  }else{ bossPhysics(e,dt); if(e.t<=0)e.state="chase"; }
+}
+
+/* ---------------- 這うボス：配管這行獣ヴェスパ ----------------
+   床・壁・天井を這い回る。落下／出現直後と床這い中は近接が届く。
+   小型版（miniboss）も同じAIを弱体化して使う。 */
+var CEIL_Y=54;
+function crawlerSetSurface(e,surface){
+  e.surface=surface;
+  if(surface==="floor"){e.y=GROUND_Y-e.h;}
+  else if(surface==="ceil"){e.y=CEIL_Y;}
+  else if(surface==="wallL"){e.x=26;e.face=1;}
+  else if(surface==="wallR"){e.x=WORLD_W-26-e.w;e.face=-1;}
+  e.vx=0;e.vy=0;
+}
+function crawlerClimbPath(e,to){
+  var wallX=(e.x+e.w/2<WORLD_W/2)?26:WORLD_W-26-e.w;
+  var px=clamp(P.x+P.w/2-e.w/2,40,WORLD_W-40-e.w);
+  var py=clamp(P.y-40,CEIL_Y+30,GROUND_Y-e.h-60);
+  var pts=[];
+  if(to==="ceil"){
+    if(e.surface==="floor"){pts.push({x:wallX,y:GROUND_Y-e.h});pts.push({x:wallX,y:CEIL_Y});}
+    else if(e.surface==="wallL"||e.surface==="wallR"){pts.push({x:e.x,y:CEIL_Y});}
+    pts.push({x:px,y:CEIL_Y});
+  }else if(to==="floor"){
+    if(e.surface==="ceil"){pts.push({x:wallX,y:CEIL_Y});pts.push({x:wallX,y:GROUND_Y-e.h});}
+    else if(e.surface==="wallL"||e.surface==="wallR"){pts.push({x:e.x,y:GROUND_Y-e.h});}
+    pts.push({x:px,y:GROUND_Y-e.h});
+  }else{ /* wallL / wallR */
+    var wx=to==="wallL"?26:WORLD_W-26-e.w;
+    if(e.surface==="ceil")pts.push({x:wx,y:CEIL_Y});
+    else if(e.surface==="floor")pts.push({x:wx,y:GROUND_Y-e.h});
+    pts.push({x:wx,y:py});
+  }
+  return pts;
+}
+function updateCrawler(e,dt,slow,spd,d,dy){
+  bossPhaseCheck(e);
+  var phaseSpeed=1+(e.phase-1)*0.16;
+  if(e.hidden&&e.state!=="bburrow"&&e.state!=="bemerge"&&e.state!=="bburrowSink"){
+    e.hidden=false;crawlerSetSurface(e,"floor");
+  }
+  if(e.state==="chase"){
+    if(e.y+e.h>=GROUND_Y-2&&(e.surface==="ceil"||e.surface==="wallL"||e.surface==="wallR")
+       &&e.x>30&&e.x<WORLD_W-30-e.w)e.surface="floor";
+    var pcx=P.x+P.w/2, ecx=e.x+e.w/2;
+    if(e.surface==="floor"){
+      e.y=GROUND_Y-e.h; enemyFacePlayer(e);
+      e.vx=(d>120?e.face*spd*phaseSpeed*slow:0); e.x+=e.vx*dt;
+    }else if(e.surface==="ceil"){
+      e.y=CEIL_Y; enemyFacePlayer(e);
+      e.vx=e.face*spd*1.15*phaseSpeed*slow; e.x+=e.vx*dt;
+      if(Math.abs(pcx-ecx)<30)e.vx=0;
+    }else{ /* 壁這い */
+      e.x=e.surface==="wallL"?26:WORLD_W-26-e.w;
+      e.face=e.surface==="wallL"?1:-1;
+      var targetY=clamp(P.y-30,CEIL_Y+20,GROUND_Y-e.h);
+      e.vy=clamp((targetY-e.y)*2.2,-spd*1.2,spd*1.2)*slow;
+      e.y+=e.vy*dt;
+    }
+    e.x=clamp(e.x,26,WORLD_W-26-e.w);
+    e.y=clamp(e.y,CEIL_Y,GROUND_Y-e.h);
+    if(R()<0.5)particles.push({x:e.x+rr(0,e.w),y:e.y+e.h/2,vx:rr(-30,30),vy:rr(-20,20),
+      life:0.3,maxLife:0.3,color:"rgba(184,224,122,0.5)",size:4,grav:0});
+    e.patternT-=dt*phaseSpeed;
+    if(e.patternT<=0){
+      var pool;
+      if(e.surface==="ceil")pool=e.phase>=2?["dropStrike","silk","dropStrike","climb"]:["dropStrike","silk","climb"];
+      else if(e.surface==="wallL"||e.surface==="wallR")pool=["leapStrike","silk","climb"];
+      else pool=e.mini?["crawlDash","silk","climb"]:
+        (e.phase>=3?["crawlDash","silk","burrow","climb","crawlDash"]:
+         e.phase>=2?["crawlDash","silk","burrow","climb"]:["crawlDash","silk","climb"]);
+      var pat=pick(pool);
+      e.pattern=pat;e.state="bwindup";
+      e.t=({crawlDash:0.6,dropStrike:0.75,silk:0.65,burrow:0.6,leapStrike:0.65,climb:0.45}[pat]||0.6)*(e.windupMul||1);
+      e.tx=pcx;e.ty=P.y+30;e.aimY=P.y+30;
+      if(e.lap===3&&e.type==="boss"){
+        bossRefs.forEach(function(o){
+          if(o!==e&&!o.dead&&o.state==="chase")o.patternT=Math.max(o.patternT,0.95);
+        });
+      }
+    }
+  }else if(e.state==="bwindup"){
+    e.vx=0;e.vy=0;
+    if(e.pattern==="dropStrike"){
+      /* 天井を這って落下位置を合わせる（予兆円が追う） */
+      var wantX=clamp(P.x+P.w/2-e.w/2,30,WORLD_W-30-e.w);
+      e.x+=clamp(wantX-e.x,-spd*1.9*dt,spd*1.9*dt);
+      e.y=CEIL_Y;e.tx=e.x+e.w/2;enemyFacePlayer(e);
+    }else if(e.pattern==="crawlDash"&&e.surface==="floor"){
+      e.y=GROUND_Y-e.h;enemyFacePlayer(e);
+    }else if(e.pattern==="leapStrike"||e.pattern==="silk"){
+      e.tx=lerp(e.tx,P.x+P.w/2,1-Math.exp(-2.2*dt));
+      e.ty=lerp(e.ty,P.y+30,1-Math.exp(-2.2*dt));
+      if(e.surface==="floor")enemyFacePlayer(e);
+    }
+    if(e.t<=0){
+      var p2=e.pattern;
+      floater(e.x+e.w/2,e.y-30,BOSS_PATTERN_LABEL[p2]||p2,e.accent,true);
+      if(p2==="crawlDash"){
+        e.state="bcrawlDash";e.t=0.85;SFX.dash();
+        steamPuff(e.x+e.w/2,e.y+e.h/2,12,24);
+      }else if(p2==="dropStrike"){
+        e.state="bdrop";e.vy=80;e.vx=0;SFX.dash();
+      }else if(p2==="silk"){
+        /* 粘着蒸気糸：糸玉3発＋床に糸の巣（触れると移動鈍足） */
+        for(var si=-1;si<=1;si++){
+          var sx=clamp(P.x+P.w/2+si*170,80,WORLD_W-80);
+          var dx2=sx-(e.x+e.w/2),dy2=GROUND_Y-(e.y+e.h/2);
+          projs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:dx2/0.85,vy:dy2/0.85-380,r:11,
+            dmg:e.dmg*0.7,owner:"enemy",life:1.6,pierce:0,hitSet:{},from:e,
+            color:"#d8f2b8",grav:900});
+          zones.push({type:"silk",phase:"warn",x:sx,y:GROUND_Y,r:e.mini?88:108,
+            t:0.95,maxT:0.95,from:e});
+        }
+        SFX.shot();e.state="brecover";e.t=0.85;
+      }else if(p2==="burrow"){
+        e.state="bburrowSink";e.t=0.55;SFX.dash();
+        burst(e.x+e.w/2,GROUND_Y-8,24,"#c9b18c",260,0.6,4);
+      }else if(p2==="leapStrike"){
+        var lx=e.tx-(e.x+e.w/2),ly=e.ty-(e.y+e.h/2),lm=Math.hypot(lx,ly)||1;
+        e.vx=lx/lm*730;e.vy=ly/lm*730-160;
+        e.state="bleap";e.t=1.1;SFX.dash();
+      }else if(p2==="climb"){
+        var tos=["ceil","floor","wallL","wallR"].filter(function(t2){return t2!==e.surface;});
+        /* 天井と床を厚めに選ぶ（落下と近接の往復を作る） */
+        var to=pick(tos.concat(["ceil","ceil","floor"]));
+        e.climbTo=to;e.climbPath=crawlerClimbPath(e,to);
+        e.state="bclimb";SFX.dash();
+      }else{e.state="brecover";e.t=0.7;}
+    }
+  }else if(e.state==="bcrawlDash"){
+    var dashSpd=650*slow;
+    if(e.surface==="wallL"||e.surface==="wallR"){
+      var dirY=(P.y>e.y?1:-1);
+      e.vy=dirY*dashSpd;e.y+=e.vy*dt;
+      e.y=clamp(e.y,CEIL_Y,GROUND_Y-e.h);
+    }else{
+      e.vx=e.face*dashSpd;e.x+=e.vx*dt;
+      e.y=e.surface==="ceil"?CEIL_Y:GROUND_Y-e.h;
+      if(e.x<=27&&e.face<0){e.x=26;crawlerSetSurface(e,"wallL");e.state="brecover";e.t=0.7;}
+      else if(e.x>=WORLD_W-27-e.w&&e.face>0){e.x=WORLD_W-26-e.w;crawlerSetSurface(e,"wallR");e.state="brecover";e.t=0.7;}
+      e.x=clamp(e.x,26,WORLD_W-26-e.w);
+    }
+    if(R()<0.8)steamPuff(e.x+e.w/2,e.y+e.h/2,2,20);
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg,{attacker:e,kbDir:e.face});
+    if(e.state==="bcrawlDash"&&e.t<=0){e.state="brecover";e.t=0.75;}
+  }else if(e.state==="bdrop"){
+    e.vy=Math.min(e.vy+2600*dt,1250);
+    e.y+=e.vy*dt;
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg*1.15,{attacker:e,kbDir:P.x<e.x?-1:1});
+    if(e.y+e.h>=GROUND_Y){
+      e.y=GROUND_Y-e.h;crawlerSetSurface(e,"floor");
+      addShake(10,0.5);SFX.explode();addHitstop(0.05);
+      burst(e.x+e.w/2,GROUND_Y,44,"#c9b18c",380,0.7,5);
+      zones.push({type:"blast",x:e.x+e.w/2,y:GROUND_Y-10,r:165,t:0.3,maxT:0.3});
+      if(Math.abs(P.x+P.w/2-(e.x+e.w/2))<165&&P.y+P.h>GROUND_Y-70)
+        damagePlayer(e.dmg*1.05,{attacker:e,kbDir:P.x<e.x?-1:1});
+      [-1,1].forEach(function(dir){
+        projs.push({x:e.x+e.w/2+dir*80,y:GROUND_Y-24,vx:dir*340,vy:0,r:22,
+          dmg:e.dmg*0.75,owner:"enemy",life:1.4,pierce:0,hitSet:{},from:e,color:e.accent,wave:true});
+      });
+      /* 落下直後は弱点露出：近接で畳みかける好機 */
+      e.vulnT=e.mini?1.8:2.4;
+      floater(e.x+e.w/2,e.y-28,"弱点露出！","#ffe9a8",true);
+      e.state="brecover";e.t=1.15;
+    }
+  }else if(e.state==="bburrowSink"){
+    e.y+=130*dt;
+    if(R()<0.8)burst(e.x+rr(0,e.w),GROUND_Y-6,3,"#c9b18c",180,0.45,4);
+    if(e.t<=0){e.hidden=true;e.state="bburrow";e.t=1.25;e.y=GROUND_Y+30;}
+  }else if(e.state==="bburrow"){
+    /* 床下を移動。土煙と出現予兆で位置が分かる */
+    var bx=clamp(P.x+P.w/2-e.w/2,40,WORLD_W-40-e.w);
+    e.x+=clamp(bx-e.x,-310*dt,310*dt);
+    e.tx=e.x+e.w/2;
+    if(R()<0.9)burst(e.x+rr(0,e.w),GROUND_Y-4,3,"#c9b18c",150,0.5,4);
+    if(e.t<=0){e.state="bemerge";e.t=0.7;}
+  }else if(e.state==="bemerge"){
+    e.tx=e.x+e.w/2;
+    if(R()<0.9)burst(e.x+rr(0,e.w),GROUND_Y-4,4,"#c9b18c",200,0.45,4);
+    if(e.t<=0){
+      e.hidden=false;crawlerSetSurface(e,"floor");
+      addShake(9,0.45);SFX.explode();
+      burst(e.x+e.w/2,GROUND_Y-20,42,"#c9b18c",360,0.7,5);
+      zones.push({type:"blast",x:e.x+e.w/2,y:GROUND_Y-10,r:155,t:0.3,maxT:0.3});
+      if(Math.abs(P.x+P.w/2-(e.x+e.w/2))<155&&P.y+P.h>GROUND_Y-80)
+        damagePlayer(e.dmg*1.05,{attacker:e,kbDir:P.x<e.x?-1:1});
+      e.vulnT=1.6;
+      floater(e.x+e.w/2,e.y-28,"出現！弱点露出","#ffe9a8",true);
+      e.state="brecover";e.t=1.05;
+    }
+  }else if(e.state==="bleap"){
+    e.vy+=1500*dt;
+    e.x+=e.vx*dt;e.y+=e.vy*dt;
+    e.x=clamp(e.x,26,WORLD_W-26-e.w);
+    if(rectsOverlap(e,{x:P.x+4,y:P.y+4,w:P.w-8,h:P.h-6}))
+      damagePlayer(e.dmg*1.05,{attacker:e,kbDir:e.vx>0?1:-1});
+    if(e.y+e.h>=GROUND_Y||e.t<=0){
+      if(e.y+e.h>=GROUND_Y-4){
+        addShake(7,0.35);SFX.explode();
+        burst(e.x+e.w/2,GROUND_Y,32,"#c9b18c",320,0.6,4);
+        if(Math.abs(P.x+P.w/2-(e.x+e.w/2))<135&&P.y+P.h>GROUND_Y-70)
+          damagePlayer(e.dmg*0.9,{attacker:e,kbDir:P.x<e.x?-1:1});
+      }
+      crawlerSetSurface(e,"floor");
+      e.state="brecover";e.t=0.95;
+    }
+  }else if(e.state==="bclimb"){
+    /* 壁・天井・床の縁を這って移動する */
+    var path=e.climbPath||[];
+    if(!path.length){
+      crawlerSetSurface(e,e.climbTo||"floor");
+      e.state="chase";e.patternT=0.55*(e.atkRateMul||1);
+    }else{
+      var wp=path[0];
+      var dx3=wp.x-e.x,dy3=wp.y-e.y,dm=Math.hypot(dx3,dy3);
+      var step=470*slow*dt;
+      if(dm<=step){e.x=wp.x;e.y=wp.y;path.shift();}
+      else{e.x+=dx3/dm*step;e.y+=dy3/dm*step;
+        if(Math.abs(dx3)>8)e.face=dx3>0?1:-1;}
+      if(R()<0.6)particles.push({x:e.x+rr(0,e.w),y:e.y+e.h/2,vx:0,vy:rr(-16,16),
+        life:0.3,maxLife:0.3,color:"rgba(184,224,122,0.55)",size:4,grav:0});
+    }
+  }else if(e.state==="brecover"){
+    e.vx=0;e.vy=0;
+    if(e.surface==="floor")e.y=GROUND_Y-e.h;
+    else if(e.surface==="ceil")e.y=CEIL_Y;
+    if(e.t<=0){
+      e.state="chase";
+      e.patternT=Math.max(0.45,(1.9-e.phase*0.32))*(e.atkRateMul||1)*rr(0.85,1.15);
+      e.patternCount=(e.patternCount||0)+1;
+      if(e.lap===2&&R()<0.35){
+        e.patternT=0.22;
+        floater(e.x+e.w/2,e.y-30,"連撃！","#ff8a70",true);
+      }
+    }
+  }else{
+    /* spawn等：その場で待機 */
+    if(e.surface==="floor")e.y=GROUND_Y-e.h;
+    if(e.t<=0&&e.state!=="spawn")e.state="chase";
+  }
 }
 
 /* ---------------- 飛び道具・ゾーン・危険物 ---------------- */
@@ -1746,8 +2868,30 @@ function updateProjs(dt){
     var pr=projs[i];
     var pdt=(pr.owner==="enemy"&&slowmo>0)?dt*0.55:dt;
     if(pr.grav)pr.vy+=pr.grav*pdt;
+    if(pr.homing&&pr.owner==="enemy"&&!P.dead){
+      var hdx=(P.x+P.w/2)-pr.x,hdy=(P.y+30)-pr.y,hm=Math.hypot(hdx,hdy)||1;
+      var hsp=Math.hypot(pr.vx,pr.vy)||420;
+      pr.vx=lerp(pr.vx,hdx/hm*hsp,1-Math.exp(-1.7*pdt));
+      pr.vy=lerp(pr.vy,hdy/hm*hsp,1-Math.exp(-1.7*pdt));
+      if(R()<0.7)particles.push({x:pr.x,y:pr.y,vx:rr(-40,40),vy:rr(-40,40),
+        life:0.22,maxLife:0.22,color:"#ffe97a",size:4,grav:0});
+    }
     pr.x+=pr.vx*pdt;pr.y+=pr.vy*pdt;pr.life-=pdt;
     var dead=pr.life<=0||pr.x<16||pr.x>WORLD_W-16||pr.y>GROUND_Y+6||pr.y<20;
+    if(!dead&&pr.drone){ /* ジャマー枠／ドローン無効エリートのドーム内ではドローン弾が消える */
+      for(var ji=0;ji<enemies.length;ji++){
+        var je=enemies[ji];
+        if(je.dead||je.state==="spawn")continue;
+        var domeR=isJammer(je)?jammerSpec(je).dome:
+          (hasAffix(je,"dronejam")?(je.superElite?260:230):0);
+        if(domeR&&dist2(pr.x,pr.y,je.x+je.w/2,je.y+je.h/2)<domeR*domeR){
+          var dc=isJammer(je)?jammerSpec(je).color:"#c46ab0";
+          burst(pr.x,pr.y,8,dc,150,0.35,3);
+          if(R()<0.3)floater(pr.x,pr.y-14,"妨害",dc);
+          dead=true; break;
+        }
+      }
+    }
     if(pr.wave&&R()<0.8)particles.push({x:pr.x,y:GROUND_Y-rr(0,40),vx:rr(-30,30),vy:rr(-120,-40),
       life:0.4,maxLife:0.4,color:"#c9b18c",size:4,grav:200});
     if(!dead&&pr.owner==="enemy"){
@@ -1761,9 +2905,29 @@ function updateProjs(dt){
         var e=enemies[j];
         if(e.dead||e.state==="spawn"||pr.hitSet[e.id])continue;
         if(pr.x>e.x-pr.r&&pr.x<e.x+e.w+pr.r&&pr.y>e.y-pr.r&&pr.y<e.y+e.h+pr.r){
+          /* 銃反射：反射鏡兵・盾騎士（正面）・銃反射エリートは蒸気弾を跳ね返す。
+             反射弾はパリィ／ダッシュで対処可能。近接・背面・よろけ中は通常通り通る */
+          var frontal=(e.face>0&&pr.x>e.x+e.w/2)||(e.face<0&&pr.x<e.x+e.w/2);
+          var canReflect=pr.source==="shot"&&frontal&&e.stun<=0&&e.frozenT<=0&&
+            (e.type==="mirror"||e.type==="knight"||hasAffix(e,"reflect"));
+          if(canReflect&&e.reflectCd<=0){
+            e.reflectCd=0.55;
+            var rdx=(P.x+P.w/2)-pr.x,rdy=(P.y+30)-pr.y,rm=Math.hypot(rdx,rdy)||1;
+            pr.owner="enemy"; pr.source="reflected"; pr.reflected=true; pr.from=e;
+            pr.vx=rdx/rm*540; pr.vy=rdy/rm*540;
+            pr.dmg=clamp(pr.dmg*0.6,8,22); pr.pierce=0; pr.explosive=false;
+            pr.life=1.8; pr.r=9; pr.color="#ff7ad9"; pr.hitSet={};
+            burst(pr.x,pr.y,16,"#9fe8f2",260,0.4,4);
+            floater(e.x+e.w/2,e.y-18,"反射！","#9fe8f2",true);
+            tone(1900,0.14,"triangle",0.09,2600);
+            break;
+          }
           pr.hitSet[e.id]=true;
-          damageEnemy(e,pr.dmg,{fromPlayer:true,canCrit:true,heavy:!!pr.heavy,fromX:pr.x-pr.vx*0.05,
-            kb:(pr.vx>0?1:-1)*(pr.heavy?380:150),gauge:pr.heavy?0:1.6});
+          var pdmg=canReflect?pr.dmg*0.3:pr.dmg; /* 反射の隙（クールダウン中）でも蒸気弾は減衰 */
+          if(canReflect)floater(e.x+e.w/2,e.y-14,"減衰","#9fe8f2");
+          damageEnemy(e,pdmg,{fromPlayer:true,canCrit:true,heavy:!!pr.heavy,source:pr.source||"proj",
+            fromX:pr.x-pr.vx*0.05,
+            kb:(pr.vx>0?1:-1)*(pr.heavy?380:150),gauge:(pr.heavy||pr.drone)?0:1.2});
           if(pr.explosive)explodeAt(pr.x,pr.y,86,pr.dmg*pr.explMul,false);
           if(pr.pierce>0)pr.pierce--;else{dead=true;}
           break;
@@ -1782,7 +2946,61 @@ function updateZones(dt){
     var z=zones[i];z.t-=dt;
     if(z.type==="mortar"&&z.t<=0){
       explodeAt(z.x,GROUND_Y-16,z.r,z.dmg,true);
+      if(z.pool)zones.push({type:"firePool",x:z.x,y:GROUND_Y,r:z.r*0.85,t:3.2,maxT:3.2,dmg:7,tick:0});
       zones.splice(i,1);continue;
+    }
+    if(z.type==="mine"&&z.t<=0){
+      explodeAt(z.x,GROUND_Y-16,z.r,z.dmg,true);
+      zones.splice(i,1);continue;
+    }
+    if(z.type==="anchor"&&z.t<=0){
+      explodeAt(z.x,GROUND_Y-16,z.r,z.dmg,true);
+      [-1,1].forEach(function(dir){
+        projs.push({x:z.x+dir*60,y:GROUND_Y-26,vx:dir*340,vy:0,r:22,
+          dmg:z.dmg*0.7,owner:"enemy",life:1.3,pierce:0,hitSet:{},from:z.from,color:"#d8b46a",wave:true});
+      });
+      zones.splice(i,1);continue;
+    }
+    if(z.type==="firePool"||z.type==="electricFloor"||z.type==="poisonGas"){
+      z.tick=(z.tick||0)-dt;
+      if(R()<0.5)particles.push({x:z.x+rr(-z.r,z.r)*0.8,y:GROUND_Y-6,vx:rr(-20,20),
+        vy:rr(-90,-40),life:0.55,maxLife:0.55,
+        color:z.type==="firePool"?"#f0762e":(z.type==="electricFloor"?"#ffe97a":"rgba(140,210,110,0.8)"),
+        size:5,grav:-60});
+      if(z.tick<=0){ z.tick=0.8;
+        if(Math.abs(P.x+P.w/2-z.x)<z.r&&P.y+P.h>GROUND_Y-40)
+          damagePlayer(z.dmg,{still:true,unparryable:true});
+      }
+    }
+    if(z.type==="silk"){
+      if(z.phase==="warn"&&z.t<=0){
+        z.phase="active";z.t=5;z.maxT=5;
+        burst(z.x,GROUND_Y-10,18,"#d8f2b8",200,0.5,4);SFX.shot();
+      }else if(z.phase==="active"){
+        if(Math.abs(P.x+P.w/2-z.x)<z.r&&P.y+P.h>GROUND_Y-46){
+          if(P.webT<=0)floater(P.x+P.w/2,P.y-14,"粘着糸で鈍足","#d8f2b8");
+          P.webT=Math.max(P.webT,0.3);
+        }
+        if(R()<0.35)particles.push({x:z.x+rr(-z.r,z.r)*0.85,y:GROUND_Y-rr(2,20),
+          vx:rr(-16,16),vy:rr(-44,-18),life:0.6,maxLife:0.6,
+          color:"rgba(216,242,184,0.7)",size:5,grav:-30,steam:true});
+      }
+    }
+    if(z.type==="iceFloor"){
+      if(Math.abs(P.x+P.w/2-z.x)<z.r&&P.y+P.h>GROUND_Y-40){
+        P.iceT=Math.max(P.iceT,0.3); P.chillT=Math.max(P.chillT,0.5);
+      }
+      if(R()<0.4)particles.push({x:z.x+rr(-z.r,z.r)*0.9,y:GROUND_Y-8,vx:rr(-24,24),
+        vy:rr(-60,-25),life:0.7,maxLife:0.7,color:"rgba(190,232,245,0.75)",size:6,grav:-40,steam:true});
+    }
+    if(z.type==="column"){
+      if(z.phase==="warn"&&z.t<=0){
+        z.phase="active"; z.t=0.38;
+        burst(z.x,GROUND_Y-40,26,z.color||"#a8e0f0",340,0.55,5);
+        steamPuff(z.x,GROUND_Y-60,10,24); SFX.explode(); addShake(4,0.22);
+        if(Math.abs(P.x+P.w/2-z.x)<z.r&&P.y+P.h>GROUND_Y-290)
+          damagePlayer(z.dmg,{kbDir:P.x+P.w/2<z.x?-1:1,unparryable:true});
+      }else if(z.phase==="active"&&z.t<=0){ zones.splice(i,1);continue; }
     }
     if(z.type==="steamTrail"){
       z.tick-=dt;
@@ -1815,6 +3033,45 @@ function updateHazards(dt){
         if(pcx>hz.x&&pcx<hz.x+hz.w&&P.y+P.h>GROUND_Y-230)
           damagePlayer(15,{kbDir:pcx<hz.x+hz.w/2?-1:1,unparryable:true});
       }
+    }else if(hz.type==="poison"){
+      if(onGround&&pcx>hz.x&&pcx<hz.x+hz.w)
+        damagePlayer(6,{still:true,unparryable:true});
+      if(R()<0.3)particles.push({x:hz.x+R()*hz.w,y:GROUND_Y-6,vx:0,vy:rr(-60,-25),
+        life:0.8,maxLife:0.8,color:"rgba(140,210,110,0.7)",size:6,grav:-40,steam:true});
+    }else if(hz.type==="frost"){
+      var fcyc=hz.phase%hz.cycle;
+      hz.state=fcyc<hz.cycle-1.5?"idle":(fcyc<hz.cycle-0.85?"warn":"active");
+      if(hz.state==="active"){
+        if(R()<0.8)particles.push({x:hz.x+R()*hz.w,y:GROUND_Y-10,vx:rr(-20,20),vy:rr(-260,-160),
+          life:0.8,maxLife:0.8,color:"rgba(190,232,245,0.8)",size:6,grav:-60,steam:true});
+        if(pcx>hz.x&&pcx<hz.x+hz.w&&P.y+P.h>GROUND_Y-240){
+          if(P.chillT<=0)floater(P.x+P.w/2,P.y-14,"冷気で鈍足","#bfe8f2");
+          P.chillT=Math.max(P.chillT,0.7);
+        }
+        /* 冷気は敵にも効く：氷の風が活きる相互作用 */
+        hz.tick=(hz.tick||0)-dt;
+        if(hz.tick<=0){ hz.tick=0.8;
+          enemies.forEach(function(e){
+            var ecx=e.x+e.w/2;
+            if(!e.dead&&ecx>hz.x&&ecx<hz.x+hz.w&&e.y+e.h>GROUND_Y-260&&e.frozenT<=0){
+              e.freezeT=Math.max(e.freezeT,1.6);
+              if(G.stats.freeze>0){ e.chill=(e.chill||0)+1; e.chillDecay=3.2;
+                if(e.chill>=4){ e.chill=0; e.chillDecay=0; e.frozenT=e.type==="boss"?0.5:1.3;
+                  floater(e.x+e.w/2,e.y-24,"凍結！","#bfe8f2",true); } }
+            }
+          });
+        }
+      }
+    }else if(hz.type==="tesla"){
+      var tcyc=hz.phase%hz.cycle;
+      var prevState=hz.state;
+      hz.state=tcyc<hz.cycle-1.4?"idle":(tcyc<hz.cycle-0.75?"warn":"active");
+      if(hz.state==="warn"&&prevState!=="warn") hz.lockX=clamp(P.x+P.w/2+rr(-40,40),60,WORLD_W-60);
+      if(hz.state==="active"&&prevState!=="active"){
+        burst(hz.lockX,GROUND_Y-30,26,"#ffe97a",320,0.5,4); SFX.explode(); addShake(4,0.22);
+        if(Math.abs(pcx-hz.lockX)<hz.w/2&&P.y+P.h>GROUND_Y-300)
+          damagePlayer(16,{kbDir:pcx<hz.lockX?-1:1,unparryable:true});
+      }
     }else if(hz.type==="wind"){
       var cyc2=hz.phase%hz.cycle;
       hz.state=cyc2<hz.cycle-1.6?"idle":(cyc2<hz.cycle-0.9?"warn":"active");
@@ -1830,6 +3087,27 @@ function updatePickups(dt){
   for(var i=pickups.length-1;i>=0;i--){
     var pk=pickups[i];pk.t+=dt;
     var dx=(P.x+P.w/2)-pk.x,dy=(P.y+30)-pk.y,d=Math.hypot(dx,dy);
+    if(pk.kind==="potion"){
+      /* ポーションは歯車と違い吸い寄せられず、触れて取得する。
+         HP満タン時は取得せずその場に残る（無駄にならない）。
+         18秒で消え、残り3秒は点滅する。 */
+      pk.life-=dt;
+      if(pk.life<=0){ pickups.splice(i,1); continue; }
+      pk.vy+=900*dt;
+      pk.vx*=Math.exp(-2.2*dt);pk.vy*=Math.exp(-1.2*dt);
+      pk.x+=pk.vx*dt;pk.y+=pk.vy*dt;
+      if(pk.y>GROUND_Y-16){pk.y=GROUND_Y-16;pk.vy*=-0.35;if(Math.abs(pk.vy)<40)pk.vy=0;}
+      if(pk.x<40)pk.x=40; if(pk.x>WORLD_W-40)pk.x=WORLD_W-40;
+      if(pk.t>0.35&&!P.dead&&P.hp<G.stats.maxHp&&Math.hypot((P.x+P.w/2)-pk.x,(P.y+30)-pk.y)<50){
+        var healAmt=G.stats.maxHp*POTION_HEAL_RATE;
+        healPlayer(healAmt,true);
+        SFX.flask();
+        burst(pk.x,pk.y,20,"#8fd47a",170,0.65,3);
+        floater(P.x+P.w/2,P.y-26,"ポーション回復","#8fd47a",true);
+        pickups.splice(i,1);updateHUD();
+      }
+      continue;
+    }
     if(d<170){pk.vx+=dx/d*1500*dt;pk.vy+=dy/d*1500*dt;}
     else pk.vy+=900*dt;
     pk.vx*=Math.exp(-2.2*dt);pk.vy*=Math.exp(-1.2*dt);
@@ -1944,6 +3222,35 @@ function drawArena(theme){
         ctx.moveTo(sx-camX,GROUND_Y-camY);ctx.lineTo(sx+9-camX,GROUND_Y-34-camY);
         ctx.lineTo(sx+18-camX,GROUND_Y-camY);ctx.fill();
       }
+    }else if(hz.type==="poison"){
+      W(hz.x,GROUND_Y,hz.w,16,"#2e5a26");
+      for(var qx=hz.x+8;qx<hz.x+hz.w-10;qx+=28)
+        W(qx,GROUND_Y+3+Math.sin(floorTime*2.6+qx)*2,18,5,"#7fc46a");
+      W(hz.x,GROUND_Y-3,hz.w,3,"#a8d47a");
+    }else if(hz.type==="frost"||hz.type==="tesla"){
+      W(hz.x+hz.w/2-22,GROUND_Y-14,44,14,"#4a3820");
+      W(hz.x+hz.w/2-16,GROUND_Y-20,32,8,hz.type==="frost"?"#a8e0f0":"#ffe97a");
+      if(hz.state==="warn"){
+        var wx2=hz.type==="tesla"?(hz.lockX||hz.x+hz.w/2)-hz.w/2:hz.x;
+        ctx.fillStyle=hz.type==="frost"?"rgba(140,210,240,0.20)":"rgba(255,220,90,0.18)";
+        ctx.fillRect(wx2-camX,GROUND_Y-260-camY,hz.w,260);
+        ctx.strokeStyle=hz.type==="frost"?"rgba(168,224,240,0.8)":"rgba(255,233,122,0.85)";
+        ctx.setLineDash([6,6]);ctx.lineWidth=2;
+        ctx.strokeRect(wx2-camX,GROUND_Y-260-camY,hz.w,260);ctx.setLineDash([]);
+      }else if(hz.state==="active"){
+        if(hz.type==="frost"){
+          ctx.fillStyle="rgba(190,232,245,0.30)";
+          ctx.fillRect(hz.x+4-camX,GROUND_Y-240-camY,hz.w-8,240);
+        }else{
+          ctx.strokeStyle="#ffe97a";ctx.lineWidth=5;ctx.beginPath();
+          var tx3=(hz.lockX||hz.x+hz.w/2)-camX;
+          ctx.moveTo(tx3,GROUND_Y-300-camY);
+          for(var sg=1;sg<=6;sg++)ctx.lineTo(tx3+rr(-20,20),GROUND_Y-300+sg*50-camY);
+          ctx.stroke();
+          ctx.fillStyle="rgba(255,233,122,0.16)";
+          ctx.fillRect(tx3-hz.w/2,GROUND_Y-300-camY,hz.w,300);
+        }
+      }
     }else if(hz.type==="steam"||hz.type==="electric"||hz.type==="wind"){
       /* 噴出口 */
       W(hz.x+hz.w/2-22,GROUND_Y-14,44,14,"#4a3820");
@@ -1987,9 +3294,13 @@ function drawTelegraphs(){
     if(e.dead)return;
     var cx=e.x+e.w/2-camX, cy=e.y+e.h/2-camY;
     ctx.save();
-    if(e.state==="windup"||e.state==="chargeWind"||(e.state==="bwindup"&&e.pattern!=="laser"&&e.pattern!=="slam")){
+    if((e.state==="windup"&&!isFlyer(e)&&e.type!=="roller"&&!isJammer(e))||e.state==="chargeWind"||
+       (e.state==="bwindup"&&["laser","slam","grab","breath","teleport","feint","mine","columns",
+         "pendulum","gearRain","timeSlow","clockStrike","anchor","carpet","eruption","roar",
+         "lavaRain","icicle","iceFloor","blizzard","lightning","chain","electricFloor",
+         "strafe","gust","dive","summon","summonSky","broadside","barrage","spiral"].indexOf(e.pattern)<0)){
       var reach=e.type==="boss"?175:(e.type==="knight"?104:88);
-      if(e.type==="lancer"||e.state==="chargeWind"||(e.type==="boss"&&e.pattern==="charge")){
+      if(e.type==="lancer"||e.state==="chargeWind"||(e.type==="boss"&&["charge","magmaCharge","voltDash"].indexOf(e.pattern)>=0)){
         ctx.fillStyle="rgba(200,67,43,0.18)";
         var len=e.type==="boss"?640:430;
         ctx.fillRect(e.face>0?cx:cx-len,cy-26,len,52);
@@ -2002,6 +3313,98 @@ function drawTelegraphs(){
       /* 予備動作マーク */
       ctx.fillStyle="#ffcf5a";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
       ctx.fillText("!",cx,e.y-16-camY+Math.sin(floorTime*14)*2);
+    }
+    if((e.type==="wyvern")&&e.state==="windup"){
+      ctx.strokeStyle="rgba(255,80,60,0.65)";ctx.lineWidth=4;ctx.setLineDash([8,7]);
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e.aimX-camX,e.aimY-camY);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
+      ctx.fillText("!",cx,e.y-16-camY);
+    }
+    if(e.type==="bomber"&&e.state==="windup"){
+      ctx.strokeStyle="rgba(255,80,60,0.6)";ctx.lineWidth=2;ctx.setLineDash([6,7]);
+      ctx.beginPath();ctx.moveTo(cx,cy+16);ctx.lineTo(e.tx-camX,GROUND_Y-camY);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="rgba(200,67,43,0.20)";
+      ctx.beginPath();ctx.ellipse(e.tx-camX,GROUND_Y-camY,84,22,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
+      ctx.fillText("!",cx,e.y-14-camY);
+    }
+    if(e.type==="roller"&&e.state==="windup"){
+      ctx.fillStyle="rgba(200,67,43,0.16)";
+      var rlen=560;
+      ctx.fillRect(e.face>0?cx:cx-rlen,e.y-camY,rlen,e.h);
+      ctx.strokeStyle="rgba(200,67,43,0.6)";ctx.setLineDash([8,7]);ctx.lineWidth=2;
+      ctx.strokeRect(e.face>0?cx:cx-rlen,e.y-camY,rlen,e.h);ctx.setLineDash([]);
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
+      ctx.fillText("!",cx,e.y-14-camY);
+    }
+    if(isJammer(e)&&e.state==="pulseWind"){
+      var js2=jammerSpec(e),pr2=js2.pulse*(1-e.t/0.8);
+      ctx.strokeStyle=js2.color;ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(cx,cy,Math.max(10,pr2),0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=0.45;ctx.setLineDash([9,8]);
+      ctx.beginPath();ctx.arc(cx,cy,js2.pulse,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=1;
+      ctx.fillStyle=js2.color;ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+      ctx.fillText(js2.label+"パルス",cx,e.y-34-camY);
+    }
+    if(e.type==="boss"&&e.state==="bwindup"){
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+      ctx.fillText("! "+(BOSS_PATTERN_LABEL[e.pattern]||e.pattern),cx,e.y-18-camY+Math.sin(floorTime*14)*2);
+      if(e.pattern==="timeSlow"){
+        ctx.strokeStyle="rgba(201,180,88,0.85)";ctx.lineWidth=3;ctx.setLineDash([10,8]);
+        ctx.beginPath();ctx.arc(cx,cy,380,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="rgba(201,180,88,0.08)";
+        ctx.beginPath();ctx.arc(cx,cy,380,0,Math.PI*2);ctx.fill();
+      }
+      if(e.pattern==="pendulum"){
+        ctx.strokeStyle="rgba(255,80,60,0.7)";ctx.lineWidth=3;ctx.setLineDash([9,7]);
+        ctx.beginPath();ctx.moveTo(cx,e.aimY-camY);
+        ctx.lineTo(e.face>0?VW:0,e.aimY-camY);ctx.stroke();ctx.setLineDash([]);
+      }
+      if(e.pattern==="dive"){
+        ctx.strokeStyle="rgba(255,80,60,0.75)";ctx.lineWidth=4;ctx.setLineDash([9,7]);
+        ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e.tx-camX,GROUND_Y-camY);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="rgba(200,67,43,0.20)";
+        ctx.beginPath();ctx.ellipse(e.tx-camX,GROUND_Y-camY,175,26,0,0,Math.PI*2);ctx.fill();
+      }
+      if(e.pattern==="blizzard"||e.pattern==="gust"){
+        ctx.fillStyle=e.pattern==="blizzard"?"rgba(140,210,240,0.16)":"rgba(216,230,226,0.14)";
+        var bw3=560;
+        ctx.fillRect(e.face>0?cx:cx-bw3,e.y-30-camY,bw3,e.h+90);
+      }
+      if(e.pattern==="roar"){
+        ctx.strokeStyle="rgba(240,118,46,0.8)";ctx.lineWidth=3;ctx.setLineDash([9,7]);
+        ctx.beginPath();ctx.arc(cx,cy,250,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+    if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="grab"){
+      /* 紫＝パリィ不可 */
+      ctx.fillStyle="rgba(150,60,170,0.22)";
+      var glen=430;
+      ctx.fillRect(e.face>0?cx:cx-glen,cy-34,glen,68);
+      ctx.strokeStyle="rgba(210,120,235,0.9)";ctx.setLineDash([9,7]);ctx.lineWidth=3;
+      ctx.strokeRect(e.face>0?cx:cx-glen,cy-34,glen,68);ctx.setLineDash([]);
+      ctx.fillStyle="#e8a8dd";ctx.font="bold 24px sans-serif";ctx.textAlign="center";
+      ctx.fillText("掴（パリィ不可）",cx,e.y-20-camY);
+    }
+    if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="breath"){
+      ctx.fillStyle="rgba(140,210,240,0.18)";
+      ctx.fillRect(e.face>0?e.x+e.w-camX:e.x-330-camX,e.y+6-camY,330,e.h+30);
+      ctx.strokeStyle="rgba(168,224,240,0.8)";ctx.setLineDash([9,7]);ctx.lineWidth=2;
+      ctx.strokeRect(e.face>0?e.x+e.w-camX:e.x-330-camX,e.y+6-camY,330,e.h+30);ctx.setLineDash([]);
+      ctx.fillStyle="#bfe8f2";ctx.font="bold 22px sans-serif";ctx.textAlign="center";
+      ctx.fillText("!",cx,e.y-16-camY);
+    }
+    if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="teleport"){
+      var tpx=e.tx+(P.face>0?-150:150)-camX;
+      ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;ctx.setLineDash([8,6]);
+      ctx.strokeRect(tpx-e.w/2,GROUND_Y-e.h-camY,e.w,e.h);ctx.setLineDash([]);
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 20px sans-serif";ctx.textAlign="center";
+      ctx.fillText("出現",tpx,GROUND_Y-e.h-12-camY);
+    }
+    if(e.type==="boss"&&(e.state==="bfeint"||(e.state==="bwindup"&&e.pattern==="feint"))){
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 26px sans-serif";ctx.textAlign="center";
+      ctx.fillText("！？",cx,e.y-22-camY+Math.sin(floorTime*16)*2);
     }
     if(e.type==="turret"&&e.state==="aim"){
       ctx.strokeStyle="rgba(255,80,60,0.75)";ctx.lineWidth=2;ctx.setLineDash([7,6]);
@@ -2017,6 +3420,70 @@ function drawTelegraphs(){
       ctx.strokeStyle="rgba(255,90,50,"+(0.5+Math.sin(floorTime*24)*0.4)+")";ctx.lineWidth=3;
       ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.stroke();
       ctx.fillStyle="rgba(240,118,46,0.10)";ctx.beginPath();ctx.arc(cx,cy,108,0,Math.PI*2);ctx.fill();
+    }
+    if((e.type==="boss"||e.type==="miniboss")&&e.state==="bwindup"&&
+       ["crawlDash","dropStrike","silk","burrow","leapStrike","climb","tailSweep","dragonBreath","meteor","coreExpose"].indexOf(e.pattern)>=0){
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+      ctx.fillText("! "+(BOSS_PATTERN_LABEL[e.pattern]||e.pattern),cx,e.y-18-camY+Math.sin(floorTime*14)*2);
+      if(e.pattern==="crawlDash"){
+        ctx.fillStyle="rgba(200,67,43,0.18)";
+        var clen=620;
+        if(e.surface==="wallL"||e.surface==="wallR")
+          ctx.fillRect(e.x-camX,CEIL_Y-camY,e.w,GROUND_Y-CEIL_Y);
+        else ctx.fillRect(e.face>0?cx:cx-clen,e.y-camY,clen,e.h);
+        ctx.strokeStyle="rgba(200,67,43,0.65)";ctx.setLineDash([8,7]);ctx.lineWidth=2;
+        if(e.surface==="wallL"||e.surface==="wallR")
+          ctx.strokeRect(e.x-camX,CEIL_Y-camY,e.w,GROUND_Y-CEIL_Y);
+        else ctx.strokeRect(e.face>0?cx:cx-clen,e.y-camY,clen,e.h);
+        ctx.setLineDash([]);
+      }
+      if(e.pattern==="dropStrike"){
+        ctx.strokeStyle="rgba(255,80,60,0.75)";ctx.lineWidth=4;ctx.setLineDash([9,7]);
+        ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,GROUND_Y-camY);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="rgba(200,67,43,0.22)";
+        ctx.beginPath();ctx.ellipse(cx,GROUND_Y-camY,165,26,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;
+        ctx.beginPath();ctx.ellipse(cx,GROUND_Y-camY,165,26,0,0,Math.PI*2);ctx.stroke();
+      }
+      if(e.pattern==="leapStrike"){
+        ctx.strokeStyle="rgba(255,80,60,0.7)";ctx.lineWidth=4;ctx.setLineDash([9,7]);
+        ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e.tx-camX,e.ty-camY);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(e.tx-camX,e.ty-camY,26,0,Math.PI*2);ctx.stroke();
+      }
+      if(e.pattern==="silk"){
+        [-170,0,170].forEach(function(off){
+          var sx2=clamp(P.x+P.w/2+off,80,WORLD_W-80)-camX;
+          ctx.strokeStyle="rgba(216,242,184,0.8)";ctx.lineWidth=2;ctx.setLineDash([7,6]);
+          ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(sx2,GROUND_Y-camY);ctx.stroke();ctx.setLineDash([]);
+          ctx.fillStyle="rgba(184,224,122,0.18)";
+          ctx.beginPath();ctx.ellipse(sx2,GROUND_Y-camY,e.mini?88:108,20,0,0,Math.PI*2);ctx.fill();
+        });
+      }
+      if(e.pattern==="tailSweep"){
+        ctx.fillStyle="rgba(200,67,43,0.16)";
+        ctx.fillRect(0,GROUND_Y-64-camY,VW,64);
+      }
+      if(e.pattern==="dragonBreath"){
+        ctx.fillStyle="rgba(255,180,60,0.18)";
+        ctx.fillRect(e.face>0?e.x+e.w-camX:e.x-520-camX,e.y+6-camY,520,e.h+30);
+        ctx.strokeStyle="rgba(255,207,90,0.85)";ctx.setLineDash([9,7]);ctx.lineWidth=2;
+        ctx.strokeRect(e.face>0?e.x+e.w-camX:e.x-520-camX,e.y+6-camY,520,e.h+30);ctx.setLineDash([]);
+      }
+    }
+    if(e.bossId==="crawler"&&(e.state==="bburrow"||e.state==="bemerge")){
+      /* 潜行中：土煙の位置＋出現予兆 */
+      var ex2=e.x+e.w/2-camX;
+      ctx.fillStyle="rgba(201,177,140,0.5)";
+      ctx.beginPath();ctx.ellipse(ex2,GROUND_Y-camY,e.w*0.55,16,0,0,Math.PI*2);ctx.fill();
+      if(e.state==="bemerge"){
+        ctx.fillStyle="rgba(200,67,43,0.22)";
+        ctx.beginPath();ctx.ellipse(ex2,GROUND_Y-camY,155,26,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(255,90,60,0.95)";ctx.lineWidth=3;ctx.setLineDash([8,6]);
+        ctx.beginPath();ctx.ellipse(ex2,GROUND_Y-camY,155,26,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="#ffcf5a";ctx.font="bold 18px sans-serif";ctx.textAlign="center";
+        ctx.fillText("! 出現襲撃",ex2,GROUND_Y-46-camY);
+      }
     }
     if(e.type==="boss"&&e.state==="bwindup"&&e.pattern==="slam"){
       ctx.fillStyle="rgba(200,67,43,0.20)";
@@ -2048,6 +3515,68 @@ function drawTelegraphs(){
       ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r*prog,24*prog,0,0,Math.PI*2);ctx.stroke();
       ctx.setLineDash([7,6]);ctx.beginPath();
       ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }else if(z.type==="mine"){
+      var mprog=1-z.t/z.maxT;
+      ctx.fillStyle="rgba(200,67,43,"+(0.10+mprog*0.25)+")";
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      var blink=Math.floor(floorTime*(4+mprog*14))%2===0;
+      S(z.x-camX-11,GROUND_Y-22-camY,22,20,"#3a2b1b");
+      S(z.x-camX-5,GROUND_Y-30-camY,10,9,blink?"#ff4030":"#7a2018");
+      ctx.fillStyle="#ffcf5a";ctx.font="bold 14px sans-serif";ctx.textAlign="center";
+      ctx.fillText(Math.ceil(z.t*10)/10+"",z.x-camX,GROUND_Y-40-camY);
+    }else if(z.type==="column"){
+      if(z.phase==="warn"){
+        var cprog=1-z.t/z.maxT;
+        ctx.fillStyle="rgba(200,67,43,"+(0.10+cprog*0.22)+")";
+        ctx.fillRect(z.x-z.r-camX,GROUND_Y-290-camY,z.r*2,290);
+        ctx.strokeStyle="rgba(255,90,60,0.85)";ctx.lineWidth=2;ctx.setLineDash([8,7]);
+        ctx.strokeRect(z.x-z.r-camX,GROUND_Y-290-camY,z.r*2,290);ctx.setLineDash([]);
+      }else{
+        ctx.fillStyle=z.color||"#a8e0f0";ctx.globalAlpha=0.75*(z.t/0.38);
+        ctx.fillRect(z.x-z.r*0.7-camX,GROUND_Y-290-camY,z.r*1.4,290);
+        ctx.globalAlpha=1;
+      }
+    }else if(z.type==="anchor"){
+      var aprog=1-z.t/z.maxT;
+      ctx.fillStyle="rgba(200,67,43,"+(0.12+aprog*0.22)+")";
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,90,60,0.9)";ctx.lineWidth=3;ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,24,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="#d8b46a";ctx.font="bold 26px sans-serif";ctx.textAlign="center";
+      ctx.fillText("錨",z.x-camX,(GROUND_Y-300+aprog*270)-camY);
+    }else if(z.type==="silk"){
+      if(z.phase==="warn"){
+        var sprog=1-z.t/z.maxT;
+        ctx.fillStyle="rgba(184,224,122,"+(0.10+sprog*0.20)+")";
+        ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,20,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(216,242,184,0.9)";ctx.lineWidth=2;ctx.setLineDash([7,6]);
+        ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-camY,z.r,20,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle="#d8f2b8";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+        ctx.fillText("糸",z.x-camX,GROUND_Y-30-camY);
+      }else{
+        ctx.fillStyle="rgba(216,242,184,0.30)";
+        ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-4-camY,z.r,20,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba(240,255,220,0.75)";ctx.lineWidth=2;
+        for(var sw2=-2;sw2<=2;sw2++){
+          ctx.beginPath();
+          ctx.moveTo(z.x-camX+sw2*z.r*0.36,GROUND_Y-2-camY);
+          ctx.lineTo(z.x-camX+sw2*z.r*0.18,GROUND_Y-26-camY);
+          ctx.lineTo(z.x-camX+(sw2+1)*z.r*0.36,GROUND_Y-2-camY);
+          ctx.stroke();
+        }
+        ctx.fillStyle="#d8f2b8";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+        ctx.fillText("粘着糸",z.x-camX,GROUND_Y-34-camY);
+      }
+    }else if(z.type==="firePool"||z.type==="electricFloor"||z.type==="poisonGas"||z.type==="iceFloor"){
+      var zc=z.type==="firePool"?"rgba(240,118,46,0.42)":
+        z.type==="electricFloor"?"rgba(255,233,122,0.34)":
+        z.type==="poisonGas"?"rgba(140,210,110,0.30)":"rgba(168,224,240,0.42)";
+      ctx.fillStyle=zc;
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-4-camY,z.r,z.type==="poisonGas"?64:20,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=zc;ctx.lineWidth=2;ctx.setLineDash([8,7]);
+      ctx.beginPath();ctx.ellipse(z.x-camX,GROUND_Y-4-camY,z.r,z.type==="poisonGas"?64:20,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
     }else if(z.type==="blast"||z.type==="nova"){
       var a=z.t/z.maxT;
       ctx.strokeStyle="rgba(255,200,110,"+(a*0.9)+")";ctx.lineWidth=7*a+2;
@@ -2099,9 +3628,13 @@ function drawPlayer(){
   if(P.atkT>0){
     var swingA=lerp(-1.9,0.9,Math.min(1,atkProg*1.25))*f;
     handX=x+17+Math.sin(swingA)*22;handY=y+30-bob-Math.cos(swingA)*16;
-    /* 斬撃の軌跡 */
-    ctx.strokeStyle=P.atkKind==="heavy"?"rgba(255,220,150,0.95)":"rgba(216,240,245,0.9)";
-    ctx.lineWidth=P.atkKind==="heavy"?11:8;ctx.lineCap="round";
+    /* 斬撃の軌跡（属性で色が変わる） */
+    var elemCol=G.stats.burn>0?"rgba(255,150,70,0.95)":
+      (G.stats.freeze>0?"rgba(168,224,240,0.95)":
+      (G.stats.shock>0?"rgba(255,233,122,0.95)":"rgba(216,240,245,0.9)"));
+    ctx.strokeStyle=P.atkKind==="heavy"?"rgba(255,220,150,0.95)":elemCol;
+    ctx.lineWidth=(P.atkKind==="heavy"?12:8)+(P.combo>=2&&P.atkKind==="light"?4:0);ctx.lineCap="round";
+    ctx.strokeStyle=ctx.strokeStyle;
     ctx.beginPath();
     var baseA=f>0?0:Math.PI;
     ctx.arc(x+17,y+30-bob,P.atkKind==="heavy"?62:52,
@@ -2157,12 +3690,18 @@ var ENEMY_COLORS={
  turret:["#4a5a62","#2e3a40","#ffe9a8"], drone:["#5a6a72","#38444a","#9fd4e8"],
  lancer:["#3f5a72","#283c4c","#d8b46a"], splitter:["#5a6e3a","#3a4a26","#c9d47a"],
  knight:["#6a7078","#42484f","#e8c476"], artillerist:["#6e3a4a","#47242f","#f0a868"],
- mechanic:["#3a6e5a","#26473b","#8fd47a"], mini:["#6e7f46","#46542c","#c9d47a"]
+ mechanic:["#3a6e5a","#26473b","#8fd47a"], mini:["#6e7f46","#46542c","#c9d47a"],
+ roller:["#8a5a3a","#54371f","#e8c476"], bomber:["#5a4a6e","#382c47","#f0a868"],
+ wyvern:["#3a6e72","#24474a","#a8e0f0"], jammer:["#5a3a5e","#38243c","#c46ab0"],
+ frostjammer:["#2c5468","#1c3644","#a8e0f0"], voltjammer:["#3c4060","#262842","#ffe97a"],
+ poisonjammer:["#3a5638","#24381f","#a8d47a"], skyjammer:["#5a4a3a","#3a2f22","#d8b46a"],
+ mirror:["#4a5a66","#2e3a42","#9fe8f2"]
 };
 function drawEnemy(e){
+  if(e.hidden)return; /* 潜行中は土煙と予兆のみ（drawTelegraphs側） */
   var x=e.x-camX,y=e.y-camY,f=e.face;
   var col=ENEMY_COLORS[e.type]||["#777","#444","#fc0"];
-  if(e.type==="boss")col=[e.color,"#241a12",e.accent];
+  if(e.type==="boss"||e.type==="miniboss")col=[e.color,"#241a12",e.accent];
   var flash=e.flash>0&&!settings.flashReduce;
   var body=flash?"#ffffff":col[0],dark=flash?"#e8e8e8":col[1],acc=col[2];
   var windup=e.state==="windup"||e.state==="chargeWind"||e.state==="bwindup"||e.state==="fuse"||e.state==="aim"||e.state==="cast";
@@ -2172,9 +3711,24 @@ function drawEnemy(e){
     ctx.strokeStyle="#c9973f";ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(x+e.w/2,y+e.h, e.w*0.7,12,0,0,Math.PI*2);ctx.stroke();
   }
-  if(e.elite){
+  if(e.superElite){
+    /* 超強化：金色の二重オーラ＋脈動する外枠で一目で分かる */
+    var aura=0.55+Math.sin(floorTime*7+e.seed)*0.3;
+    ctx.strokeStyle="rgba(255,207,90,"+aura+")";ctx.lineWidth=4;
+    ctx.strokeRect(x-8,y-8,e.w+16,e.h+16);
     ctx.strokeStyle=e.affix.color;ctx.lineWidth=3;
     ctx.strokeRect(x-3,y-3,e.w+6,e.h+6);
+    ctx.fillStyle="rgba(255,207,90,0.10)";
+    ctx.fillRect(x-8,y-8,e.w+16,e.h+16);
+    if(R()<0.6)particles.push({x:e.x+rr(-8,e.w+8),y:e.y+rr(0,e.h),vx:0,vy:rr(-90,-50),
+      life:0.45,maxLife:0.45,color:"#ffcf5a",size:4,grav:-60});
+  }else if(e.elite){
+    ctx.strokeStyle=e.affix.color;ctx.lineWidth=3;
+    ctx.strokeRect(x-3,y-3,e.w+6,e.h+6);
+  }
+  if(e.type==="miniboss"){
+    ctx.strokeStyle="rgba(255,207,90,0.8)";ctx.lineWidth=3;ctx.setLineDash([9,6]);
+    ctx.strokeRect(x-5,y-5,e.w+10,e.h+10);ctx.setLineDash([]);
   }
   var t=floorTime*8+e.seed;
   var moving=Math.abs(e.vx)>30;
@@ -2271,8 +3825,232 @@ function drawEnemy(e){
       ctx.restore();
       break;
     }
-    case "boss": {
+    case "roller": {
+      drawGear(x+e.w/2,y+e.h/2,e.w*0.46,10,floorTime*(e.state==="charging"?14:5)*(e.face>0?1:-1)+e.seed,body,dark);
+      S(x+e.w/2-7,y+e.h/2-7,14,14,windup?"#ff5040":acc);
+      S(x+e.w/2-3,y+e.h/2-3,6,6,"#2b2016");
+      break;
+    }
+    case "bomber": {
+      /* 気球＋ゴンドラ */
+      ctx.fillStyle=body;ctx.beginPath();
+      ctx.ellipse(x+e.w/2,y+14,e.w/2,15,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=dark;ctx.beginPath();
+      ctx.ellipse(x+e.w/2,y+10,e.w/2,9,0,Math.PI,Math.PI*2);ctx.fill();
+      S(x+e.w/2-3,y+4,6,20,acc);
+      S(x+8,y+26,4,10,dark);S(x+e.w-12,y+26,4,10,dark);
+      S(x+10,y+34,e.w-20,12,dark);S(x+13,y+37,e.w-26,6,body);
+      S(x+e.w/2-5,y+38,10,7,windup?"#ff5040":acc); /* 投下口 */
+      drawGear(x+e.w-6,y+38,8,6,floorTime*9,acc,dark);
+      break;
+    }
+    case "wyvern": {
+      var flap=Math.sin(floorTime*(e.state==="dive"?4:14)+e.seed)*12;
+      ctx.fillStyle=dark;
+      ctx.beginPath();ctx.moveTo(x+e.w/2,y+16);ctx.lineTo(x-8,y+2-flap);ctx.lineTo(x+10,y+24);ctx.fill();
+      ctx.beginPath();ctx.moveTo(x+e.w/2,y+16);ctx.lineTo(x+e.w+8,y+2-flap);ctx.lineTo(x+e.w-10,y+24);ctx.fill();
+      S(x+8,y+12,e.w-16,16,body);S(x+8,y+12,e.w-16,5,dark);
+      S(x+(f>0?e.w-16:6),y+16,9,7,windup?"#ff5040":acc);
+      ctx.fillStyle=acc;ctx.beginPath();
+      ctx.moveTo(x+(f>0?e.w-4:4),y+18);ctx.lineTo(x+(f>0?e.w+10:-10),y+22);
+      ctx.lineTo(x+(f>0?e.w-4:4),y+26);ctx.fill(); /* くちばし */
+      S(x+(f>0?2:e.w-12),y+24,10,5,dark); /* 尾 */
+      drawGear(x+e.w/2,y+20,8,7,floorTime*6,acc,dark);
+      break;
+    }
+    case "jammer": case "frostjammer": case "voltjammer": case "poisonjammer": {
+      var js3=jammerSpec(e);
+      /* 妨害ドーム（ドローン弾無効範囲） */
+      ctx.strokeStyle=js3.color;ctx.globalAlpha=0.38;ctx.lineWidth=2;ctx.setLineDash([10,9]);
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,js3.dome,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=0.06;ctx.fillStyle=js3.color;
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,js3.dome,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      S(x+8,y+22,e.w-16,e.h-22,body);S(x+8,y+22,e.w-16,8,dark);
+      S(x+4,y+e.h-12,e.w-8,12,dark);
+      B(12,44,8,20,dark);B(24,44,8,20,dark);
+      S(x+e.w/2-2,y-16,4,40,dark);
+      var pulseR=10+((floorTime*46+e.seed*20)%34);
+      ctx.strokeStyle=js3.color;ctx.globalAlpha=Math.max(0,0.85-pulseR/48);ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x+e.w/2,y-18,pulseR,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+      if(e.type==="frostjammer"){
+        for(var fj=0;fj<3;fj++){ctx.fillStyle=acc;ctx.beginPath();
+          var fx2=x+e.w/2-14+fj*14;
+          ctx.moveTo(fx2,y-14);ctx.lineTo(fx2+6,y-38-fj*4);ctx.lineTo(fx2+12,y-14);ctx.fill();}
+      }else if(e.type==="voltjammer"){
+        drawGear(x+e.w/2,y-24,13,8,floorTime*5,acc,dark);
+        if(R()<0.7){ctx.strokeStyle="rgba(255,233,122,0.85)";ctx.lineWidth=2;ctx.beginPath();
+          ctx.moveTo(x+e.w/2,y-24);ctx.lineTo(x+e.w/2+rr(-36,36),y-24+rr(-24,24));ctx.stroke();}
+      }else if(e.type==="poisonjammer"){
+        S(x+2,y+26,12,34,"#7fc46a");S(x+e.w-14,y+26,12,34,"#7fc46a");
+        if(R()<0.6)particles.push({x:e.x+rr(0,e.w),y:e.y+20,vx:rr(-16,16),vy:rr(-50,-25),
+          life:0.8,maxLife:0.8,color:"rgba(140,210,110,0.65)",size:7,grav:-40,steam:true});
+      }else{
+        S(x+e.w/2-6,y-24,12,12,windup||e.state==="pulseWind"?"#ff5040":acc);
+      }
+      drawGear(x+e.w/2,y+e.h/2+8,12,8,-floorTime*3,acc,dark);
+      S(x+(f>0?e.w-14:6),y+34,8,6,acc);
+      break;
+    }
+    case "skyjammer": {
+      var js4=jammerSpec(e);
+      ctx.strokeStyle=js4.color;ctx.globalAlpha=0.38;ctx.lineWidth=2;ctx.setLineDash([10,9]);
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,js4.dome,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=0.06;ctx.fillStyle=js4.color;
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,js4.dome,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+      var flap2=Math.sin(floorTime*16+e.seed)*9;
+      ctx.fillStyle=dark;
+      ctx.beginPath();ctx.moveTo(x+e.w/2,y+14);ctx.lineTo(x-10,y-flap2);ctx.lineTo(x+12,y+22);ctx.fill();
+      ctx.beginPath();ctx.moveTo(x+e.w/2,y+14);ctx.lineTo(x+e.w+10,y-flap2);ctx.lineTo(x+e.w-12,y+22);ctx.fill();
+      S(x+8,y+10,e.w-16,18,body);S(x+8,y+10,e.w-16,6,dark);
+      S(x+e.w/2-6,y+16,12,9,windup||e.state==="pulseWind"?"#ff5040":acc);
+      S(x+e.w/2-2,y-12,4,22,dark);
+      var pr3=8+((floorTime*46+e.seed*20)%28);
+      ctx.strokeStyle=js4.color;ctx.globalAlpha=Math.max(0,0.85-pr3/40);ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x+e.w/2,y-14,pr3,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+      drawGear(x+e.w/2,y+30,8,7,floorTime*6,acc,dark);
+      break;
+    }
+    case "mirror": {
+      B(9+leg*0.4,46,9,22,dark);B(23-leg*0.4,46,9,22,dark);
+      B(7,20,27,30,body);B(7,20,27,7,dark);
+      B(11,2,20,18,body);B(f>0?22:12,9,7,5,windup?"#ff5040":acc);
+      /* 反射鏡（正面） */
+      var mx3=f>0?x+e.w-6:x-18;
+      S(mx3,y+8+crouch,24,e.h-14,flash?"#fff":"#8a6a34");
+      S(mx3+3,y+12+crouch,18,e.h-22,e.reflectCd>0?"#5a6a72":"#cfeef5");
+      ctx.strokeStyle="rgba(255,255,255,0.85)";ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(mx3+5,y+e.h-18+crouch);ctx.lineTo(mx3+16,y+16+crouch);ctx.stroke();
+      if(e.reflectCd<=0&&Math.floor(floorTime*3)%2===0){
+        ctx.fillStyle="#ffffff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+        ctx.fillText("反",mx3+12,y+e.h/2+crouch);
+      }
+      break;
+    }
+    case "boss": case "miniboss": {
       var bw=e.w,bh=e.h;
+      if(e.bossId==="crawler"){
+        /* 配管這行獣：節のある長い体＋多数の脚。面（床/天井/壁）で脚の向きが変わる */
+        var surf=e.surface||"floor";
+        var legDir=surf==="ceil"?-1:1;
+        var wig=Math.sin(floorTime*13+e.seed)*3;
+        /* 脚 */
+        ctx.strokeStyle=dark;ctx.lineWidth=Math.max(3,bw*0.028);
+        for(var li2=0;li2<6;li2++){
+          var lx2=x+bw*(0.12+li2*0.15);
+          var swing=Math.sin(floorTime*16+e.seed+li2*1.4)*(moving||e.state==="bclimb"?7:2);
+          ctx.beginPath();
+          if(surf==="wallL"||surf==="wallR"){
+            var wallSide=surf==="wallL"?-1:1;
+            ctx.moveTo(lx2,y+bh*0.5);
+            ctx.lineTo(lx2+wallSide*bw*0.16,y+bh*0.5+swing+bh*0.3);
+          }else{
+            ctx.moveTo(lx2,y+bh*0.55);
+            ctx.lineTo(lx2+swing,y+bh*0.55+legDir*bh*0.52);
+          }
+          ctx.stroke();
+        }
+        /* 節のある胴体 */
+        for(var si2=4;si2>=0;si2--){
+          var segX=x+bw*(0.06+si2*0.17), segH=bh*(0.62-si2*0.045);
+          var segY=y+bh*0.5-segH/2+Math.sin(floorTime*9+e.seed+si2*1.2)*2.5;
+          S(segX,segY,bw*0.19,segH,si2%2?body:dark);
+          S(segX,segY,bw*0.19,segH*0.24,acc);
+        }
+        drawGear(x+bw*0.42,y+bh*0.34+wig*0.4,bw*0.11,8,floorTime*4,acc,dark);
+        /* 頭（進行方向） */
+        var hx2=f>0?x+bw*0.84:x-bw*0.06, hy2=y+bh*0.16;
+        S(hx2,hy2,bw*0.22,bh*0.62,body);
+        S(hx2,hy2,bw*0.22,bh*0.18,dark);
+        S(hx2+(f>0?bw*0.13:bw*0.03),hy2+bh*0.24,bw*0.06,bh*0.14,windup?"#ff5040":"#ffcf5a");
+        /* 牙 */
+        ctx.fillStyle="#e8f2d8";
+        ctx.beginPath();
+        var fangX=hx2+(f>0?bw*0.2:0);
+        ctx.moveTo(fangX,hy2+bh*0.52);ctx.lineTo(fangX+f*bw*0.07,hy2+bh*0.72);
+        ctx.lineTo(fangX-f*bw*0.02,hy2+bh*0.6);ctx.fill();
+        /* 糸腺（尾） */
+        S(f>0?x-bw*0.03:x+bw*0.95,y+bh*0.34,bw*0.09,bh*0.3,"#d8f2b8");
+        if(e.vulnT>0){ctx.fillStyle="#ffe9a8";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+          ctx.fillText("弱点露出",x+bw/2,y-16);}
+        if(e.phase>=2&&R()<0.4)steamPuff(e.x+e.w/2,e.y+10,2,26);
+        break;
+      }
+      if(e.bossId==="dragon"){
+        /* 機構の龍：巨大な龍型機構。翼・尾・蒸気核 */
+        var flapD=Math.sin(floorTime*(e.state==="bwindup"&&e.pattern==="gust"?16:7)+e.seed)*bh*0.14;
+        /* 翼 */
+        ctx.fillStyle=dark;
+        ctx.beginPath();
+        ctx.moveTo(x+bw*0.52,y+bh*0.34);
+        ctx.lineTo(x+bw*0.52-f*bw*0.62,y-bh*0.34-flapD);
+        ctx.lineTo(x+bw*0.52-f*bw*0.30,y+bh*0.10);
+        ctx.lineTo(x+bw*0.52-f*bw*0.52,y+bh*0.30);
+        ctx.fill();
+        ctx.strokeStyle=acc;ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(x+bw*0.52,y+bh*0.34);
+        ctx.lineTo(x+bw*0.52-f*bw*0.62,y-bh*0.34-flapD);ctx.stroke();
+        /* 尾（節） */
+        for(var ti=0;ti<5;ti++){
+          var tx3=x+bw*0.30-f*bw*(0.10+ti*0.13);
+          var ty3=y+bh*(0.62+Math.sin(floorTime*3.4+e.seed+ti)*0.05+ti*0.045);
+          var ts=bh*(0.30-ti*0.045);
+          S(tx3-ts/2,ty3-ts/2,ts,ts,ti%2?body:dark);
+        }
+        ctx.fillStyle=acc;ctx.beginPath();
+        var tailTipX=x+bw*0.30-f*bw*0.82;
+        ctx.moveTo(tailTipX,y+bh*0.78);ctx.lineTo(tailTipX-f*bw*0.14,y+bh*0.92);
+        ctx.lineTo(tailTipX-f*bw*0.02,y+bh*0.98);ctx.fill();
+        /* 脚 */
+        S(x+bw*0.34+leg*1.6,y+bh*0.74,bw*0.11,bh*0.26,dark);
+        S(x+bw*0.60-leg*1.6,y+bh*0.74,bw*0.11,bh*0.26,dark);
+        /* 胴 */
+        S(x+bw*0.26,y+bh*0.34+crouch,bw*0.48,bh*0.46,body);
+        S(x+bw*0.26,y+bh*0.34+crouch,bw*0.48,bh*0.11,dark);
+        for(var ri3=0;ri3<4;ri3++)
+          S(x+bw*(0.30+ri3*0.11),y+bh*0.34+crouch,4,bh*0.46,dark);
+        /* 蒸気核（弱点） */
+        var coreGlow=e.vulnT>0||e.state==="bcore";
+        drawGear(x+bw*0.50,y+bh*0.56+crouch,bw*0.115,10,floorTime*(coreGlow?6:2),acc,dark);
+        ctx.fillStyle=coreGlow?"#fff3da":"#ff9a3c";
+        ctx.beginPath();ctx.arc(x+bw*0.50,y+bh*0.56+crouch,bw*(coreGlow?0.055:0.04),0,Math.PI*2);ctx.fill();
+        if(coreGlow){
+          ctx.strokeStyle="rgba(255,207,90,0.9)";ctx.lineWidth=3;
+          ctx.beginPath();ctx.arc(x+bw*0.50,y+bh*0.56+crouch,bw*0.15+Math.sin(floorTime*10)*4,0,Math.PI*2);ctx.stroke();
+          ctx.fillStyle="#ffe9a8";ctx.font="bold 16px sans-serif";ctx.textAlign="center";
+          ctx.fillText("蒸気核露出",x+bw/2,y-18);
+        }
+        /* 首と頭 */
+        var neckX=f>0?x+bw*0.68:x+bw*0.06;
+        S(neckX,y+bh*0.18+crouch,bw*0.20,bh*0.34,body);
+        var headX=f>0?x+bw*0.82:x-bw*0.14;
+        S(headX,y+bh*0.06+crouch,bw*0.30,bh*0.26,body);
+        S(headX,y+bh*0.06+crouch,bw*0.30,bh*0.08,dark);
+        /* 角 */
+        ctx.fillStyle=acc;
+        ctx.beginPath();
+        ctx.moveTo(headX+bw*0.08,y+bh*0.08+crouch);
+        ctx.lineTo(headX+bw*0.02,y-bh*0.16+crouch);
+        ctx.lineTo(headX+bw*0.18,y+bh*0.06+crouch);ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(headX+bw*0.22,y+bh*0.08+crouch);
+        ctx.lineTo(headX+bw*0.28,y-bh*0.14+crouch);
+        ctx.lineTo(headX+bw*0.30,y+bh*0.06+crouch);ctx.fill();
+        /* 目と顎 */
+        S(headX+(f>0?bw*0.20:bw*0.04),y+bh*0.15+crouch,bw*0.06,bh*0.05,
+          e.phase>=3?"#ff4030":"#ffcf5a");
+        var jawOpen=(e.state==="bwindup"&&(e.pattern==="dragonBreath"||e.pattern==="roar"))||e.state==="bbreath"?bh*0.10:0;
+        S(headX+(f>0?bw*0.10:-bw*0.02),y+bh*0.30+crouch+jawOpen,bw*0.22,bh*0.07,dark);
+        ctx.fillStyle="#fff3da";
+        for(var fi2=0;fi2<3;fi2++){
+          var fx3=headX+(f>0?bw*(0.16+fi2*0.06):bw*(0.02+fi2*0.06));
+          ctx.beginPath();ctx.moveTo(fx3,y+bh*0.30+crouch);
+          ctx.lineTo(fx3+4,y+bh*0.38+crouch+jawOpen*0.4);
+          ctx.lineTo(fx3+8,y+bh*0.30+crouch);ctx.fill();
+        }
+        if(R()<0.5)particles.push({x:e.x+rr(0,e.w),y:e.y+14,vx:0,vy:rr(-80,-40),
+          life:0.5,maxLife:0.5,color:"#ffcf5a",size:5,grav:-80});
+        break;
+      }
       /* 脚 */
       S(x+bw*0.2+leg,y+bh*0.72,bw*0.2,bh*0.28,dark);
       S(x+bw*0.6-leg,y+bh*0.72,bw*0.2,bh*0.28,dark);
@@ -2306,10 +4084,47 @@ function drawEnemy(e){
         S(x+bw*0.72,y-bh*0.06+crouch,10,bh*0.16,acc);
         if(R()<0.5)particles.push({x:e.x+rr(0,e.w),y:e.y+10,vx:0,vy:rr(-80,-40),
           life:0.5,maxLife:0.5,color:"#f0762e",size:5,grav:-80});
+      }else if(e.bossId==="frost"){
+        /* 氷の冠と冷気 */
+        for(var fi=0;fi<5;fi++){
+          ctx.fillStyle=acc;ctx.beginPath();
+          var fx=x+bw*0.3+fi*bw*0.1;
+          ctx.moveTo(fx,y+bh*0.08+crouch);ctx.lineTo(fx+bw*0.05,y-bh*0.13+crouch);
+          ctx.lineTo(fx+bw*0.1,y+bh*0.08+crouch);ctx.fill();
+        }
+        S(x+bw*0.18,y+bh*0.62,bw*0.64,7,acc);
+        if(R()<0.6)particles.push({x:e.x+rr(0,e.w),y:e.y+e.h-8,vx:rr(-40,40),vy:rr(-70,-30),
+          life:0.7,maxLife:0.7,color:"rgba(190,232,245,0.7)",size:6,grav:-40,steam:true});
+      }else if(e.bossId==="volt"){
+        /* コイルと放電 */
+        S(x+bw*0.44,y-bh*0.2+crouch,bw*0.12,bh*0.24,dark);
+        drawGear(x+bw/2,y-bh*0.24+crouch,bw*0.16,8,floorTime*4,acc,dark);
+        if(R()<0.75){
+          ctx.strokeStyle="rgba(255,233,122,0.85)";ctx.lineWidth=3;ctx.beginPath();
+          var vx2=x+bw/2,vy2=y-bh*0.24+crouch;
+          ctx.moveTo(vx2,vy2);
+          ctx.lineTo(vx2+rr(-46,46),vy2+rr(-30,30));
+          ctx.lineTo(vx2+rr(-70,70),vy2+rr(-10,50));ctx.stroke();
+        }
+        S(x+bw*0.2,y+bh*0.6,bw*0.6,6,acc);
       }else{
         drawGear(x+bw*0.5,y-bh*0.02+crouch,bw*0.17,8,-floorTime*2,acc,dark);
         S(x+bw*0.08,y+bh*0.18,12,bh*0.3,"#b0662f");
         S(x+bw*0.84,y+bh*0.18,12,bh*0.3,"#b0662f");
+      }
+      if(e.bossId==="sky"){
+        var flap3=Math.sin(floorTime*(e.state==="bdive"?3:11)+e.seed)*16;
+        ctx.fillStyle=dark;
+        ctx.beginPath();ctx.moveTo(x+bw/2,y+bh*0.3);ctx.lineTo(x-bw*0.55,y-bh*0.25-flap3);
+        ctx.lineTo(x-bw*0.05,y+bh*0.62);ctx.fill();
+        ctx.beginPath();ctx.moveTo(x+bw/2,y+bh*0.3);ctx.lineTo(x+bw*1.55,y-bh*0.25-flap3);
+        ctx.lineTo(x+bw*1.05,y+bh*0.62);ctx.fill();
+        ctx.fillStyle=body;ctx.beginPath();
+        ctx.ellipse(x+bw/2,y+bh*0.16,bw*0.52,bh*0.24,0,0,Math.PI*2);ctx.fill();
+        S(x+bw*0.1,y+bh*0.1,bw*0.8,6,acc);
+        drawGear(x+bw*0.92,y+bh*0.72,14,7,floorTime*12,acc,dark);
+        if(e.vulnT>0){ctx.fillStyle="#ffe9a8";ctx.font="bold 15px sans-serif";ctx.textAlign="center";
+          ctx.fillText("弱点露出",x+bw/2,y-16);}
       }
       if(e.phase>=2&&R()<0.4)steamPuff(e.x+e.w/2,e.y+16,2,30);
       break;
@@ -2324,8 +4139,36 @@ function drawEnemy(e){
     if(e.shieldHp>0)S(x+e.w/2-bw2/2+1,y-19,(bw2-2)*clamp(e.shieldHp/e.maxhp,0,1),4,"#b8c4cc");
   }
   if(e.elite){
-    ctx.fillStyle=e.affix.color;ctx.font="bold 12px sans-serif";ctx.textAlign="center";
-    ctx.fillText(e.affix.name+"・"+e.name,x+e.w/2,y-20);
+    ctx.fillStyle=e.superElite?"#ffcf5a":e.affix.color;
+    ctx.font="bold "+(e.superElite?14:12)+"px sans-serif";ctx.textAlign="center";
+    ctx.fillText((e.superElite?"超強化・":"")+affixNames(e)+"・"+e.name,x+e.w/2,y-20);
+    if(hasAffix(e,"dronejam")){
+      ctx.strokeStyle="rgba(196,106,176,0.4)";ctx.lineWidth=2;ctx.setLineDash([10,9]);
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,e.superElite?260:230,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    }
+    if(hasAffix(e,"reflect")){
+      ctx.strokeStyle="rgba(159,232,242,0.85)";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x+e.w/2,y+e.h/2,Math.max(e.w,e.h)*0.62,
+        e.face>0?-1.1:Math.PI-1.1,e.face>0?1.1:Math.PI+1.1);ctx.stroke();
+    }
+  }else if(e.type==="miniboss"){
+    ctx.fillStyle="#ffcf5a";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+    ctx.fillText(e.name,x+e.w/2,y-20);
+  }else if(isJammer(e)){
+    ctx.fillStyle=jammerSpec(e).color;ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+    ctx.fillText(jammerSpec(e).label,x+e.w/2,y-20);
+  }else if(e.type==="mirror"){
+    ctx.fillStyle="#9fe8f2";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+    ctx.fillText("銃反射",x+e.w/2,y-20);
+  }
+  if(e.frozenT>0){
+    ctx.fillStyle="rgba(168,224,240,0.38)";ctx.fillRect(x-3,y-5,e.w+6,e.h+8);
+    ctx.strokeStyle="rgba(223,244,250,0.9)";ctx.lineWidth=3;ctx.strokeRect(x-3,y-5,e.w+6,e.h+8);
+    ctx.fillStyle="#dff4fa";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+    ctx.fillText("凍結",x+e.w/2,y-16);
+  }else if((e.chill||0)>0){
+    ctx.fillStyle="#bfe8f2";ctx.font="bold 12px sans-serif";ctx.textAlign="center";
+    ctx.fillText("冷気×"+e.chill,x+e.w/2,y-16);
   }
   var dots=[];
   if(e.burnT>0)dots.push("#f0762e");
@@ -2346,16 +4189,43 @@ function render(){
   drawBackground(theme);
   drawArena(theme);
   drawTelegraphs();
-  /* 歯車ピックアップ */
+  /* ピックアップ（歯車／回復ポーション） */
   pickups.forEach(function(pk){
-    drawGear(pk.x-camX,pk.y-camY,9,7,floorTime*5+pk.t*3,"#e8c476","#6e5226");
+    var px=pk.x-camX, py=pk.y-camY;
+    if(pk.kind!=="potion"){
+      drawGear(px,py,9,7,floorTime*5+pk.t*3,"#e8c476","#6e5226");
+      return;
+    }
+    /* ポーション瓶：緑の液体＋コルク＋脈打つ光。残り3秒は点滅 */
+    if(pk.life<3&&Math.floor(floorTime*8)%2===0) return;
+    var bob=Math.sin(floorTime*4+pk.t*2)*3;
+    var glow=0.55+Math.sin(floorTime*6)*0.25;
+    ctx.save();
+    ctx.globalAlpha=glow;
+    ctx.fillStyle="#8fd47a";
+    ctx.beginPath();ctx.arc(px,py+bob,17,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(190,240,160,0.9)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(px,py+bob,15+Math.sin(floorTime*6)*2.5,0,Math.PI*2);ctx.stroke();
+    /* 瓶の胴・首・コルク */
+    S(px-8,py+bob-6,16,17,"#2e4a22");
+    S(px-6,py+bob-4,12,13,"#7fc46a");
+    S(px-6,py+bob-4,12,4,"#b8e89a");
+    S(px-3,py+bob-12,6,7,"#c9b18c");
+    S(px-4,py+bob-15,8,4,"#8a5a24");
+    S(px-5,py+bob-1,3,7,"rgba(255,255,255,0.75)");
+    ctx.restore();
   });
   enemies.forEach(drawEnemy);
   drawPlayer();
   /* 飛び道具 */
   projs.forEach(function(pr){
     var x=pr.x-camX,y=pr.y-camY;
-    if(pr.wave){
+    if(pr.pendulum){
+      drawGear(x,y,pr.r,10,floorTime*7,"#c9b458","#3f6a72");
+      ctx.strokeStyle="rgba(201,180,88,0.7)";ctx.lineWidth=3;ctx.beginPath();
+      ctx.moveTo(x,y);ctx.lineTo(x-pr.vx*0.16,y-90);ctx.stroke();
+    }else if(pr.wave){
       ctx.fillStyle="rgba(232,196,118,0.85)";
       ctx.beginPath();ctx.moveTo(x-16,y+24);ctx.lineTo(x,y-26);ctx.lineTo(x+16,y+24);ctx.fill();
       ctx.fillStyle="rgba(255,240,200,0.9)";
@@ -2367,6 +4237,10 @@ function render(){
       ctx.beginPath();ctx.arc(x,y,pr.r*0.34,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle=pr.color||"#f0a868";ctx.lineWidth=3;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-pr.vx*0.03,y-pr.vy*0.03);ctx.stroke();
+      if(pr.reflected){
+        ctx.strokeStyle="#ff7ad9";ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(x,y,pr.r+5+Math.sin(floorTime*18)*2,0,Math.PI*2);ctx.stroke();
+      }
     }
   });
   /* パーティクル */
@@ -2412,7 +4286,7 @@ function render(){
 /* ---------------- HUD ---------------- */
 var el={};
 ["hpFill","hpNum","enFill","enNum","spFill","spNum","flasks","dashPips","floorLabel","themeLabel",
- "enemyLabel","gearLabel","timeLabel","bossBar","bossName","bossFill","hintBar","bestLine","muteBtn"]
+ "enemyLabel","gearLabel","timeLabel","bossBar","bossName","bossFill","bossBar2","bossName2","bossFill2","hintBar","bestLine","muteBtn"]
  .forEach(function(id){el[id]=document.getElementById(id)});
 var hudCache={};
 var hudEl=document.getElementById("hud");
@@ -2424,7 +4298,8 @@ function updateHUD(force){
   el.enFill.style.width=clamp(P.energy/s.energyMax*100,0,100)+"%";
   el.enNum.textContent=Math.floor(P.energy)+" / "+s.energyMax;
   el.spFill.style.width=clamp(P.gauge,0,100)+"%";
-  el.spNum.textContent=P.gauge>=100?"必殺 READY":Math.floor(P.gauge)+"%";
+  var spNow=specialById(G.special);
+  el.spNum.textContent=P.gauge>=spNow.cost?spNow.name+" READY":Math.floor(P.gauge)+" / "+spNow.cost;
   var flaskKey=P.flasks+"/"+s.flaskMax;
   if(force||hudCache.flask!==flaskKey){
     hudCache.flask=flaskKey;el.flasks.innerHTML="";
@@ -2444,14 +4319,20 @@ function updateHUD(force){
   el.floorLabel.textContent=G.floor+" 階";
   el.themeLabel.textContent=themeOf(G.floor).name;
   var remain=enemies.filter(function(e){return !e.dead}).length+spawnQueue.length;
-  el.enemyLabel.textContent=portal?"昇降機が開いた":(bossRef?"守護者戦":"残敵 "+remain);
+  el.enemyLabel.textContent=portal?"昇降機が開いた":(bossRefs.length?"守護者戦"+(bossRefs.length>1?"（"+bossRefs.length+"体）":""):"残敵 "+remain);
   el.gearLabel.textContent="歯車 "+G.gears;
   el.timeLabel.textContent=fmtTime(G.time)+"　撃破 "+G.kills;
-  if(bossRef&&!bossRef.dead){
+  var aliveBosses=bossRefs.filter(function(b){return !b.dead;});
+  if(aliveBosses.length){
     el.bossBar.style.display="block";
-    el.bossName.textContent=bossRef.name;
-    el.bossFill.style.width=clamp(bossRef.hp/bossRef.maxhp*100,0,100)+"%";
-  }else el.bossBar.style.display="none";
+    el.bossName.textContent=aliveBosses[0].name;
+    el.bossFill.style.width=clamp(aliveBosses[0].hp/aliveBosses[0].maxhp*100,0,100)+"%";
+    if(aliveBosses.length>1){
+      el.bossBar2.style.display="block";
+      el.bossName2.textContent=aliveBosses[1].name;
+      el.bossFill2.style.width=clamp(aliveBosses[1].hp/aliveBosses[1].maxhp*100,0,100)+"%";
+    }else el.bossBar2.style.display="none";
+  }else{ el.bossBar.style.display="none"; el.bossBar2.style.display="none"; }
   el.hintBar.textContent=portal?"昇降機に乗り込んで次の階へ":
     (G.floor===1&&floorTime<14?"移動 A/D・ジャンプ Space・斬撃 J・ダッシュ I（A/D 2回押し）・パリィ U・必殺 O":"");
   el.muteBtn.textContent=settings.muted?"音 OFF":"音 ON";
@@ -2469,8 +4350,8 @@ function startGame(){
   state="playing";showOverlay(null);updateHUD(true);
 }
 function toTitle(){
-  resetRun();generateFloor();
-  enemies=[];spawnQueue=[];bossRef=null;P.x=560;
+  resetRun();generateFloor();renderSpecSelect();
+  enemies=[];spawnQueue=[];bossRef=null;bossRefs=[];P.x=560;
   document.getElementById("announce").style.opacity="0";
   state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);
 }
@@ -2506,6 +4387,8 @@ function fillPause(){
     ["移動速度倍率","×"+s.speedMul.toFixed(2)],
     ["ダッシュ",s.dashCharges+"回 / 回復"+s.dashCd.toFixed(2)+"秒"],
     ["空中ジャンプ",s.airJumps+"回"],["随伴ドローン",s.drones+"機"],
+    ["必殺技",specialById(G.special).name+"（消費"+specialById(G.special).cost+"）"],
+    ["パリィ受付",s.parryWindow.toFixed(2)+"秒"],
     ["歯車",G.gears],["撃破数",G.kills]
   ];
   document.getElementById("statList").innerHTML=rows.map(function(r){
@@ -2609,11 +4492,16 @@ function applyUpgrade(choice){
 }
 function chooseUpgrade(idx){
   if(state!=="upgrade")return;
-  applyUpgrade(currentChoices[idx]);
+  var chosen=currentChoices[idx];
+  applyUpgrade(chosen);
   SFX.upgrade();
   G.floor++;
   generateFloor();
   state="playing";showOverlay(null);updateHUD(true);
+  announce(chosen.up.name,SCHOOLS[chosen.up.school]+"系統の強化を装着",1.6);
+  burst(P.x+P.w/2,P.y+32,46,"#ffe9a8",360,0.8,4);
+  steamPuff(P.x+P.w/2,P.y+32,18,36);
+  zones.push({type:"nova",x:P.x+P.w/2,y:P.y+32,r:150,t:0.5,maxT:0.5});
 }
 document.getElementById("rerollBtn").addEventListener("click",function(){
   var cost=rerollCost();
@@ -2708,13 +4596,30 @@ function fireDrones(mul){
     var tx=target.x+target.w/2,ty=target.y+target.h/2;
     var m=Math.hypot(tx-dx,ty-dy)||1;
     projs.push({x:dx,y:dy,vx:(tx-dx)/m*620,vy:(ty-dy)/m*620,r:7,
-      dmg:10*s.droneMul*(mul||1),owner:"player",life:1.2,pierce:0,hitSet:{},color:"#9fd4e8"});
+      dmg:10*s.droneMul*(mul||1),owner:"player",life:1.2,pierce:0,hitSet:{},color:"#9fd4e8",drone:true,source:"drone"});
   }
   tone(1180,0.07,"square",0.04,880);
 }
 var healDroneTimer=8;
 function updateDrones(dt){
   var s=G.stats;
+  if(tempDroneT>0&&!P.dead){
+    tempDroneT-=dt; tempDroneShotT-=dt;
+    if(tempDroneShotT<=0){
+      tempDroneShotT=0.8;
+      var tt=nearestEnemy(P.x+P.w/2,P.y+20,620);
+      if(tt&&P.droneJamT<=0){
+        for(var ti=0;ti<2;ti++){
+          var ta=floorTime*3+ti*Math.PI;
+          var tdx=P.x+P.w/2+Math.cos(ta)*62,tdy=P.y-16+Math.sin(ta)*14;
+          var tm=Math.hypot(tt.x+tt.w/2-tdx,tt.y+tt.h/2-tdy)||1;
+          projs.push({x:tdx,y:tdy,vx:(tt.x+tt.w/2-tdx)/tm*660,vy:(tt.y+tt.h/2-tdy)/tm*660,r:7,
+            dmg:9*s.specialMul,owner:"player",life:1.2,pierce:0,hitSet:{},color:"#8fd47a",drone:true,source:"drone"});
+        }
+        tone(1040,0.06,"square",0.035,780);
+      }
+    }
+  }
   if(s.healDrone>0&&!P.dead){
     healDroneTimer-=dt;
     if(healDroneTimer<=0){
@@ -2724,6 +4629,7 @@ function updateDrones(dt){
     }
   }
   if(s.drones<=0)return;
+  if(P.droneJamT>0){ droneTimer=Math.max(droneTimer,0.3); return; } /* ジャマーの妨害中 */
   droneTimer-=dt;
   if(droneTimer>0)return;
   droneTimer=s.droneRate;
@@ -2735,6 +4641,10 @@ function loop(ts){
   var dt=Math.min(0.033,(ts-lastTs)/1000||0.016);
   lastTs=ts;
   pollPad();
+  if(state==="title"){
+    if(actPressed("left"))cycleSpecial(-1);
+    else if(actPressed("right"))cycleSpecial(1);
+  }
   if(actPressed("pause")){
     if(state==="playing")openPause();
     else if(state==="paused")resumeGame();
@@ -2757,12 +4667,12 @@ function loop(ts){
     /* 敵同士の分離 */
     for(var i=0;i<enemies.length;i++)for(var j=i+1;j<enemies.length;j++){
       var a=enemies[i],b=enemies[j];
-      if(a.dead||b.dead||a.type==="drone"||b.type==="drone"||a.type==="turret"||b.type==="turret")continue;
+      if(a.dead||b.dead||isFlyer(a)||isFlyer(b)||a.type==="turret"||b.type==="turret")continue;
       var dx=(b.x+b.w/2)-(a.x+a.w/2);
       if(Math.abs(dx)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<50){
         var push=(dx>=0?1:-1)*60*simDt;
-        if(a.type!=="boss")a.x-=push;
-        if(b.type!=="boss")b.x+=push;
+        if(a.type!=="boss"&&a.type!=="miniboss")a.x-=push;
+        if(b.type!=="boss"&&b.type!=="miniboss")b.x+=push;
       }
     }
     enemies=enemies.filter(function(e){return !e.dead;});
@@ -2800,9 +4710,9 @@ function loop(ts){
 /* ---------------- 初期化 ---------------- */
 resetRun();
 generateFloor();
-enemies=[];spawnQueue=[];bossRef=null;P.x=560;
+enemies=[];spawnQueue=[];bossRef=null;bossRefs=[];P.x=560;
 document.getElementById("announce").style.opacity="0";
-state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);
+state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);renderSpecSelect();
 requestAnimationFrame(loop);
 
 /* 検証用フック（画面には表示されない） */
@@ -2824,6 +4734,67 @@ window.TOWER_GAME={
   roll:function(){rollChoices();return currentChoices.map(function(c){return c.up.id;});},
   give:function(id,stacks){applyUpgrade({up:upgradeById(id),stacks:stacks||1});updateHUD(true);},
   parryHit:function(){return damagePlayer(10,{kbDir:1});},
+  specials:function(){return SPECIALS.map(function(sp){return sp.id+":"+sp.cost;});},
+  selectSpecial:function(id){selectedSpecial=id;renderSpecSelect();return selectedSpecial;},
+  specialNow:function(){return {selected:selectedSpecial,run:G.special,gauge:P.gauge};},
+  useSpecialNow:function(){P.gauge=100;return useSpecial();},
+  themes:function(){return THEMES.map(function(t){return t.name+"/"+t.hazard;});},
+  enemyTypes:function(){return Object.keys(ENEMY_DEF);},
+  bosses:function(){return BOSSES.map(function(b){return b.id;});},
+  bossInfo:function(){return BOSSES.concat([DRAGON]).map(function(b){return b.id+":"+b.name+":"+(b.ability||"");});},
+  lapPlan:function(f){var pl=bossPlan(f||G.floor);
+    return {floor:f||G.floor,lap:pl.lap,idx:pl.idx,def:pl.def.id,def2:pl.def2.id,dragon:pl.dragon};},
+  deepInfo:function(){return {deepFloor:DEEP_FLOOR,superRate:SUPER_ELITE_RATE,miniRate:MINI_BOSS_RATE,
+    potionSuper:POTION_CHANCE.superElite,potionMini:POTION_CHANCE.miniboss,
+    bosses:bossRefs.filter(function(b){return !b.dead;}).map(function(b){
+      return b.bossId+":lap"+b.lap+":hp"+Math.round(b.hp)+"/"+Math.round(b.maxhp)+
+        ":dmg"+Math.round(b.dmg)+":spd"+Math.round(b.speed)+
+        ":atkRate"+b.atkRateMul+":windup"+b.windupMul+":patT"+b.patternT.toFixed(2)+
+        ":surface"+(b.surface||"-")+":state"+b.state;})};},
+  spawnMini:function(id){var def=bossDefById(id||"golem");
+    var e=makeMiniBoss(def,P.x<WORLD_W/2?WORLD_W-300:200,200);
+    e.state="chase";e.t=0;enemies.push(e);
+    return {type:e.type,bossId:e.bossId,name:e.name,hp:Math.round(e.hp),dmg:Math.round(e.dmg),w:e.w,h:e.h};},
+  spawnSuper:function(type){var pt=spawnPoint(type||"automaton");
+    var e=makeEnemy(type||"automaton",pt.x,pt.y);
+    /* 強制生成：超強化として組み直す */
+    e.elite=true;e.superElite=true;
+    e.affix=AFFIXES[0];e.affix2=AFFIXES[4];
+    e.gears=ENEMY_DEF[e.type].gears*10;e.w*=1.38/1.0;e.h*=1.38/1.0;
+    e.state="chase";e.t=0;enemies.push(e);
+    return {type:e.type,superElite:e.superElite,affixes:affixNames(e),hp:Math.round(e.hp),gears:e.gears};},
+  bossPool:function(id,phase){var fake={bossId:id,phase:phase||3,cycle:0};return bossPool(fake);},
+  forcePattern:function(pat){if(!bossRef)return null;
+    if(bossRef.bossId==="crawler"){
+      if(pat==="dropStrike")crawlerSetSurface(bossRef,"ceil");
+      else if(pat==="leapStrike")crawlerSetSurface(bossRef,"wallR");
+      else if(pat==="burrow"||pat==="crawlDash")crawlerSetSurface(bossRef,"floor");
+    }
+    bossRef.state="bwindup";bossRef.pattern=pat;bossRef.t=0.01;
+    bossRef.tx=P.x+P.w/2;bossRef.ty=P.y+30;bossRef.aimY=P.y+30;return pat;},
+  affixes:function(){return AFFIXES.map(function(a){return a.id;});},
+  spawnElite:function(type,affixId){var pt=spawnPoint(type);var e=makeEnemy(type,pt.x,pt.y);
+    e.elite=true;e.affix=AFFIXES.filter(function(a){return a.id===affixId})[0]||AFFIXES[0];
+    e.state="chase";e.t=0;enemies.push(e);return {type:type,affix:e.affix.id,hp:Math.round(e.hp)};},
+  balance:function(){return {supportCost:specialById("support").cost,
+    freezeNeed:themeOf(G.floor).hazard==="frost"?4:5,
+    shatter:(12+8*Math.max(1,G.stats.freeze)),thermal:G.stats.thermal,
+    gaugeMul:G.special==="support"?0.90:1,
+    potion:{normal:POTION_CHANCE.normal,elite:POTION_CHANCE.elite,boss:POTION_CHANCE.boss,
+      healRate:POTION_HEAL_RATE,life:POTION_LIFE,
+      onField:pickups.filter(function(p){return p.kind==="potion"}).length}};},
+  queueInfo:function(){return spawnQueue.slice();},
+  pickups:function(){return pickups.map(function(p){
+    return p.kind+":"+Math.round(p.x)+","+Math.round(p.y)+(p.kind==="potion"?":life"+p.life.toFixed(1):":amt"+p.amount);});},
+  dropPotion:function(){pickups.push({kind:"potion",x:P.x+P.w/2,y:P.y+30,vx:0,vy:0,t:1,life:POTION_LIFE});
+    return pickups.filter(function(p){return p.kind==="potion"}).length;},
+  spawn:function(type){var pt=spawnPoint(type);var e=makeEnemy(type,pt.x,pt.y);
+    e.state="chase";e.t=0;enemies.push(e);return {type:type,hp:Math.round(e.hp),dmg:Math.round(e.dmg)};},
+  scaling:function(){return [1,5,10,20,30,50].map(function(f){
+    return f+"階 HPx"+scaleHp(f).toFixed(2)+" 攻x"+scaleDmg(f).toFixed(2)+" 速x"+scaleSpd(f).toFixed(2);});},
+  parryWindow:function(){return G.stats.parryWindow;},
+  enemyInfo:function(){return enemies.map(function(e){
+    return e.type+":"+e.state+":hp"+Math.round(e.hp)+":chill"+(e.chill||0)+":frozen"+(e.frozenT>0?e.frozenT.toFixed(2):0)+(e.superElite?":SUPER":"")+(e.affix?":affix-"+e.affix.id+(e.affix2?"+"+e.affix2.id:""):"")+(e.bossId?":boss-"+e.bossId+":pat-"+(e.pattern||"-")+":surf-"+(e.surface||"-")+":lap"+(e.lap||1)+":low"+(e.lowT>0?e.lowT.toFixed(1):0)+":vuln"+(e.vulnT>0?e.vulnT.toFixed(1):0):"");});},
   audio:function(){return {bgmVolume:settings.bgmVolume,sfxVolume:settings.sfxVolume,
     muted:settings.muted,bgmGain:bgmGain?bgmGain.gain.value:null,
     sfxGain:sfxGain?sfxGain.gain.value:null,bgmStep:bgmStep,
