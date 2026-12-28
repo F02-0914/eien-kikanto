@@ -40,7 +40,8 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;image
 #enFill{background:linear-gradient(180deg,#6fc6dc,#2b7d99)}
 #spFill{background:linear-gradient(180deg,#ffd97a,#c9862a)}
 .barNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;text-shadow:0 1px 2px #000}
-#flaskRow{display:flex;gap:5px;align-items:center;margin-top:2px;text-shadow:0 1px 2px #000}
+#flaskRow{display:flex;gap:5px;align-items:center;margin-top:2px;text-shadow:0 1px 2px #000;flex-wrap:wrap}
+#shotInfo{font-weight:700;font-size:.92em}
 #flasks{display:inline-flex;gap:4px}
 .flask{width:13px;height:16px;border:2px solid #c9973f;border-radius:3px 3px 5px 5px;position:relative;background:rgba(0,0,0,.5)}
 .flask.full::after{content:"";position:absolute;left:1px;right:1px;bottom:1px;height:65%;background:#7fc46a;border-radius:2px}
@@ -232,7 +233,7 @@ body.touch #touchBar{display:flex}
           <div class="barRow"><span class="barLabel">HP</span><div class="bar"><i id="hpFill"></i><span class="barNum" id="hpNum"></span></div></div>
           <div class="barRow"><span class="barLabel">蒸気</span><div class="bar"><i id="enFill"></i><span class="barNum" id="enNum"></span></div></div>
           <div class="barRow"><span class="barLabel">必殺</span><div class="bar"><i id="spFill"></i><span class="barNum" id="spNum"></span></div></div>
-          <div id="flaskRow"><span>回復フラスコ</span><span id="flasks"></span><span id="dashPips" title="ダッシュ"></span></div>
+          <div id="flaskRow"><span>回復フラスコ</span><span id="flasks"></span><span id="dashPips" title="ダッシュ"></span><span id="shotInfo" title="蒸気銃の状態"></span></div>
         </div>
         <div class="hudTC">
           <div id="floorLabel">1 階</div>
@@ -279,12 +280,12 @@ body.touch #touchBar{display:flex}
           <div class="helpGrid">
             <div><b>移動</b> <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></div>
             <div><b>ジャンプ</b> <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd>（離すと低く跳ぶ）</div>
-            <div><b>壁蹴り</b> 空中で壁に触れてジャンプ</div>
+            <div><b>壁蹴り</b> 空中で壁に触れてジャンプ（壁を離れた直後でも猶予あり。方向キーで角度が変わる）</div>
             <div><b>すり抜け落下</b> <kbd>S</kbd>/<kbd>↓</kbd> ＋ ジャンプ</div>
             <div><b>ダッシュ</b> <kbd>I</kbd> / <kbd>A</kbd><kbd>D</kbd>・<kbd>←</kbd><kbd>→</kbd> 素早く2回押し（無敵時間あり。補助：<kbd>Shift</kbd>/<kbd>E</kbd>）</div>
             <div><b>弱攻撃3段</b> <kbd>J</kbd> / <kbd>Z</kbd> 連打（手数・ゲージ回収・キャンセル向き）</div>
             <div><b>溜め強攻撃</b> <kbd>K</kbd> / <kbd>X</kbd> 長押し→離す（一撃・盾崩し・吹き飛ばし向き）</div>
-            <div><b>蒸気射撃</b> <kbd>L</kbd> / <kbd>C</kbd>（蒸気ゲージ消費）</div>
+            <div><b>蒸気射撃</b> <kbd>L</kbd> / <kbd>C</kbd>（蒸気ゲージ消費。消費量と射撃可否は左上HUDに表示）</div>
             <div><b>パリィ</b> <kbd>U</kbd> / <kbd>V</kbd>（成功で即座に次のパリィ可能）</div>
             <div><b>必殺技</b> <kbd>O</kbd> / <kbd>B</kbd>（スタート画面で4種から選択。ラン中は変更不可）</div>
             <div><b>回復フラスコ</b> <kbd>H</kbd> / <kbd>F</kbd>（回数制）</div>
@@ -297,7 +298,9 @@ body.touch #touchBar{display:flex}
             <b>必殺技</b>：機関砲哮は120ダメージ・半径400の全方位爆発、断塔一閃は230ダメージの貫通斬撃波、静止世界・連斬は3.8秒の大幅減速＋全敵へ各36ダメージ×3連斬、救援機関はHP22%回復＋シールド25＋7秒砲台2機（選択中はゲージ回収-10%）です。<br>
             <b>弱攻撃と溜め攻撃</b>：弱攻撃は17→19→30ダメージを計0.90秒で出す持続火力型（約73DPS）で、ヒットごとに必殺ゲージと蒸気エネルギーが溜まり、燃焼・感電・凍結の判定も手数分有利です。3段目が当たると周囲へ小衝撃波も出ます。コンボ中はダッシュ／パリィで即キャンセルでき、コンボ段階は少しの間保持されます。溜め強攻撃は最大溜めで一撃88ダメージ（溜め0.9秒＋硬直0.55秒、約61DPS）と持続火力では劣りますが、盾騎士の装甲を崩し、大きく吹き飛ばす一撃型です。<br>
             <b>パリィ</b>：成功した瞬間にクールダウンと硬直がリセットされ、入力バッファも受け付けるので、連続攻撃・連続する飛び道具を間髪入れずパリィし続けられます。失敗時の硬直は従来通り残ります。成功すると敵がよろけ、飛び道具は反射され、必殺ゲージが回復します。盾騎士は正面装甲が硬いので、背面・溜め強攻撃・パリィ後の追撃が有効です。<br>
-            <b>強化</b>：全54種。重ね取りでスタックし、同じ系統を3つ以上集めるとシナジーが発動します。歯車15個からリロールでき、使うたび+5個ずつ増えます（階ごとにリセット）。<br>
+            <b>強化</b>：全60種。重ね取りでスタックし、同じ系統を3つ以上集めるとシナジーが発動します。歯車15個からリロールでき、使うたび+5個ずつ増えます（階ごとにリセット）。<br>
+            <b>蒸気銃ビルド</b>：蒸気系統に蒸気銃特化の強化を追加しました。連射バルブ（発射間隔-15%・消費-6%）、散弾ノズル（上下斜めへ30%ダメージの追加弾。近距離・大型の敵ほど全弾当たる）、跳弾弁（命中時に近くの別敵へ60%で跳ねる）、圧力循環器（命中で蒸気を回収し、撃ち続ける循環を作る。1回の射撃で回収は最大+4まで）、弱点照準器（蒸気弾だけクリティカル率+15%・ダメージ+25%）、過圧ボイラー（威力+55%の代わりに消費+50%）です。高圧ボイラー・貫通・爆裂・過熱機関と組み合わせ、蒸気系統3つでシナジー（着弾小爆発＋消費-15%）も発動します。左上HUDに「射撃可／過熱中／蒸気不足・あと○」と消費量が常時表示されるので、撃ち続けられるか止まるかが分かります。ただし反射鏡兵・盾騎士（正面）・銃反射エリートは散弾・跳弾も含めて蒸気弾を跳ね返すため、対策敵には近接・背面・パリィが必要です。ジャマー枠は従来通りドローン無効で、蒸気弾自体は通ります。凍結の冷気も近接命中でしか溜まらないので、近接の役割は残ります。<br>
+            <b>壁キック</b>：壁接触の判定に余裕を持たせ、壁を離れてから0.14秒以内でも蹴れます。ジャンプ入力は0.14秒先行バッファされるので、壁に触れる直前に押しても蹴れます。壁へ方向キーを入れると高く、離れる方向へ入れると遠くへ跳び、勢いも保持されます。壁ずり中は落下が抑えられ、火花と音で分かります。同じ壁で連続して蹴ると徐々に弱くなり（4回目以降は壁ずりも速くなります）、地面に着くか反対の壁を蹴ると回復するので、同じ壁だけでの無限上昇はできません。ダッシュ中に壁へ当たってジャンプを押すとダッシュをキャンセルして壁キックできます。<br>
             <b>氷の風（属性・凍）</b>：近接攻撃が当たるたびに「冷気」が蓄積し、5回で敵が1.4秒完全凍結します（ボスは0.55秒、氷結冷却塔では4回）。冷気は最後の命中から3.2秒で消え、ドローンや蒸気弾では溜まりません。凍結中の敵は被ダメージ+30%。凍結中に溜め強攻撃かコンボ最終段を当てると粉砕爆発（12+8×凍スタック）が起きます。熱電爆発は18/スタック・1.6秒間隔です。<br>
             <b>受け流しの型</b>：パリィ受付時間+18%（上限0.38秒）。成功で即座に次のパリィができる基本仕様はそのままです。<br>
             <b>対策敵</b>：ジャマー枠（妨害塔／凍結妨害塔／電磁妨害塔／腐食ガス散布機／飛行妨害機）はドーム内でドローン弾を無効化し、パルスでドローンを一時停止させます。反射鏡兵・盾騎士（正面）・銃反射エリートは蒸気弾を跳ね返します（反射弾はパリィ／ダッシュで回避）。どちらも近接では通常通り倒せるので、優先的に本体で処理してください。<br>
@@ -306,6 +309,7 @@ body.touch #touchBar{display:flex}
             <b>深層（80階以降）</b>：エリートの一部が「超強化」段階になります（エリート能力を2つ持ち、HP・攻撃力・大きさ・報酬が通常エリートより上。金色の二重オーラと「超強化」表示で判別できます）。また通常階にボスの小型版「小型ボス敵」が混ざります（固有パターンを小型・弱体化して再現。1階に最大2体まで）。80階未満にはどちらも出ません。<br>
             <b>区画テーマ</b>：10階ごとに全9種が切り替わります（氷結冷却塔は床が滑り冷気が活き、雷鳴発電区画は落雷、毒霧錬金区画は毒の池など）。<br>
             <b>難易度</b>：敵のHP・攻撃力は深い階ほど急激に伸びます（HP倍率は10階で約2.8倍、20階で約3.9倍、30階で約5.0倍）。序盤は従来通りです。大ダメージ攻撃は必ず予備動作と危険範囲表示があります。<br>
+            <b>BGM</b>：ボス戦では低音の持続音・不協和・心拍のような打撃・不規則な金属音の専用BGMに切り替わり、ボス撃破・敗北・タイトル復帰で通常BGMに戻ります。音量は設定のスライダーで調整できます。<br>
             <b>入力</b>：キーボード／ゲームパッド／タッチボタンに対応。ベスト記録はこのセッション内に保持されます。
           </p>
           <div class="catalog">
@@ -529,26 +533,74 @@ var SFX={
   flask:function(){tone(660,0.25,"sine",0.10,990)},
   clear:function(){[392,523,659].forEach(function(f,i){tone(f,0.3,"triangle",0.11,f,i*0.12)})},
   die:function(){tone(220,0.9,"sawtooth",0.14,40)},
-  ui:function(){tone(740,0.06,"triangle",0.06,740)}
+  ui:function(){tone(740,0.06,"triangle",0.06,740)},
+  wallKick:function(){noiseSfx(0.12,0.13,900);tone(240,0.14,"triangle",0.10,520)},
+  wallSlide:function(){noiseSfx(0.09,0.045,2400)}
 };
 var BGM_BASS=[110,110,131,98,110,110,165,147];
 var BGM_ARP=[440,523,659,523,587,440,392,494];
+var bgmMode="normal", bgmLoop=0;
+function bossBgmActive(){
+  return !!(G&&bossRefs&&bossRefs.some(function(b){return !b.dead;})&&
+    (state==="playing"||state==="paused"||state==="settings"));
+}
+/* ボス戦BGM：低音ドローン（短2度の不協和）＋心拍のような打撃＋
+   短調の低音オスティナート＋不規則な金属音・不協和の鐘。
+   高音は小さく疎らにし、耳障りな連打にはしない。 */
+var BOSS_BASS=[73.42,0,73.42,0,77.78,0,73.42,0,73.42,0,73.42,51.91,0,69.30,0,0];
+function heartbeat(vol){
+  tone(62,0.16,"sine",vol,38,0,"bgm");
+  noiseSfx(0.10,vol*0.45,140,0,"bgm");
+}
+function playBossStep(s,loop){
+  if(BOSS_BASS[s]) tone(BOSS_BASS[s],0.34,"triangle",0.20,BOSS_BASS[s]*0.99,0,"bgm");
+  if(s===0||s===8){
+    /* 持続する低音ドローン：A1とB♭1の短2度が唸る */
+    tone(55,2.6,"triangle",0.13,54,0,"bgm");
+    tone(58.27,2.6,"sine",0.07,57.5,0,"bgm");
+    /* かすかな不協和パッド（D3とE♭3） */
+    tone(146.83,2.4,"sawtooth",0.016,146,0,"bgm");
+    tone(155.56,2.4,"sawtooth",0.013,155,0,"bgm");
+    heartbeat(0.26);
+  }
+  if(s===2||s===10) heartbeat(0.16); /* lub-dub の2打目 */
+  if(s===7&&loop%2===1){
+    /* 短2度の鐘が遠くで鳴る */
+    tone(466.16,0.9,"sine",0.034,462,0,"bgm");
+    tone(493.88,0.9,"sine",0.027,490,0,"bgm");
+  }
+  if((s===5&&loop%2===0)||(s===11&&loop%3!==1)||(s===14&&loop%2===1)){
+    /* 不規則な金属の軋み（毎小節同じ位置には来ない） */
+    var mf=[1244.5,1174.7,1568][loop%3];
+    tone(mf,0.5,"triangle",0.026,mf*0.94,0,"bgm");
+    noiseSfx(0.18,0.020,3200,0,"bgm");
+  }
+  if(s===15) noiseSfx(0.4,0.028,600,0,"bgm"); /* 蒸気の吐息 */
+}
 function updateBGM(dt){
   if(!AC) return;
   /* スケジューラはメインループ内のここ1箇所だけ。全画面で鳴らし続け、
      ポーズ／設定の出入りで止まったり二重になったりしない。
-     ミュート中も歩を進め、解除時に途中から自然に戻る。 */
+     ミュート中も歩を進め、解除時に途中から自然に戻る。
+     ボス出現／撃破／敗北でモードが切り替わると即座に頭から鳴り直す。 */
+  var mode=bossBgmActive()?"boss":"normal";
+  if(mode!==bgmMode){ bgmMode=mode; bgmStep=0; bgmLoop=0; bgmTimer=0; }
   bgmTimer-=dt;
   if(bgmTimer<=0){
-    bgmTimer=0.42;
+    bgmTimer=bgmMode==="boss"?0.30:0.42;
     if(!settings.muted&&settings.bgmVolume>0){
-      var s=bgmStep%8;
-      /* 効果音に埋もれないよう、従来の約3倍の音量でBGMバスへ送る */
-      tone(BGM_BASS[s],0.4,"triangle",0.17,BGM_BASS[s],0,"bgm");
-      if(bgmStep%2===0) tone(BGM_ARP[s],0.3,"sine",0.085,BGM_ARP[s],0,"bgm");
-      if(bgmStep%16===15) noiseSfx(0.3,0.035,500,0,"bgm"); // 蒸気の吐息
+      if(bgmMode==="boss"){
+        playBossStep(bgmStep%16,bgmLoop);
+      }else{
+        var s=bgmStep%8;
+        /* 効果音に埋もれないよう、従来の約3倍の音量でBGMバスへ送る */
+        tone(BGM_BASS[s],0.4,"triangle",0.17,BGM_BASS[s],0,"bgm");
+        if(bgmStep%2===0) tone(BGM_ARP[s],0.3,"sine",0.085,BGM_ARP[s],0,"bgm");
+        if(bgmStep%16===15) noiseSfx(0.3,0.035,500,0,"bgm"); // 蒸気の吐息
+      }
     }
     bgmStep++;
+    if(bgmStep%16===0)bgmLoop++;
   }
 }
 
@@ -716,11 +768,11 @@ function bossPlan(floor){
     def:BOSSES[idx], def2:BOSSES[(idx+3)%BOSSES.length], dragon:cycle>=4};
 }
 
-/* ---------------- 強化プール（54種） ---------------- */
+/* ---------------- 強化プール（60種） ---------------- */
 var SCHOOLS={blade:"刃",steam:"蒸気",mobility:"機動",defense:"防御",absorb:"吸収",element:"属性",drone:"随伴",parry:"盾"};
 var SYNERGY={
  blade:"刃シナジー：クリティカル率+10%、クリティカルダメージ+30%",
- steam:"蒸気シナジー：蒸気射撃が着弾時に小爆発する",
+ steam:"蒸気シナジー：蒸気射撃が着弾時に小爆発し、蒸気消費-15%",
  mobility:"機動シナジー：敵撃破でダッシュが1回分回復する",
  defense:"防御シナジー：シールドが割れた時に衝撃波を放つ",
  absorb:"吸収シナジー：HP満タン時の回復分がシールドに変換される",
@@ -782,7 +834,13 @@ var UPGRADES=[
  {id:"frostshatter",school:"element",rarity:"rare",kanji:"砕",name:"凍結粉砕",desc:"冷気・凍結中の敵への弱攻撃ダメージ+25%。最終段で粉砕して追加18ダメージ＋冷気爆発。重ね取りで効果が増加。氷の風所持時のみ出現"},
  {id:"parrydrone",school:"drone",rarity:"rare",kanji:"迎",name:"迎撃ドローン",desc:"パリィ成功時に全ドローンが即座に迎撃射撃。重ね取りで迎撃ダメージ+60%。ドローン所持時のみ出現"},
  {id:"healdrone",school:"drone",rarity:"epic",kanji:"修",name:"修復ドローン",desc:"射撃も行うドローン+1機、8秒ごとにHP3回復。重ね取りで機数+1、回復+3"},
- {id:"overheat",school:"steam",rarity:"rare",kanji:"炉",name:"過熱機関",desc:"蒸気ゲージ80%以上で蒸気射撃ダメージ+40%、消費-30%。重ね取りでダメージ効果が増加"}
+ {id:"overheat",school:"steam",rarity:"rare",kanji:"炉",name:"過熱機関",desc:"蒸気ゲージ80%以上で蒸気射撃ダメージ+40%、消費-30%。重ね取りでダメージ効果が増加"},
+ {id:"rapidfire",school:"steam",rarity:"common",kanji:"連",name:"連射バルブ",desc:"蒸気射撃の発射間隔-15%、蒸気消費-6%（乗算でスタック）"},
+ {id:"ricochet",school:"steam",rarity:"rare",kanji:"跳",name:"跳弾弁",desc:"蒸気弾が命中時に近くの別の敵へ60%ダメージで跳ねる。重ね取りで跳弾+1回"},
+ {id:"scatter",school:"steam",rarity:"epic",kanji:"散",name:"散弾ノズル",desc:"蒸気射撃が上下斜めへ30%ダメージの追加弾を放つ（発射間隔+15%）。重ね取りで追加弾がさらに上下へ増える"},
+ {id:"pressure",school:"steam",rarity:"rare",kanji:"循",name:"圧力循環器",desc:"蒸気弾命中で蒸気+2回収（1回の射撃で最大+4まで）。重ね取りで1命中あたり+2（上限+4のまま）"},
+ {id:"weakpoint",school:"steam",rarity:"rare",kanji:"照",name:"弱点照準器",desc:"蒸気弾のクリティカル率+15%、クリティカルダメージ+25%（蒸気弾のみ）。重ね取り可"},
+ {id:"overpressure",school:"steam",rarity:"epic",kanji:"圧",name:"過圧ボイラー",desc:"蒸気射撃ダメージ+55%、蒸気消費+50%（乗算でスタック）"}
 ];
 var RARITY_W={common:62,rare:26,epic:10,legendary:2};
 var RARITY_NAME={common:"通常",rare:"希少",epic:"英雄",legendary:"伝説"};
@@ -844,7 +902,9 @@ function defaultStats(){
     combo4:0, comboPower:0, chargeTime:0.9, chargeWave:0,
     parryCounter:0, parrySlow:0, dashSlash:0, dashBoost:0, airCombo:0,
     lowHp:0, gearPower:0, rerollDiscount:0, flaskWave:0,
-    thermal:0, frostShatter:0, parryDrone:0, healDrone:0, overheat:0 };
+    thermal:0, frostShatter:0, parryDrone:0, healDrone:0, overheat:0,
+    shotCdMul:1, shotCostMul:1, scatter:0, ricochet:0, pressure:0,
+    shotCrit:0, shotCritDmg:0, overpressure:0 };
 }
 function schoolCounts(){
   var c={}; for(var k in SCHOOLS)c[k]=0;
@@ -861,7 +921,7 @@ function computeStats(){
   s.finisherMul=1+0.35*n("finisher");
   s.atkSpeed=1+0.10*n("atkspeed");
   s.execute=0.5*n("execute");
-  s.shotMul=Math.pow(1.25,n("shotdmg"));
+  s.shotMul=Math.pow(1.25,n("shotdmg"))*Math.pow(1.55,n("overpressure"));
   s.energyMax=100+25*n("energy"); s.energyRegen=16*Math.pow(1.2,n("energy"));
   s.pierce=n("pierce"); s.shotSpeed=1+0.15*n("pierce");
   s.explode=n("explode"); s.steamTrail=n("trail");
@@ -895,10 +955,16 @@ function computeStats(){
   s.parryDrone=n("parrydrone"); s.healDrone=n("healdrone");
   s.drones+=s.healDrone;
   s.overheat=n("overheat");
+  s.shotCdMul=Math.pow(0.85,n("rapidfire"));
+  s.shotCostMul=Math.pow(0.94,n("rapidfire"))*Math.pow(1.5,n("overpressure"));
+  s.scatter=n("scatter"); s.ricochet=n("ricochet"); s.pressure=n("pressure");
+  s.shotCrit=0.15*n("weakpoint"); s.shotCritDmg=0.25*n("weakpoint");
+  s.overpressure=n("overpressure");
   var sc=schoolCounts(); G.syn={};
   for(var k in SCHOOLS) G.syn[k]=sc[k]>=3;
   if(G.syn.blade){ s.crit+=0.10; s.critDmg+=0.30; }
   if(G.syn.drone){ s.droneRate*=0.6; }
+  if(G.syn.steam){ s.shotCostMul*=0.85; }
   return s;
 }
 function resetRun(){
@@ -912,7 +978,9 @@ function resetRun(){
       atkT:0,atkDur:0,combo:0,comboWindow:0,atkQueued:false,hitSet:{},
       chargeT:-1,shotCd:0,parryT:0,parryCd:0,parryBuf:0,flaskT:0,iframes:0,dropT:0,
       dashBoostT:0,dashHitSet:{},boostSwing:false,finisherWaveDone:false,chillT:0,droneJamT:0,slowT:0,iceT:0,webT:0,
-      animT:0,hurtT:0,dead:false,deadT:0,comboCount:0,comboResetT:0 };
+      animT:0,hurtT:0,dead:false,deadT:0,comboCount:0,comboResetT:0,
+      wallCoyote:0,wallCoyoteDir:0,wallKickLock:0,wallKickCd:0,wallChain:0,wallChainDir:0,
+      wallChainT:0,wallSliding:false,slideSfxT:0,jumpCutGrace:0,shotAnimT:0 };
   enemies=[];projs=[];particles=[];floaters=[];zones=[];pickups=[];portal=null;bossRef=null;bossRefs=[];
   hitstop=0;shakeT=0;flashT=0;camX=0;tempDroneT=0;slowmo=0;
 }
@@ -955,6 +1023,7 @@ function generateFloor(){
   }
   /* プレイヤー配置 */
   P.x=150;P.y=GROUND_Y-P.h;P.vx=0;P.vy=0;P.face=1;P.dashT=0;P.atkT=0;P.chargeT=-1;P.iframes=Math.max(P.iframes,0.5);
+  P.wallChain=0;P.wallChainDir=0;P.wallCoyote=0;P.wallSliding=false;P.wallKickLock=0;
   camX=0;
   R=Math.random;
   if(floor%5===0){
@@ -1296,7 +1365,7 @@ function damageEnemy(e,amount,opts){
   }
   if(e.frozenT>0) dmg*=1.30; /* 氷の風：凍結中は脆い */
   if(e.vulnT>0) dmg*=1.35; /* 飛行ボス着地時などの弱点露出 */
-  if(opts.canCrit&&R()<G.stats.crit){ crit=true; dmg*=G.stats.critDmg; }
+  if(opts.canCrit&&R()<G.stats.crit+(opts.critBonus||0)){ crit=true; dmg*=G.stats.critDmg+(opts.critDmgBonus||0); }
   if(G.stats.execute>0&&e.hp/e.maxhp<0.25) dmg*=(1+G.stats.execute);
   if(e.shieldHp>0){ var ab=Math.min(e.shieldHp,dmg); e.shieldHp-=ab; dmg-=ab;
     burst(e.x+e.w/2,e.y+e.h/2,6,"#b8c4cc",140,0.3,3); if(dmg<=0){e.flash=0.08;return ab;} }
@@ -1637,6 +1706,42 @@ function useSpecial(){
   updateHUD();
   return true;
 }
+/* 蒸気銃の消費と間隔：HUD表示と実射撃で同じ計算を使う */
+function shotCostInfo(){
+  var s=G.stats;
+  var overheated=s.overheat>0&&P.energy>=s.energyMax*0.8;
+  var cost=18*s.shotCostMul*(overheated?0.7:1);
+  return {cost:Math.max(4,cost),overheated:overheated};
+}
+function shotCdNow(){ return Math.max(0.09,0.28*G.stats.shotCdMul*(1+0.15*G.stats.scatter)); }
+/* 壁キック：方向入力で角度が変わり、勢いを保持する。
+   同じ壁で連続すると徐々に弱くなり、地面／反対の壁で回復する。 */
+function wallKick(dir,move){
+  var s=G.stats;
+  if(P.wallChainDir===dir&&P.wallChainT>0)P.wallChain++;
+  else{ P.wallChain=1; P.wallChainDir=dir; }
+  P.wallChainT=2.5;
+  var muls=[1,0.94,0.86,0.74,0.60];
+  var mul=P.wallChain<=5?muls[P.wallChain-1]:0.42;
+  var baseVx,baseVy;
+  if(move===dir){ baseVx=340; baseVy=900; }        /* 壁へ入れる：高く跳ぶ */
+  else if(move===-dir){ baseVx=560; baseVy=780; }  /* 離れる方向：遠くへ跳ぶ */
+  else{ baseVx=450; baseVy=850; }                  /* ニュートラル */
+  baseVx+=(P.wallChain-1)*45; /* 連続するほど壁から押し出される */
+  var awaySpeed=-dir*P.vx;
+  if(awaySpeed>baseVx)baseVx=awaySpeed*0.92; /* 離れる勢いを保持 */
+  P.vx=-dir*baseVx; P.vy=-baseVy*mul*s.jumpMul; P.face=-dir;
+  P.jumpBuf=0; P.wallCoyote=0; P.wallSliding=false;
+  P.wallKickLock=0.14; /* 直後は空中制御が弱まり、跳躍の勢いが消えない */
+  P.wallKickCd=0.12;   /* 同じ壁への即再キック防止 */
+  P.jumpCutGrace=0.16; /* タップ入力でも跳躍が途中で切れない */
+  P.dashT=0;           /* ダッシュ中でも壁キックでキャンセルできる */
+  SFX.wallKick();
+  var wx=dir>0?P.x+P.w:P.x;
+  burst(wx,P.y+44,12,"#e8c476",200,0.4,3);
+  steamPuff(wx,P.y+50,6,10);
+  if(P.wallChain===4)floater(P.x+P.w/2,P.y-14,"壁の摩擦が限界に近い","#c9b18c",true);
+}
 function updatePlayer(dt){
   var s=G.stats;
   P.animT+=dt;
@@ -1645,6 +1750,9 @@ function updatePlayer(dt){
   P.coyote-=dt;P.jumpBuf-=dt;P.iframes-=dt;P.hurtT-=dt;P.shotCd-=dt;P.parryCd-=dt;
   P.parryT-=dt;P.parryBuf-=dt;P.dashBoostT-=dt;P.chillT-=dt;P.droneJamT-=dt;P.slowT-=dt;P.iceT-=dt;P.webT-=dt;
   P.dropT-=dt;P.comboWindow-=dt;P.comboResetT-=dt;
+  P.wallCoyote-=dt;P.wallKickLock-=dt;P.wallKickCd-=dt;P.wallChainT-=dt;
+  P.slideSfxT-=dt;P.jumpCutGrace-=dt;P.shotAnimT-=dt;
+  if(P.wallChainT<=0){P.wallChain=0;P.wallChainDir=0;}
   if(P.comboResetT<=0)P.comboCount=0;
   if(P.flaskT>0)P.flaskT-=dt;
   P.energy=clamp(P.energy+s.energyRegen*dt,0,s.energyMax);
@@ -1659,7 +1767,7 @@ function updatePlayer(dt){
   var move=(actDown("right")?1:0)-(actDown("left")?1:0);
   var busy=P.atkT>0||P.flaskT>0;
   /* 入力バッファ */
-  if(actPressed("jump"))P.jumpBuf=0.13;
+  if(actPressed("jump"))P.jumpBuf=0.14; /* 先行入力バッファ：壁接触直前の押下でも蹴れる */
   if(actPressed("attack")){
     if(P.atkT<=0&&P.chargeT<0) startLightAttack();
     else if(P.atkT>0&&(P.atkDur-P.atkT)>P.atkDur*0.35) P.atkQueued=true;
@@ -1684,19 +1792,35 @@ function updatePlayer(dt){
   }else if(P.parryBuf>0&&P.chargeT<0&&canCancelAttack()&&P.parryCd<=0){
     startParry();
   }
-  /* 蒸気射撃 */
+  /* 蒸気射撃（散弾・跳弾・圧力循環・弱点照準・過圧に対応） */
   if(actPressed("shot")&&P.shotCd<=0){
-    var overheated=s.overheat>0&&P.energy>=s.energyMax*0.8;
-    var shotCost=overheated?18*0.7:18;
-    if(P.energy>=shotCost){
-      P.energy-=shotCost; P.shotCd=0.28;
-      projs.push({x:P.x+P.w/2+P.face*26,y:P.y+26,vx:P.face*720*s.shotSpeed,vy:0,r:9,
-        dmg:14*s.shotMul*(overheated?1+0.40*s.overheat:1),owner:"player",life:1.1,pierce:s.pierce,hitSet:{},
-        explosive:s.explode>0||G.syn.steam,explMul:s.explode>0?0.6:0.35,color:"#bfe8f2",source:"shot"});
-      steamPuff(P.x+P.w/2+P.face*30,P.y+26,5,6);
-      if(!P.onGround)P.vx-=P.face*40;
+    var sci=shotCostInfo();
+    if(P.energy>=sci.cost){
+      P.energy-=sci.cost; P.shotCd=shotCdNow(); P.shotAnimT=0.14;
+      var baseDmg=14*s.shotMul*(sci.overheated?1+0.40*s.overheat:1);
+      /* 圧力循環の回収上限は1回の射撃（散弾・跳弾含む）で共有する */
+      var retGroup={left:s.pressure>0?4:0,per:2*s.pressure};
+      var pellets=[{vy:0,mul:1,gauge:1.2}];
+      for(var pi=1;pi<=s.scatter;pi++){
+        pellets.push({vy:-150*pi,mul:0.30,gauge:0.5});
+        pellets.push({vy:150*pi,mul:0.30,gauge:0.5});
+      }
+      pellets.forEach(function(pel){
+        projs.push({x:P.x+P.w/2+P.face*26,y:P.y+26,vx:P.face*720*s.shotSpeed,vy:pel.vy,r:9,
+          dmg:baseDmg*pel.mul,owner:"player",life:1.1,pierce:s.pierce,hitSet:{},
+          explosive:s.explode>0||(G.syn.steam&&pel.mul===1),explMul:s.explode>0?0.6:0.35,color:"#bfe8f2",source:"shot",
+          ricochet:s.ricochet,critBonus:s.shotCrit,critDmgBonus:s.shotCritDmg,
+          gaugeGain:pel.gauge,retGroup:retGroup});
+      });
+      steamPuff(P.x+P.w/2+P.face*30,P.y+26,5+s.scatter*3,6+s.scatter*4);
+      if(!P.onGround)P.vx-=P.face*(40+18*s.scatter); /* 反動 */
       SFX.shot();
-    }else{ floater(P.x+P.w/2,P.y-12,"蒸気不足","#9fd4e8"); tone(200,0.1,"square",0.05,140); }
+      if(s.scatter>0)noiseSfx(0.14,0.10,1100);
+      if(s.overpressure>0)tone(180,0.16,"sawtooth",0.08,70);
+    }else{
+      floater(P.x+P.w/2,P.y-12,"蒸気不足（あと"+Math.ceil(sci.cost-P.energy)+"）","#9fd4e8");
+      tone(200,0.1,"square",0.05,140);
+    }
   }
   /* 必殺技（スタート画面で選んだもの。ラン中は変更不可） */
   if(actPressed("special")) useSpecial();
@@ -1752,34 +1876,53 @@ function updatePlayer(dt){
     P.vx=lerp(P.vx,0,1-Math.pow(0.0001,dt));
   }else{
     var accel=P.onGround?((themeOf(G.floor).hazard==="frost"||P.iceT>0)?4.5:14):8*s.airControl; /* 冷却塔・氷床は滑る */
+    if(P.wallKickLock>0&&!P.onGround)accel*=0.35; /* 壁キック直後は勢いを保持 */
     P.vx=lerp(P.vx,move*speed,1-Math.exp(-accel*dt));
-    if(move!==0&&P.atkT<=0)P.face=move;
+    if(move!==0&&P.atkT<=0&&P.wallKickLock<=0)P.face=move; /* 壁キック直後は離れる向きを保持 */
   }
-  /* ジャンプ／壁蹴り／すり抜け */
+  /* ジャンプ／壁蹴り／すり抜け
+     壁接触は物理判定に加えて近接6pxでも拾い、離れてから0.14秒は蹴れる（壁コヨーテ）。
+     入力バッファと合わせ、壁に触れる直前・離れた直後の押下でも壁キックが成立する。 */
   var jumpHeld=actDown("jump");
-  if(P.jumpBuf>0&&P.dashT<=0){
-    if(actDown("down")&&P.onGround&&P.standingY!==null&&P.standingY<GROUND_Y-4){
+  var wallKickDir=P.wallDir!==0?P.wallDir:(P.wallCoyote>0?P.wallCoyoteDir:0);
+  if(P.jumpBuf>0){
+    if(actDown("down")&&P.onGround&&P.standingY!==null&&P.standingY<GROUND_Y-4&&P.dashT<=0){
       P.dropT=0.28; P.y+=6; P.vy=80; P.jumpBuf=0; P.onGround=false;
-    }else if(P.onGround||P.coyote>0){
-      P.vy=-880*s.jumpMul; P.onGround=false; P.coyote=0; P.jumpBuf=0;
-      P.airJumpsLeft=s.airJumps; SFX.jump(); steamPuff(P.x+P.w/2,P.y+P.h,6,16);
-    }else if(P.wallDir!==0){
-      P.vy=-840*s.jumpMul; P.vx=-P.wallDir*430; P.face=-P.wallDir; P.jumpBuf=0;
-      SFX.jump(); burst(P.x+(P.wallDir>0?P.w:0),P.y+40,10,"#e8c476",160,0.35,3);
-    }else if(P.airJumpsLeft>0){
+    }else if(P.onGround||(P.coyote>0&&wallKickDir===0)){
+      P.vy=-880*s.jumpMul; P.onGround=false; P.coyote=0; P.jumpBuf=0; P.dashT=0;
+      P.airJumpsLeft=s.airJumps; P.wallChain=0; P.wallChainDir=0;
+      SFX.jump(); steamPuff(P.x+P.w/2,P.y+P.h,6,16);
+    }else if(wallKickDir!==0&&!(P.wallKickCd>0&&wallKickDir===P.wallChainDir)){
+      wallKick(wallKickDir,move);
+    }else if(P.airJumpsLeft>0&&P.dashT<=0){
       P.airJumpsLeft--; P.vy=-800*s.jumpMul; P.jumpBuf=0;
       SFX.jump(); steamPuff(P.x+P.w/2,P.y+P.h,12,20);
       burst(P.x+P.w/2,P.y+P.h,10,"#d8e6e2",180,0.35,3);
     }
   }
-  if(!jumpHeld&&prevJumpHeld&&P.vy<-300)P.vy=-300; // 可変ジャンプ
+  if(!jumpHeld&&prevJumpHeld&&P.vy<-300&&P.jumpCutGrace<=0)P.vy=-300; // 可変ジャンプ（壁キック直後は猶予）
   prevJumpHeld=jumpHeld;
-  /* 壁ずり */
+  /* 壁ずり：前フレームの接触状態で落下速度を物理の前に抑える */
+  if(P.wallSliding&&move===P.wallDir&&P.vy>170)P.vy=170;
   var wasGround=P.onGround;
   physics(P,dt,{dropT:P.dropT});
-  if(!P.onGround&&P.wallDir!==0&&move===P.wallDir&&P.vy>190)P.vy=190;
+  if(!P.onGround){
+    if(P.x<=32)P.wallDir=-1;
+    else if(P.x>=WORLD_W-26-P.w-6)P.wallDir=1;
+    if(P.wallDir!==0&&P.wallKickLock<=0){ P.wallCoyote=0.14; P.wallCoyoteDir=P.wallDir; }
+  }
+  P.wallSliding=!P.onGround&&P.wallDir!==0&&move===P.wallDir&&P.vy>60;
+  if(P.wallSliding){
+    var slideCap=P.wallChain>=4?260:170; /* 同じ壁で蹴り続けると摩擦が落ちる */
+    if(P.vy>slideCap)P.vy=slideCap;
+    if(R()<0.75)particles.push({x:P.wallDir>0?P.x+P.w:P.x,y:P.y+rr(18,52),
+      vx:-P.wallDir*rr(40,110),vy:rr(-30,60),life:0.32,maxLife:0.32,
+      color:"#e8c476",size:3,grav:260});
+    if(P.slideSfxT<=0){ P.slideSfxT=0.16; SFX.wallSlide(); }
+  }
   if(P.onGround){
     P.coyote=0.11; P.airJumpsLeft=s.airJumps;
+    P.wallChain=0; P.wallChainDir=0; P.wallSliding=false;
     if(!wasGround&&P.vy===0)steamPuff(P.x+P.w/2,P.y+P.h,4,14);
   }
   /* 攻撃進行 */
@@ -2926,8 +3069,37 @@ function updateProjs(dt){
           var pdmg=canReflect?pr.dmg*0.3:pr.dmg; /* 反射の隙（クールダウン中）でも蒸気弾は減衰 */
           if(canReflect)floater(e.x+e.w/2,e.y-14,"減衰","#9fe8f2");
           damageEnemy(e,pdmg,{fromPlayer:true,canCrit:true,heavy:!!pr.heavy,source:pr.source||"proj",
-            fromX:pr.x-pr.vx*0.05,
-            kb:(pr.vx>0?1:-1)*(pr.heavy?380:150),gauge:(pr.heavy||pr.drone)?0:1.2});
+            fromX:pr.x-pr.vx*0.05,critBonus:pr.critBonus||0,critDmgBonus:pr.critDmgBonus||0,
+            kb:(pr.vx>0?1:-1)*(pr.heavy?380:150),
+            gauge:pr.gaugeGain!==undefined?pr.gaugeGain:((pr.heavy||pr.drone)?0:1.2)});
+          /* 圧力循環器：命中で蒸気を回収（1回の射撃で上限まで） */
+          if(pr.retGroup&&pr.retGroup.left>0&&pr.retGroup.per>0){
+            var retGain=Math.min(pr.retGroup.per,pr.retGroup.left);
+            pr.retGroup.left-=retGain;
+            P.energy=clamp(P.energy+retGain,0,G.stats.energyMax);
+            burst(e.x+e.w/2,e.y+e.h/2,5,"#6fc6dc",120,0.3,3);
+          }
+          /* 跳弾弁：近くの別の敵へ跳ねる（跳弾も銃反射の対象になる） */
+          if(pr.ricochet>0){
+            var rt=null,rd2=280*280;
+            enemies.forEach(function(o){
+              if(o===e||o.dead||o.state==="spawn"||pr.hitSet[o.id])return;
+              var dd=dist2(o.x+o.w/2,o.y+o.h/2,e.x+e.w/2,e.y+e.h/2);
+              if(dd<rd2){rd2=dd;rt=o;}
+            });
+            if(rt){
+              var rdx2=(rt.x+rt.w/2)-(e.x+e.w/2),rdy2=(rt.y+rt.h/2)-(e.y+e.h/2),
+                  rm2=Math.hypot(rdx2,rdy2)||1;
+              projs.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:rdx2/rm2*640,vy:rdy2/rm2*640,r:8,
+                dmg:pdmg*0.6,owner:"player",life:0.8,pierce:0,
+                hitSet:Object.assign({},pr.hitSet),
+                explosive:false,explMul:0,color:"#ffe9a8",source:"shot",
+                ricochet:pr.ricochet-1,critBonus:pr.critBonus||0,
+                critDmgBonus:pr.critDmgBonus||0,gaugeGain:0.4,retGroup:pr.retGroup});
+              burst(e.x+e.w/2,e.y+e.h/2,8,"#ffe9a8",200,0.3,3);
+              tone(1500,0.08,"triangle",0.05,2100);
+            }
+          }
           if(pr.explosive)explodeAt(pr.x,pr.y,86,pr.dmg*pr.explMul,false);
           if(pr.pierce>0)pr.pierce--;else{dead=true;}
           break;
@@ -3601,6 +3773,18 @@ function drawPlayer(){
   var coat="#2e5a54",coatD="#1f403b",skin="#e8b98a",brass="#c9973f",scarf="#b83a2a";
   if(P.hurtT>0){coat="#a84a3a";}
   /* 脚 */
+  if(P.wallSliding){ /* 壁に足を突っ張る姿勢＋擦過の線 */
+    var wd=P.wallDir;
+    limb(x+(wd>0?23:2),y+38-bob,9,22,"#33302e");
+    limb(x+(wd>0?26:0),y+56-bob,10,5,"#4a3820");
+    ctx.strokeStyle="rgba(232,196,118,0.75)";ctx.lineWidth=2;
+    for(var si=0;si<3;si++){
+      ctx.beginPath();
+      ctx.moveTo(x+(wd>0?34:0),y+24+si*14-bob);
+      ctx.lineTo(x+(wd>0?34:0)-wd*10,y+18+si*14-bob);
+      ctx.stroke();
+    }
+  }
   limb(x+9+legSwing,y+44-bob,9,20,"#33302e");
   limb(x+19-legSwing,y+44-bob,9,20,"#262422");
   limb(x+8+legSwing,y+60-bob,12,5,"#4a3820");
@@ -3652,13 +3836,30 @@ function drawPlayer(){
     handX=x+17+f*16;handY=y+28-bob;
     ctx.strokeStyle="rgba(255,233,168,0.95)";ctx.lineWidth=5;
     ctx.beginPath();ctx.arc(x+17+f*10,y+30-bob,34,f>0?-1.2:Math.PI-1.2,f>0?1.2:Math.PI+1.2);ctx.stroke();
+  }else if(P.shotAnimT>0&&P.atkT<=0){
+    handX=x+17+f*20;handY=y+26-bob; /* 蒸気銃を構える */
   }else if(P.flaskT>0){
     handX=x+17+f*8;handY=y+14-bob;
     limb(handX-4,handY-12,9,13,"#7fc46a");limb(handX-2,handY-16,5,5,"#c9973f");
   }
   limb(x+13,y+26-bob,9,9,coatD);
   limb(handX-4,handY-4,9,9,skin);
+  /* 蒸気銃（射撃直後の構えとマズルフラッシュ） */
+  if(P.shotAnimT>0&&P.atkT<=0){
+    limb(handX-4,handY-4,16,8,"#6e5226");
+    limb(handX+f*10-3,handY-3,14,5,"#c9973f");
+    limb(handX+f*22-2,handY-4,6,7,"#8a6a34");
+    if(P.shotAnimT>0.08){
+      ctx.fillStyle="rgba(255,233,168,0.95)";
+      ctx.beginPath();
+      ctx.moveTo(handX+f*26,handY-7);ctx.lineTo(handX+f*44,handY);
+      ctx.lineTo(handX+f*26,handY+7);ctx.closePath();ctx.fill();
+      ctx.fillStyle="rgba(191,232,242,0.8)";
+      ctx.beginPath();ctx.arc(handX+f*30,handY,7,0,Math.PI*2);ctx.fill();
+    }
+  }
   /* 刃 */
+  if(!(P.shotAnimT>0&&P.atkT<=0)){
   ctx.save();ctx.translate(handX,handY);
   var bladeA=P.atkT>0?lerp(-1.9,0.9,Math.min(1,atkProg*1.25))*f:(charging?-2.4*f:0.5*f);
   ctx.rotate(bladeA);
@@ -3666,6 +3867,7 @@ function drawPlayer(){
   S(3,-2.5,40,5,"#d8e6ea");S(3,-2.5,40,2,"#ffffff");
   ctx.fillStyle="#d8e6ea";ctx.beginPath();ctx.moveTo(43,-2.5);ctx.lineTo(52,0);ctx.lineTo(43,2.5);ctx.fill();
   ctx.restore();
+  }
   /* 背中のボイラー */
   limb(x+(f>0?0:27),y+24-bob,8,18,"#8a6a34");
   limb(x+(f>0?1:28),y+20-bob,6,6,"#b0662f");
@@ -4286,7 +4488,7 @@ function render(){
 /* ---------------- HUD ---------------- */
 var el={};
 ["hpFill","hpNum","enFill","enNum","spFill","spNum","flasks","dashPips","floorLabel","themeLabel",
- "enemyLabel","gearLabel","timeLabel","bossBar","bossName","bossFill","bossBar2","bossName2","bossFill2","hintBar","bestLine","muteBtn"]
+ "enemyLabel","gearLabel","timeLabel","bossBar","bossName","bossFill","bossBar2","bossName2","bossFill2","hintBar","bestLine","muteBtn","shotInfo"]
  .forEach(function(id){el[id]=document.getElementById(id)});
 var hudCache={};
 var hudEl=document.getElementById("hud");
@@ -4297,6 +4499,15 @@ function updateHUD(force){
   el.hpNum.textContent=Math.ceil(P.hp)+" / "+s.maxHp+(P.shield>0.5?"  +盾"+Math.ceil(P.shield):"");
   el.enFill.style.width=clamp(P.energy/s.energyMax*100,0,100)+"%";
   el.enNum.textContent=Math.floor(P.energy)+" / "+s.energyMax;
+  var sci=shotCostInfo();
+  var shotKey=(sci.overheated?"hot":(P.energy>=sci.cost?"ready":"low"+Math.ceil(sci.cost-P.energy)))+":"+Math.ceil(sci.cost);
+  if(force||hudCache.shot!==shotKey){
+    hudCache.shot=shotKey;
+    el.shotInfo.textContent="蒸気銃 "+(sci.overheated?"過熱中・消費"+Math.ceil(sci.cost):
+      (P.energy>=sci.cost?"射撃可・消費"+Math.ceil(sci.cost):
+       "蒸気不足・あと"+Math.ceil(sci.cost-P.energy)));
+    el.shotInfo.style.color=sci.overheated?"#ffb060":(P.energy>=sci.cost?"#9fd4e8":"#ff8a70");
+  }
   el.spFill.style.width=clamp(P.gauge,0,100)+"%";
   var spNow=specialById(G.special);
   el.spNum.textContent=P.gauge>=spNow.cost?spNow.name+" READY":Math.floor(P.gauge)+" / "+spNow.cost;
@@ -4387,6 +4598,9 @@ function fillPause(){
     ["移動速度倍率","×"+s.speedMul.toFixed(2)],
     ["ダッシュ",s.dashCharges+"回 / 回復"+s.dashCd.toFixed(2)+"秒"],
     ["空中ジャンプ",s.airJumps+"回"],["随伴ドローン",s.drones+"機"],
+    ["蒸気射撃","威力×"+s.shotMul.toFixed(2)+" / 間隔"+shotCdNow().toFixed(2)+"秒 / 消費"+Math.ceil(shotCostInfo().cost)+
+      (s.scatter?" / 散弾+"+(s.scatter*2):"")+(s.ricochet?" / 跳弾"+s.ricochet:"")+
+      (s.pressure?" / 循環"+s.pressure:"")+(s.shotCrit?" / 銃会心+"+Math.round(s.shotCrit*100)+"%":"")],
     ["必殺技",specialById(G.special).name+"（消費"+specialById(G.special).cost+"）"],
     ["パリィ受付",s.parryWindow.toFixed(2)+"秒"],
     ["歯車",G.gears],["撃破数",G.kills]
@@ -4797,8 +5011,19 @@ window.TOWER_GAME={
     return e.type+":"+e.state+":hp"+Math.round(e.hp)+":chill"+(e.chill||0)+":frozen"+(e.frozenT>0?e.frozenT.toFixed(2):0)+(e.superElite?":SUPER":"")+(e.affix?":affix-"+e.affix.id+(e.affix2?"+"+e.affix2.id:""):"")+(e.bossId?":boss-"+e.bossId+":pat-"+(e.pattern||"-")+":surf-"+(e.surface||"-")+":lap"+(e.lap||1)+":low"+(e.lowT>0?e.lowT.toFixed(1):0)+":vuln"+(e.vulnT>0?e.vulnT.toFixed(1):0):"");});},
   audio:function(){return {bgmVolume:settings.bgmVolume,sfxVolume:settings.sfxVolume,
     muted:settings.muted,bgmGain:bgmGain?bgmGain.gain.value:null,
-    sfxGain:sfxGain?sfxGain.gain.value:null,bgmStep:bgmStep,
-    acState:AC?AC.state:null};}
+    sfxGain:sfxGain?sfxGain.gain.value:null,bgmStep:bgmStep,bgmMode:bgmMode,
+    acState:AC?AC.state:null};},
+  gun:function(){var s=G.stats,ci=shotCostInfo();
+    return {shotMul:s.shotMul,cd:shotCdNow(),cost:ci.cost,overheated:ci.overheated,
+      energy:P.energy,energyMax:s.energyMax,regen:s.energyRegen,scatter:s.scatter,
+      ricochet:s.ricochet,pressure:s.pressure,shotCrit:s.shotCrit,
+      overpressure:s.overpressure,synSteam:!!G.syn.steam,
+      projs:projs.filter(function(pr){return pr.owner==="player";}).length};},
+  wall:function(){return {x:Math.round(P.x),y:Math.round(P.y),vx:Math.round(P.vx),
+    vy:Math.round(P.vy),wallDir:P.wallDir,wallCoyote:+P.wallCoyote.toFixed(3),
+    chain:P.wallChain,sliding:P.wallSliding,onGround:P.onGround,face:P.face};},
+  place:function(x,y,vx,vy){P.x=x;P.y=y;P.vx=vx||0;P.vy=vy||0;P.onGround=false;
+    P.iframes=Math.max(P.iframes,1);return {x:P.x,y:P.y};}
 };
 </script>
 </body>
