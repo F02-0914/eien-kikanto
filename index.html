@@ -220,6 +220,46 @@ body.touch #touchBar{display:flex}
 .specCard .sdesc{font-size:11.5px;line-height:1.6;color:var(--parch)}
 @media (max-width:760px){.specGrid{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+/* 日英併記（タイトル画面のみ） */
+.enSub{display:block;font-size:12px;letter-spacing:.14em;color:var(--dim);font-weight:400;margin-top:3px;line-height:1.5}
+h1.title .enSub{font-size:clamp(13px,2.4vw,18px);letter-spacing:.34em;color:var(--parch);margin-top:6px}
+.titleSub .enSub{letter-spacing:.3em}
+.story .enSub{font-size:12.5px;letter-spacing:.02em;margin-top:8px;line-height:1.7}
+.specLabel .enSub{letter-spacing:.08em}
+.specCard .snameEn{font-size:11px;color:var(--brass2);letter-spacing:.03em;line-height:1.4}
+.specCard .sdescEn{font-size:10.5px;line-height:1.55;color:var(--dim)}
+#titleOverlay .bigBtn .enSub,#titleOverlay .subBtn .enSub{color:inherit;opacity:.75;font-size:11px;margin-top:2px}
+.bestLine .enSub{font-size:11.5px}
+/* 強化アイコン（SVG） */
+.medal svg{width:36px;height:36px;display:block}
+.specCard .medal svg{width:30px;height:30px}
+.buildChip{display:inline-flex;align-items:center;gap:5px}
+.buildChip svg{width:17px;height:17px;color:var(--brass2);flex:none}
+/* 言語・キーリバインド設定 */
+.langRow{display:flex;gap:8px}
+.langBtn{background:#1d150e;border:1px solid #8a6a34;border-radius:6px;padding:7px 18px;letter-spacing:.1em;min-width:104px}
+.langBtn[aria-pressed="true"]{background:#5f421e;border-color:var(--brass2);color:#fff3da;font-weight:700}
+.setSectionTitle{letter-spacing:.3em;color:var(--brass2);font-weight:700;margin:18px 0 4px;font-size:14px;text-align:center}
+.setNote{font-size:12px;color:var(--dim);line-height:1.7;text-align:center;margin:4px 0 8px}
+.keyRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 2px;border-bottom:1px solid rgba(138,106,52,.35);font-size:14px}
+.keyBtn{background:#1d150e;border:1px solid #8a6a34;border-radius:6px;padding:6px 12px;min-width:172px;text-align:center;letter-spacing:.06em}
+.keyBtn:hover{border-color:var(--brass2)}
+.keyBtn.listening{background:#6e2a1a;border-color:#f0a868;color:#ffe9a8;font-weight:700}
+.keyBtn kbd{margin:0 2px}
+#keybindMsg{min-height:1.5em;text-align:center;color:#9fd88a;font-size:13px;margin-top:8px}
+.keyBtns{display:flex;gap:6px;align-items:center}
+.keyClearBtn{background:#2b2016;border:1px solid #8a6a34;border-radius:6px;padding:6px 10px;font-size:12px;color:var(--dim)}
+.keyClearBtn:hover{border-color:#f0a868;color:#ffe9a8}
+.keyNone{color:var(--dim);font-style:italic}
+.keyChips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.keyChip{display:inline-flex;align-items:center;gap:2px;background:#1d150e;border:1px solid #8a6a34;border-radius:6px;padding:3px 4px 3px 10px;font-weight:700}
+.keyChip button{background:none;border:none;color:var(--dim);padding:2px 6px;min-height:26px;font-size:14px;line-height:1}
+.keyChip button:hover{color:#f0a868}
+.keyAddBtn{background:#2b2016;border:1px dashed #8a6a34;border-radius:6px;padding:6px 12px;font-size:12.5px}
+.keyAddBtn:hover{border-color:var(--brass2)}
+.keyAddBtn.listening{background:#6e2a1a;border:1px solid #f0a868;color:#ffe9a8;font-weight:700}
+@media (max-width:760px){.keyRow{align-items:flex-start}.keyChips{max-width:62%}}
+body.lang-en #touchBar::after{content:"Rotate to landscape for a bigger view"}
 </style>
 </head>
 <body>
@@ -257,17 +297,20 @@ body.touch #touchBar{display:flex}
       <!-- Title -->
       <div class="overlay show" id="titleOverlay">
         <div class="panel" style="max-width:880px">
-          <h1 class="title">永遠機関塔</h1>
-          <div class="titleSub">無限2Dアクションバトル</div>
+          <h1 class="title">永遠機関塔<span class="enSub">The Eternal Engine Tower</span></h1>
+          <div class="titleSub">無限2Dアクションバトル<span class="enSub">Endless 2D Action Battle</span></div>
           <p class="story">蒸気と歯車の塔は、どこまでも続いている。<br>
           階を制圧し、機関を強化し、守護者を斬り伏せて昇り続けよ。<br>
-          敵は皆強力。だが全ての攻撃には予兆がある――腕前でねじ伏せろ。</p>
-          <div class="specLabel">必殺技を選ぶ（<b>←→</b>キーでも切替／ラン中は変更不可）</div>
-          <div class="specGrid" id="specGrid" role="radiogroup" aria-label="必殺技選択"></div>
+          敵は皆強力。だが全ての攻撃には予兆がある――腕前でねじ伏せろ。
+          <span class="enSub">The tower of steam and gears rises without end.<br>
+          Clear each floor, upgrade your engine, and cut down its guardians as you climb.<br>
+          Every enemy is formidable — but every attack is telegraphed. Win with skill.</span></p>
+          <div class="specLabel">必殺技を選ぶ（<b>←→</b>キーでも切替／ラン中は変更不可）<span class="enSub">Choose your special (←/→ keys also switch; locked during a run)</span></div>
+          <div class="specGrid" id="specGrid" role="radiogroup" aria-label="必殺技選択 / Special selection"></div>
           <div class="menuCol">
-            <button class="bigBtn" id="startBtn" type="button">塔へ挑む</button>
-            <button class="subBtn" id="helpBtn" type="button">遊び方・操作</button>
-            <button class="subBtn" id="settingsBtn" type="button">設定</button>
+            <button class="bigBtn" id="startBtn" type="button">塔へ挑む<span class="enSub">Challenge the Tower</span></button>
+            <button class="subBtn" id="helpBtn" type="button">遊び方・操作<span class="enSub">How to Play / Controls</span></button>
+            <button class="subBtn" id="settingsBtn" type="button">設定<span class="enSub">Settings</span></button>
           </div>
           <div class="bestLine" id="bestLine"></div>
         </div>
@@ -393,8 +436,12 @@ body.touch #touchBar{display:flex}
 
       <!-- Settings -->
       <div class="overlay" id="settingsOverlay">
-        <div class="panel" style="max-width:560px">
+        <div class="panel" style="max-width:640px">
           <h2 class="panelTitle">設定</h2>
+          <div class="setRow"><span>言語</span><span class="langRow">
+            <button class="langBtn" id="langJaBtn" type="button" aria-pressed="true">日本語</button>
+            <button class="langBtn" id="langEnBtn" type="button" aria-pressed="false">English</button>
+          </span></div>
           <div class="setRow"><span>画面揺れ</span><button class="toggleBtn" id="setShake" type="button" aria-pressed="true">ON</button></div>
           <div class="setRow"><span>ダメージ数字</span><button class="toggleBtn" id="setDmgNum" type="button" aria-pressed="true">ON</button></div>
           <div class="setRow"><span>フラッシュ軽減</span><button class="toggleBtn" id="setFlash" type="button" aria-pressed="false">OFF</button></div>
@@ -402,6 +449,11 @@ body.touch #touchBar{display:flex}
           <div class="setRow volRow"><label for="setBgmVolume">BGM音量</label><input type="range" id="setBgmVolume" min="0" max="100" step="1" value="80" aria-label="BGM音量"><output id="bgmVolumeVal" for="setBgmVolume">80%</output></div>
           <div class="setRow volRow"><label for="setSfxVolume">効果音音量</label><input type="range" id="setSfxVolume" min="0" max="100" step="1" value="70" aria-label="効果音音量"><output id="sfxVolumeVal" for="setSfxVolume">70%</output></div>
           <div class="setRow"><span>ミュート</span><button class="toggleBtn" id="setMute" type="button" aria-pressed="false">OFF</button></div>
+          <div class="setSectionTitle">操作キー変更</div>
+          <p class="setNote">「＋追加」を押してから割り当てたいキーを押すと、その操作にキーが追加されます（Escでキャンセル）。1つのキーには1つの操作だけ割り当てられます。既に別の操作に割り当て済みのキーを設定すると、そのキーは新しい操作へ移り、元の操作からは外れます。各キーの「×」で個別に解除でき、キーが無い操作は未割り当てになります。ゲームパッドとタッチボタンはそのまま使えます。</p>
+          <div id="keybindList"></div>
+          <div id="keybindMsg" role="status"></div>
+          <div class="menuCol" style="margin-top:10px"><button class="subBtn" id="keybindResetBtn" type="button">操作キーを初期設定に戻す</button></div>
           <div class="menuCol" style="margin-top:16px"><button class="subBtn" id="settingsBackBtn" type="button">戻る</button></div>
         </div>
       </div>
@@ -467,10 +519,657 @@ function fmtTime(s){s=Math.floor(s);return ("0"+Math.floor(s/60)).slice(-2)+":"+
 
 /* ---------------- 設定 ---------------- */
 var settings = { shake:true, dmgNum:true, flashReduce:false, touch:false,
-  bgmVolume:0.8, sfxVolume:0.7, muted:false };
+  bgmVolume:0.8, sfxVolume:0.7, muted:false, lang:"ja" };
 if (window.matchMedia && matchMedia("(pointer:coarse)").matches) settings.touch = true;
 function applyTouch(){ document.body.classList.toggle("touch", settings.touch); }
 applyTouch();
+
+/* ---------------- 言語（日本語／英語） ----------------
+   表示文字列は tr() を通して英語化する。タイトル画面だけは日英併記のまま。 */
+try{ var savedLang=localStorage.getItem("eien-lang"); if(savedLang==="en"||savedLang==="ja")settings.lang=savedLang; }catch(e){}
+var EN={
+/* 静的UI */
+"設定":"Settings","言語":"Language","画面揺れ":"Screen shake","ダメージ数字":"Damage numbers",
+"フラッシュ軽減":"Reduce flashing","タッチボタン表示":"Show touch buttons","BGM音量":"BGM volume",
+"効果音音量":"SFX volume","ミュート":"Mute","戻る":"Back","一時停止":"Pause","音 ON":"Sound ON","音 OFF":"Sound OFF",
+"蒸気":"Steam","必殺":"Special","回復フラスコ":"Healing flask","ダッシュ":"Dash","蒸気銃の状態":"Steam gun status",
+"遊び方・操作":"How to Play / Controls","機関強化":"Engine Upgrades","強化を1つ選んでください":"Choose one upgrade",
+"リロール":"Reroll","現在の性能":"Current stats","取得済みビルド":"Acquired build",
+"シナジー（同系統3つ以上）":"Synergies (3+ of a school)","再開する":"Resume",
+"ランを終了してタイトルへ":"End run and return to title","塔はまだ続く":"The tower goes on",
+"最終ビルド":"Final build","最初から挑む":"Try again from the start","タイトルへ":"To title",
+"操作キー変更":"Remap controls",
+"「＋追加」を押してから割り当てたいキーを押すと、その操作にキーが追加されます（Escでキャンセル）。1つのキーには1つの操作だけ割り当てられます。既に別の操作に割り当て済みのキーを設定すると、そのキーは新しい操作へ移り、元の操作からは外れます。各キーの「×」で個別に解除でき、キーが無い操作は未割り当てになります。ゲームパッドとタッチボタンはそのまま使えます。":
+"Press \"+ Add\", then press a key to add it to that action (Esc cancels). Each key can belong to only one action: assigning a key that another action already uses moves it to the new action and removes it from the old one. Use the \u00d7 on each key to remove it individually; an action with no keys is unassigned. Gamepad and touch buttons keep working as before.",
+"操作キーを初期設定に戻す":"Reset controls to defaults","解除":"Clear","＋追加":"+ Add","未割り当て":"Unassigned",
+"キーを押してください…":"Press a key…",
+"タッチ操作":"Touch controls","左へ":"Move left","右へ":"Move right","下":"Down",
+"回復":"Heal","盾":"Shield","射撃":"Shoot","疾走":"Dash","強撃":"Heavy","斬撃":"Slash","跳躍":"Jump",
+"永遠機関塔 ゲーム画面":"The Eternal Engine Tower game screen",
+"まだ強化がありません":"No upgrades yet","まだ記録はありません。塔の頂は存在しないと言われています。":
+"No records yet. They say the tower has no summit.",
+"— セッションベスト更新 —":"— New session best —",
+/* テーマ */
+"ボイラー室":"Boiler Room","時計仕掛け回廊":"Clockwork Corridor","飛行船ドック":"Airship Dock",
+"鋳造所":"Foundry","観測塔":"Observatory","深淵機関区":"Abyssal Engine Ward","氷結冷却塔":"Frozen Cooling Tower",
+"雷鳴発電区画":"Thunder Generator Sector","毒霧錬金区画":"Toxic Alchemy Sector",
+/* 敵 */
+"自動人形":"Automaton","ボイラー小鬼":"Boiler Imp","狙撃砲台":"Sniper Turret","哨戒ドローン":"Patrol Drone",
+"蒸気槍兵":"Steam Lancer","分裂歯車獣":"Splitting Gearbeast","盾騎士":"Shield Knight","砲術師":"Artillerist",
+"整備士":"Mechanic","転輪歯車車":"Roller Gearwheel","爆撃飛行船":"Bomber Airship","歯車翼獣":"Gear Wyvern",
+"妨害塔ジャマー":"Jammer Tower","凍結妨害塔グレイシア":"Frost Jammer Glacia","電磁妨害塔ボルテージ":"Volt Jammer Voltage",
+"腐食ガス散布機ミストラル":"Corrosive Sprayer Mistral","飛行妨害機ジャミングバード":"Jamming Bird",
+"反射鏡兵ミラーガード":"Mirror Guard","小歯車獣":"Gearling",
+/* エリート能力・妨害 */
+"疾風":"Swift","重装":"Armored","爆発":"Volatile","再生":"Regenerating","銃反射":"Gun Reflect","ドローン無効":"Drone Jammer",
+"ドローン妨害":"Drone Jam","ドローン凍結":"Drone Freeze","電磁妨害":"EMP Jam","腐食ガス妨害":"Corrosive Jam","飛行妨害":"Aerial Jam",
+"超強化":"Super Elite",
+/* ボス */
+"歯車巨人 グラング":"Gear Giant Grang","時計仕掛けの公爵夫人":"The Clockwork Duchess",
+"飛行船提督 ヴァルガス":"Airship Admiral Vargas","炉心獣 イグニス":"Core Beast Ignis",
+"冷却塔の番人 フロストギア":"Cooling Tower Warden Frostgear","雷帝ボルトロン":"Thunder Emperor Voltron",
+"蒼穹要塞 アルバトロス":"Sky Fortress Albatross","配管這行獣 ヴェスパ":"Pipe-Crawler Vespa",
+"機構の龍 オロボロス":"Mechanism Dragon Oroboros",
+"全部入り：薙ぎ・突進・跳躍叩きつけ・弾幕・召喚・レーザー・螺旋弾・掴み・機雷・フェイント・瞬間移動・柱・ブレス":
+"All-rounder: sweeps, charges, slam leaps, barrages, summons, laser, spiral shots, grab, mines, feints, teleport, pillars, breath",
+"時間操作：背後瞬間移動斬り・振り子・歯車雨・時間減速・時計針落とし・時計鎖の掴み（紫）":
+"Time control: backstab teleport, pendulum, gear rain, time slow, clock-hand drops, clock-chain grab (purple)",
+"艦隊指揮：飛行部隊召喚・舷側砲三連射・錨落とし・絨毯爆撃・錨鎖の掴み（紫）":
+"Fleet command: flying summons, broadside volleys, anchor drops, carpet bombing, anchor-chain grab (purple)",
+"炉心の獣：溶岩突進（炎の軌跡）・噴火柱・咆哮衝撃波・溶岩雨・炉心顎の掴み（紫）":
+"Core beast: lava charge with fire trail, eruption pillars, roar shockwave, lava rain, core-jaw grab (purple)",
+"絶対零度：冷気ブレス・氷柱落とし・氷床・氷柱列・吹雪・氷爪の掴み（紫）":
+"Absolute zero: frost breath, icicle drops, ice floor, icicle rows, blizzard, ice-claw grab (purple)",
+"雷帝：落雷・雷光ダッシュ・追尾連鎖雷・感電床・磁力爪の掴み（紫）":
+"Thunder emperor: lightning strikes, volt dash, homing chain lightning, electrified floor, magnetic-claw grab (purple)",
+"飛行要塞：絨毯爆撃・機銃掃射・風圧・急降下爆撃（着地時に弱点）・護衛召喚・降下爪の掴み（紫）":
+"Flying fortress: carpet bombing, strafing fire, wind pressure, dive bombing (weak point on landing), escort summons, diving-claw grab (purple)",
+"壁床這行：床・壁・天井這い・落下襲撃・粘着蒸気糸・床下潜行と出現襲撃・壁からの跳躍襲撃・蒸気糸の掴み（紫）":
+"Crawler: floor/wall/ceiling crawling, drop attacks, sticky steam silk, burrowing ambushes, wall leaps, steam-silk grab (purple)",
+"機構の龍：蒸気ブレス・尾薙ぎ・突進・螺旋弾幕・隕石雨・翼風圧・咆哮・機構爪の掴み（紫）・蒸気核露出（弱点）":
+"Mechanism dragon: steam breath, tail sweep, charge, spiral barrage, meteor rain, wing gusts, roar, mechanism-claw grab (purple), exposed steam core (weak point)",
+/* 系統・シナジー・レアリティ */
+"刃":"Blade","機動":"Mobility","防御":"Defense","吸収":"Absorb","属性":"Element","随伴":"Companion",
+"刃シナジー：クリティカル率+10%、クリティカルダメージ+30%":"Blade synergy: +10% crit rate, +30% crit damage",
+"蒸気シナジー：蒸気射撃が着弾時に小爆発し、蒸気消費-15%":"Steam synergy: steam shots explode on impact, -15% steam cost",
+"機動シナジー：敵撃破でダッシュが1回分回復する":"Mobility synergy: defeating an enemy restores one dash charge",
+"防御シナジー：シールドが割れた時に衝撃波を放つ":"Defense synergy: emit a shockwave when your shield breaks",
+"吸収シナジー：HP満タン時の回復分がシールドに変換される":"Absorb synergy: overhealing converts into shield",
+"属性シナジー：燃焼・感電・凍結の効果が50%強化される":"Element synergy: burn, shock and freeze effects are 50% stronger",
+"随伴シナジー：ドローンの射撃速度+40%":"Companion synergy: +40% drone fire rate",
+"盾シナジー：パリィ成功時に周囲へ衝撃波を放つ":"Shield synergy: successful parries emit a shockwave",
+"通常":"Common","希少":"Rare","英雄":"Epic","伝説":"Legendary",
+"伝説：2スタック分を得る":"Legendary: gain 2 stacks","新規取得":"New",
+
+/* 強化（60種） */
+"研ぎ澄まされた刃":"Honed Blade","攻撃力+20%（乗算でスタック）":"Attack +20% (multiplicative stacking)",
+"弱点看破":"Weak Point Insight","クリティカル率+8%":"Crit rate +8%",
+"断ち切る一閃":"Severing Flash","クリティカルダメージ+40%":"Crit damage +40%",
+"三段目の重み":"Weight of the Third Strike","弱攻撃3段目と溜め強攻撃のダメージ+35%":"3rd light hit and charged heavy damage +35%",
+"連撃機構":"Combo Mechanism","攻撃速度+10%":"Attack speed +10%",
+"処刑人の歯車":"Executioner's Gear","HP25%以下の敵へのダメージ+50%":"Damage +50% against enemies at 25% HP or below",
+"高圧ボイラー":"High-Pressure Boiler","蒸気射撃のダメージ+25%":"Steam shot damage +25%",
+"大型蒸気タンク":"Large Steam Tank","蒸気ゲージ最大値+25、回復速度+20%":"Max steam +25, steam regen +20%",
+"貫通蒸気弾":"Piercing Steam Rounds","蒸気射撃が敵を1体多く貫通し、弾速+15%":"Steam shots pierce one more enemy, projectile speed +15%",
+"爆裂蒸気弾":"Explosive Steam Rounds","蒸気射撃が着弾時に爆発し、周囲に60%ダメージ":"Steam shots explode on impact for 60% damage around them",
+"蒸気の残り香":"Lingering Steam","ダッシュの軌跡に触れた敵へ毎秒30ダメージの蒸気を残す":"Your dash leaves steam dealing 30 damage/sec to enemies it touches",
+"主砲の心臓":"Heart of the Main Cannon","必殺技のダメージ+30%":"Special damage +30%",
+"軽量フレーム":"Lightweight Frame","移動速度+8%":"Move speed +8%",
+"噴射ノズル改良":"Improved Jet Nozzle","ダッシュのクールダウン-18%":"Dash cooldown -18%",
+"二段噴射ブーツ":"Double-Jet Boots","空中ジャンプ+1回":"+1 midair jump",
+"残像機構":"Afterimage Mechanism","ダッシュのストック+1":"+1 dash charge",
+"バネ仕掛けの脚":"Spring-Loaded Legs","ジャンプ力+10%、空中制御+15%":"Jump power +10%, air control +15%",
+"装甲プレート":"Armor Plate","最大HP+20し、20回復する":"Max HP +20 and heal 20",
+"衝撃吸収材":"Shock Absorber","被ダメージ-6%（最大-40%）":"Damage taken -6% (max -40%)",
+"蒸気シールド":"Steam Shield","最大30のシールドを得る。5秒被弾しないと毎秒6回復":"Gain a shield of up to 30. Regenerates 6/sec after 5s without taking damage",
+"予備フラスコ":"Spare Flask","回復フラスコの所持上限+1し、1回分補充する":"+1 max healing flasks and refill one",
+"濃縮回復薬":"Concentrated Elixir","フラスコの回復量+15":"Flask healing +15",
+"危機回避機構":"Evasion Mechanism","被弾後の無敵時間+40%":"Invincibility after taking damage +40%",
+"吸血歯車":"Vampiric Gear","与ダメージの3%をHP回復":"Heal for 3% of damage dealt",
+"残骸回収":"Salvage","敵撃破時にHP2回復":"Heal 2 HP when defeating an enemy",
+"歯車磁石":"Gear Magnet","獲得歯車+30%":"Gears gained +30%",
+"反撃の恩恵":"Counter's Blessing","パリィ成功時にHP4回復":"Heal 4 HP on a successful parry",
+"燃焼コーティング":"Burning Coating","攻撃命中時に燃焼を付与（3秒間、毎秒8ダメージ）":"Hits apply burn (8 damage/sec for 3s)",
+"感電コイル":"Shock Coil","攻撃命中時に近くの敵へ連鎖する感電（12ダメージ）":"Hits chain lightning to nearby enemies (12 damage)",
+"氷の風":"Wind of Ice","近接命中で冷気が蓄積し5回で1.4秒完全凍結（凍結中は被ダメージ+30%、冷気は3.2秒で消える）。凍結中に溜め／最終段で粉砕爆発":
+"Melee hits build chill; 5 hits fully freeze for 1.4s (frozen enemies take +30% damage, chill fades after 3.2s). Charged/final hits shatter frozen enemies",
+"随伴ドローン":"Companion Drone","自動射撃ドローン+1機（1.2秒ごとに10ダメージ）":"+1 auto-firing drone (10 damage every 1.2s)",
+"ドローン武装強化":"Drone Armament","ドローンのダメージ+60%、射撃速度+15%":"Drone damage +60%, fire rate +15%",
+"受け流しの型":"Deflecting Form","パリィの受付時間+18%（上限0.38秒）":"Parry window +18% (max 0.38s)",
+"反射装甲":"Reflective Armor","パリィ反射ダメージ+80%、敵のよろけ時間+50%":"Parry reflect damage +80%, enemy stagger time +50%",
+"圧力変換器":"Pressure Converter","必殺ゲージの溜まりやすさ+25%":"Special gauge gain +25%",
+"衝撃波パリィ":"Shockwave Parry","パリィ成功時に周囲の敵へ25ダメージの衝撃波":"Successful parries emit a shockwave dealing 25 damage to nearby enemies",
+"四段連撃機構":"Four-Strike Mechanism","弱攻撃に4段目（38ダメージ・衝撃波・ゲージ大回収）を追加。重ね取りで4段目ダメージ+35%":
+"Adds a 4th light hit (38 damage, shockwave, big gauge gain). Stacking: 4th hit damage +35%",
+"連撃圧力計":"Combo Pressure Gauge","コンボ10ごとに与ダメージ+4%（最大+24%）。重ね取りで効果と上限が増加":
+"Damage +4% per 10 combo (max +24%). Stacking raises the effect and cap",
+"圧縮バネ":"Compression Spring","溜め強攻撃の最大溜め時間を25%短縮（重ね取りで乗算）":"Charged heavy reaches full charge 25% faster (multiplicative stacking)",
+"最大溜め衝撃波":"Full-Charge Shockwave","最大溜め強攻撃が前方へ貫通衝撃波（45ダメージ）を放つ。重ね取りで+45ダメージ":
+"Fully charged heavy fires a piercing shockwave forward (45 damage). Stacking: +45 damage",
+"反撃斬り機構":"Counter-Slash Mechanism","パリィ成功時に近くの敵へ28ダメージの反撃斬り。重ね取りで+28ダメージ":
+"Successful parries counter-slash nearby enemies for 28 damage. Stacking: +28 damage",
+"静止歯車":"Still Gear","パリィ成功時に2秒間、敵と敵の飛び道具が45%減速。重ね取りで時間+1秒":
+"Successful parries slow enemies and their projectiles by 45% for 2s. Stacking: +1s",
+"疾走刃":"Dashing Blade","ダッシュ中に触れた敵へ22ダメージ（1回のダッシュで敵ごとに1回）。重ね取りで+22ダメージ":
+"Enemies touched while dashing take 22 damage (once per enemy per dash). Stacking: +22 damage",
+"噴射後の刃":"Afterburner Blade","ダッシュ後2秒以内の次の近接攻撃ダメージ+45%。重ね取りで+45%":
+"Next melee attack within 2s after dashing deals +45% damage. Stacking: +45%",
+"滞空機構":"Hover Mechanism","空中弱攻撃ダメージ+20%、ヒットで落下が止まり短く滞空。重ね取りで+20%":
+"Air light attacks +20% damage; hits halt your fall briefly. Stacking: +20%",
+"背水ボイラー":"Last-Stand Boiler","HP35%以下で与ダメージ+35%、移動速度+15%。重ね取りで効果が増加":
+"At 35% HP or below: damage +35%, move speed +15%. Stacking increases the effect",
+"歯車圧力変換":"Gear Pressure Converter","所持歯車50ごとに与ダメージ+5%（最大+30%）。重ね取りで上限+30%":
+"Damage +5% per 50 gears held (max +30%). Stacking: cap +30%",
+"値切り歯車":"Haggling Gear","強化リロールの費用-5（最低5）。重ね取りで-5ずつ":"Upgrade reroll cost -5 (min 5). Stacking: -5 each",
+"爆薬フラスコ":"Explosive Flask","フラスコ使用時に周囲へ35ダメージの衝撃波を放ち、敵の飛び道具を消す。重ね取りで+35ダメージ":
+"Using a flask emits a 35-damage shockwave and clears enemy projectiles. Stacking: +35 damage",
+"熱電爆発":"Thermoelectric Blast","燃焼中の敵に近接／蒸気弾が当たると爆発して周囲へ18ダメージ（敵ごとに1.6秒間隔）。重ね取りで+18ダメージ。燃焼と感電の両方所持時のみ出現":
+"Melee/steam hits on burning enemies explode for 18 area damage (1.6s per enemy). Stacking: +18. Only appears with both burn and shock",
+"凍結粉砕":"Frost Shatter","冷気・凍結中の敵への弱攻撃ダメージ+25%。最終段で粉砕して追加18ダメージ＋冷気爆発。重ね取りで効果が増加。氷の風所持時のみ出現":
+"Light attacks vs chilled/frozen enemies +25%. Final hits shatter for +18 and a chill burst. Stacking increases it. Only appears with Wind of Ice",
+"迎撃ドローン":"Interceptor Drone","パリィ成功時に全ドローンが即座に迎撃射撃。重ね取りで迎撃ダメージ+60%。ドローン所持時のみ出現":
+"Successful parries make all drones fire immediately. Stacking: intercept damage +60%. Only appears with a drone",
+"修復ドローン":"Repair Drone","射撃も行うドローン+1機、8秒ごとにHP3回復。重ね取りで機数+1、回復+3":
+"+1 shooting drone that also heals 3 HP every 8s. Stacking: +1 drone, +3 healing",
+"過熱機関":"Overheat Engine","蒸気ゲージ80%以上で蒸気射撃ダメージ+40%、消費-30%。重ね取りでダメージ効果が増加":
+"At 80%+ steam: steam shot damage +40%, cost -30%. Stacking increases the damage bonus",
+"連射バルブ":"Rapid-Fire Valve","蒸気射撃の発射間隔-15%、蒸気消費-6%（乗算でスタック）":"Steam shot interval -15%, steam cost -6% (multiplicative stacking)",
+"跳弾弁":"Ricochet Valve","蒸気弾が命中時に近くの別の敵へ60%ダメージで跳ねる。重ね取りで跳弾+1回":
+"Steam shots ricochet to another nearby enemy for 60% damage. Stacking: +1 ricochet",
+"散弾ノズル":"Scatter Nozzle","蒸気射撃が上下斜めへ30%ダメージの追加弾を放つ（発射間隔+15%）。重ね取りで追加弾がさらに上下へ増える":
+"Steam shots also fire diagonal pellets at 30% damage (interval +15%). Stacking adds more pellets",
+"圧力循環器":"Pressure Recycler","蒸気弾命中で蒸気+2回収（1回の射撃で最大+4まで）。重ね取りで1命中あたり+2（上限+4のまま）":
+"Steam shot hits refund +2 steam (max +4 per shot). Stacking: +2 per hit (cap stays +4)",
+"弱点照準器":"Weak-Point Sight","蒸気弾のクリティカル率+15%、クリティカルダメージ+25%（蒸気弾のみ）。重ね取り可":
+"Steam shot crit rate +15%, crit damage +25% (steam shots only). Can stack",
+"過圧ボイラー":"Overpressure Boiler","蒸気射撃ダメージ+55%、蒸気消費+50%（乗算でスタック）":"Steam shot damage +55%, steam cost +50% (multiplicative stacking)",
+/* 必殺技 */
+"蒸気解放・機関砲哮":"Steam Release: Engine Roar","全方位へ大爆発（120ダメージ・半径400）。周囲の敵と敵弾を吹き飛ばす万能型":
+"A huge all-direction blast (120 damage, radius 400) that blows away nearby enemies and projectiles. All-rounder",
+"断塔一閃":"Tower-Severing Flash","前方一直線へ超高火力の斬撃波（230ダメージ・貫通・太さ拡大）。ボス特化の単体火力型":
+"A devastating straight slash wave ahead (230 damage, piercing, extra wide). Single-target boss killer",
+"静止世界・連斬":"Still World: Triple Slash","敵と敵弾を3.8秒大幅減速し、全敵へ3連斬（各36ダメージ）。立て直し型":
+"Greatly slows enemies and projectiles for 3.8s and triple-slashes every enemy (36 damage each). Recovery type",
+"救援機関・随伴砲台":"Rescue Engine: Support Turrets","HP22%回復＋シールド25＋7秒間の一時砲台ドローン2機。選択中はゲージ回収-10%。継戦型":
+"Heal 22% HP + 25 shield + 2 temporary turret drones for 7s. Gauge gain -10% while selected. Endurance type",
+"消費ゲージ":"Gauge cost",
+
+/* 技名・予兆・フローター */
+"薙ぎ払い":"Sweep","突進":"Charge","跳躍叩きつけ":"Slam Leap","弾幕":"Barrage","増援召喚":"Summon Reinforcements",
+"レーザー":"Laser","螺旋弾":"Spiral Shots","掴み（パリィ不可）":"Grab (unparryable)","機雷設置":"Mine Laying",
+"フェイント":"Feint","瞬間移動":"Teleport","柱攻撃":"Pillar Attack","冷気ブレス":"Frost Breath","振り子":"Pendulum",
+"歯車雨":"Gear Rain","時間減速":"Time Slow","時計針落とし":"Clock-Hand Drop","舷側砲":"Broadside",
+"錨落とし":"Anchor Drop","絨毯爆撃":"Carpet Bombing","溶岩突進":"Lava Charge","噴火":"Eruption","咆哮":"Roar",
+"溶岩雨":"Lava Rain","氷柱落とし":"Icicle Drop","氷床":"Ice Floor","吹雪":"Blizzard","落雷":"Lightning Strike",
+"雷光ダッシュ":"Volt Dash","連鎖雷":"Chain Lightning","感電床":"Electrified Floor","機銃掃射":"Strafing Fire",
+"風圧":"Wind Pressure","急降下爆撃":"Dive Bombing","護衛召喚":"Summon Escorts","這行突進":"Crawl Charge",
+"落下襲撃":"Drop Attack","粘着蒸気糸":"Sticky Steam Silk","床下潜行":"Burrow","跳躍襲撃":"Leap Attack",
+"壁天井這行":"Wall/Ceiling Crawl","尾薙ぎ払い":"Tail Sweep","蒸気ブレス":"Steam Breath","隕石雨":"Meteor Rain",
+"蒸気核露出":"Steam Core Exposed",
+"時計鎖の掴み（パリィ不可）":"Clock-Chain Grab (unparryable)","錨鎖の掴み（パリィ不可）":"Anchor-Chain Grab (unparryable)",
+"炉心顎の掴み（パリィ不可）":"Core-Jaw Grab (unparryable)","氷爪の掴み（パリィ不可）":"Ice-Claw Grab (unparryable)",
+"磁力爪の掴み（パリィ不可）":"Magnetic-Claw Grab (unparryable)","降下爪の掴み（パリィ不可）":"Diving-Claw Grab (unparryable)",
+"蒸気糸の掴み（パリィ不可）":"Steam-Silk Grab (unparryable)","機構爪の掴み（パリィ不可）":"Mechanism-Claw Grab (unparryable)",
+"掴まれた！":"Grabbed!","掴":"GRAB","掴 ▶":"GRAB ▶","◀ 掴":"◀ GRAB",
+"冷気ブレス ▶▶":"Frost Breath ▶▶","◀◀ 冷気ブレス":"◀◀ Frost Breath",
+"! 出現位置":"! Teleport point","! 斬撃":"! Slash","! 出現襲撃":"! Ambush point",
+"レーザーパリィ済み":"Laser parried","錨":"Anchor","糸":"Silk","粘着糸":"Sticky silk","弱点露出":"Weak point exposed",
+"環境パリィ！":"Environment parry!","パリィ！":"Parry!","盾崩し！":"Shield broken!","装甲":"Armored",
+"粉砕！":"Shatter!","熱電爆発！":"Thermoelectric blast!","凍結！":"Frozen!","凍結":"Frozen",
+"守護者撃破":"Guardian defeated","フラスコ+1":"Flask +1","ポーション！":"Potion!","ポーション回復":"Potion heal",
+"壁の摩擦が限界に近い":"Wall friction near its limit","守護者が反応した！":"The guardian reacted!",
+"フラスコなし":"No flasks left","修理！":"Repaired!","蒸気-18":"Steam -18","機関、過熱":"Engine overheating",
+"最終形態":"Final form","小型ボス過熱！":"Mini-boss overheating!","時間減速パリィ！":"Time-slow parry!",
+"時間減速！":"Time slowed!","回避！":"Evaded!","氷床！":"Ice floor!","感電床！":"Electrified floor!",
+"蒸気核露出！弱点":"Steam core exposed! Weak point","レーザーパリィ！":"Laser parry!","弱点露出！":"Weak point exposed!",
+"風圧パリィ！":"Wind parry!","吹雪パリィ！":"Blizzard parry!","連撃！":"Combo attack!","出現！弱点露出":"Appeared! Weak point exposed",
+"妨害":"Jammed","反射！":"Reflected!","減衰":"Dampened","粘着糸で鈍足":"Slowed by silk","冷気で鈍足":"Slowed by chill",
+"昇降機":"Elevator","昇降機が開いた":"Elevator open","昇降機に乗り込んで次の階へ":"Board the elevator to the next floor",
+"パルス":" pulse","反":"↩",
+"警告":"Warning","警告・2体同時":"Warning: two at once",
+" が現れた（2巡目：攻撃頻度上昇）":" appeared (Lap 2: attacks more often)"," が現れた（4巡目：ステータス超絶強化）":" appeared (Lap 4: stats massively boosted)",
+"（深層：超強化・小型ボス出現）":" (Deep floors: super elites & mini-bosses appear)",
+/* HUD・ステータス・リザルト */
+"蒸気銃":"Steam gun","過熱中・消費":"Overheated · cost ","射撃可・消費":"Ready · cost ","蒸気不足・あと":"Not enough steam · need ",
+"守護者戦":"Guardian battle","残敵":"Enemies left","歯車":"Gears","撃破":"Kills",
+"到達階":"Floor reached","攻撃力倍率":"Attack multiplier","クリティカル率":"Crit rate","最大HP":"Max HP",
+"被ダメージ軽減":"Damage reduction","移動速度倍率":"Move speed multiplier","空中ジャンプ":"Midair jumps",
+"随伴ドローン数":"Companion drones","蒸気射撃":"Steam shot","必殺技":"Special","パリィ受付":"Parry window",
+"撃破数":"Enemies defeated","発動中":"Active","未発動":"Inactive","生存時間":"Survival time",
+"与ダメージ":"Damage dealt","被ダメージ":"Damage taken","パリィ成功":"Successful parries",
+"最大コンボ":"Max combo","所持歯車":"Gears held","セッションベスト":"Session best",
+"威力×":"Power x","間隔":"interval ","散弾+":"scatter +","跳弾":"ricochet ","循環":"recycle ","銃会心+":"gun crit +",
+"消費":"cost ","系統":" school","小型・":"Mini ","超強化・":"Super Elite · ",
+/* 操作名（キーリバインド・ヘルプ） */
+"左移動":"Move left","右移動":"Move right","ジャンプ":"Jump","すり抜け落下":"Drop through platform",
+"弱攻撃":"Light attack","溜め強攻撃":"Charged heavy attack","パリィ":"Parry","回復フラスコ使用":"Use healing flask",
+"移動":"Move","壁蹴り":"Wall kick"
+};
+
+var EN_KEYS=Object.keys(EN).sort(function(a,b){return b.length-a.length;});
+var EN_PATTERNS=[
+ [/^(\d+)階 制圧 — 機関強化$/,"Floor $1 Cleared — Engine Upgrades"],
+ [/^(\d+)階 制圧$/,"Floor $1 Cleared"],
+ [/^(\d+)階で倒れた$/,"Fell on Floor $1"],
+ [/^(\d+) 階$/,"Floor $1"],
+ [/^強化を1つ選んで(\d+)階へ進みます（同系統3つでシナジー）$/,"Choose one upgrade and advance to Floor $1 (3 of a school triggers a synergy)"],
+ [/^セッションベスト：(\d+)階到達 \/ 撃破(\d+) \/ (.+)$/,"Session best: Floor $1 / $2 kills / $3"],
+ [/^リロール（歯車(\d+)）$/,"Reroll ($1 gears)"],
+ [/^昇降機が開いた（歯車\+(\d+)）$/,"Elevator open (Gears +$1)"],
+ [/^ゲージ不足（必要(\d+)）$/,"Not enough gauge (need $1)"],
+ [/^蒸気不足（あと(\d+)）$/,"Not enough steam (need $1 more)"],
+ [/^会心 (\d+)$/,"CRIT $1"],
+ [/^冷気×(\d+)$/,"Chill x$1"],
+ [/^所持 ×(\d+) → ×(\d+)$/,"Owned x$1 → x$2"],
+ [/^消費ゲージ (\d+)$/,"Gauge cost $1"],
+ [/^(\d+)回 \/ 回復([\d.]+)秒$/,"$1 charges / recharge $2s"],
+ [/^(.+) が現れた（(\d+)巡目）$/,function(m){return tr(m[1])+" appeared (Lap "+m[2]+")";}],
+ [/^(.+) が現れた$/,function(m){return tr(m[1])+" appeared";}],
+ [/^(.+) を倒した（残り(\d+)体）$/,function(m){return "Defeated "+tr(m[1])+" ("+m[2]+" left)";}],
+ [/^(.+) を倒した$/,function(m){return "Defeated "+tr(m[1]);}],
+ [/^(.+) の動きが変わった$/,function(m){return tr(m[1])+" changed its movements";}],
+ [/^(.+) 出現$/,function(m){return tr(m[1])+" appeared";}],
+ [/（(\d+)体）/g," ($1)"],
+ [/・(\d+)巡目/g," · Lap $1"],
+ [/^(.+)系統の強化を装着$/,function(m){return tr(m[1])+" upgrade equipped";}],
+ [/\+盾(\d+)/g,"+Shield $1"],
+ [/歯車\+(\d+)/g,"Gears +$1"],
+ [/([\d.]+)秒/g,"$1s"],
+ [/(\d+) 回$/,"$1"],
+ [/(\d+)回$/,"$1"],
+ [/(\d+)機$/,"$1"]
+];
+function tr(s){
+  if(settings.lang!=="en"||s===null||s===undefined)return s;
+  s=String(s);
+  if(!/[぀-ヿ一-鿿]/.test(s))return s;
+  if(EN[s]!==undefined)return EN[s];
+  for(var i=0;i<EN_PATTERNS.length;i++){
+    var p=EN_PATTERNS[i];
+    if(p[0].test(s)){
+      var out=typeof p[1]==="function"?s.replace(p[0],function(){return p[1](arguments);}):s.replace(p[0],p[1]);
+      if(!/[぀-ヿ一-鿿]/.test(out))return out;
+      s=out;break;
+    }
+  }
+  for(var j=0;j<EN_KEYS.length;j++){
+    var k=EN_KEYS[j];
+    if(s.indexOf(k)>=0)s=s.split(k).join(EN[k]);
+  }
+  s=s.replace(/（/g," (").replace(/）/g,")").replace(/：/g,": ").replace(/、/g,", ")
+     .replace(/。/g,". ").replace(/！/g,"!").replace(/？/g,"?").replace(/・/g," · ")
+     .replace(/＋/g," + ").replace(/／/g,"/").replace(/〜/g,"~").replace(/　/g," ")
+     .replace(/「/g,'"').replace(/」/g,'"').replace(/＆/g,"&").replace(/\s+/g," ").replace(/ \)/g,")").replace(/\)(?=[A-Za-z])/g,") ").trim();
+  return s;
+}
+/* 静的DOMの翻訳（タイトル画面とヘルプは別扱い） */
+function translateStaticDOM(){
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false);
+  var nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(node){
+    var p=node.parentElement;
+    if(!p||p.closest("#titleOverlay")||p.closest("#helpOverlay")||p.closest("script")||p.closest("style"))return;
+    if(node.__ja===undefined){
+      if(!/[぀-ヿ一-鿿]/.test(node.nodeValue))return;
+      node.__ja=node.nodeValue;
+    }
+    node.nodeValue=settings.lang==="en"?tr(node.__ja):node.__ja;
+  });
+  document.querySelectorAll("[aria-label],[title]").forEach(function(elm){
+    if(elm.closest("#titleOverlay"))return;
+    ["aria-label","title"].forEach(function(attr){
+      var v=elm.getAttribute(attr); if(!v)return;
+      var key="i18nOrig"+attr.replace("-","");
+      if(elm.dataset[key]===undefined){
+        if(!/[぀-ヿ一-鿿]/.test(v))return;
+        elm.dataset[key]=v;
+      }
+      elm.setAttribute(attr,settings.lang==="en"?tr(elm.dataset[key]):elm.dataset[key]);
+    });
+  });
+}
+function setLang(lang,save){
+  settings.lang=(lang==="en")?"en":"ja";
+  if(save!==false){try{localStorage.setItem("eien-lang",settings.lang);}catch(e){}}
+  document.documentElement.lang=settings.lang;
+  document.title=settings.lang==="en"?"Endless 2D Action Battle — The Eternal Engine Tower":"無限2Dアクションバトル — 永遠機関塔";
+  document.body.classList.toggle("lang-en",settings.lang==="en");
+  var jb=document.getElementById("langJaBtn"),eb=document.getElementById("langEnBtn");
+  if(jb)jb.setAttribute("aria-pressed",settings.lang==="ja"?"true":"false");
+  if(eb)eb.setAttribute("aria-pressed",settings.lang==="en"?"true":"false");
+  translateStaticDOM();
+  if(typeof renderHelp==="function")renderHelp();
+  if(typeof renderKeybinds==="function")renderKeybinds();
+  if(typeof renderSpecSelect==="function")renderSpecSelect();
+  if(typeof updateBestLine==="function"&&typeof el!=="undefined"&&el.bestLine)updateBestLine();
+  if(typeof G!=="undefined"&&G&&typeof updateHUD==="function")updateHUD(true);
+  if(typeof state!=="undefined"&&state==="paused"&&typeof fillPause==="function")fillPause();
+  if(typeof state!=="undefined"&&state==="upgrade"&&typeof renderCards==="function")renderCards();
+  if(typeof lastAnnounce!=="undefined"&&lastAnnounce&&typeof announceT!=="undefined"&&announceT>0){
+    document.getElementById("announceBig").textContent=tr(lastAnnounce.big);
+    document.getElementById("announceSub").textContent=tr(lastAnnounce.sub);
+  }
+}
+/* Canvasの文字も翻訳する（敵名・技名・予兆など） */
+(function(){
+  var fill=ctx.fillText.bind(ctx),measure=ctx.measureText.bind(ctx);
+  ctx.fillText=function(t,x,y,maxW){
+    t=tr(String(t));
+    if(maxW===undefined)return fill(t,x,y);
+    return fill(t,x,y,maxW);
+  };
+  ctx.measureText=function(t){return measure(tr(String(t)));};
+})();
+
+/* ---------------- ヘルプ（日英＋現在のキー割り当て） ---------------- */
+var HELP_NOTE_EN=[
+"<b>Rules</b>: Defeat every enemy on a floor to open the elevator. Board it, choose 1 of 3 upgrades, and move to the next floor. A boss appears every 5 floors, and the tower sector (9 types) changes every 10 floors. Death ends the run. Choose your special from 4 types on the title screen (Engine Roar / Tower-Severing Flash / Still World: Triple Slash / Rescue Engine); it cannot be changed during a run.",
+"<b>Healing potions</b>: Defeated enemies sometimes drop a green potion bottle even without upgrades (3% normal enemies / 12% elites / guaranteed from bosses). Touch it to heal 15% of max HP. At full HP you leave it in place, so you can pick it up after taking damage. It disappears after 18 seconds and blinks just before vanishing.",
+"<b>Specials</b>: Engine Roar is a 120-damage blast in all directions (radius 400); Tower-Severing Flash is a 230-damage piercing slash wave; Still World: Triple Slash greatly slows enemies for 3.8s and triple-slashes every enemy for 36 damage each; Rescue Engine heals 22% HP + 25 shield + 2 turret drones for 7s (gauge gain -10% while selected).",
+"<b>Light vs charged attacks</b>: Light attacks deal 17 → 19 → 30 damage over 0.90s total (about 73 DPS sustained) and build special gauge and steam on every hit; burn/shock/freeze also benefit from the hit count. A landing 3rd hit emits a small shockwave. You can cancel combos instantly with dash/parry, and the combo stage is kept briefly. A fully charged heavy deals 88 damage in one blow (0.9s charge + 0.55s recovery, about 61 DPS), so it loses on sustained damage but breaks the Shield Knight's armor and launches enemies far.",
+"<b>Parry</b>: On success, cooldown and recovery reset instantly and input buffering is accepted, so you can parry combo attacks and successive projectiles without a gap. Failed parries keep their recovery. Success staggers enemies, reflects projectiles, and restores special gauge. The Shield Knight's frontal armor is tough, so attack its back, use charged heavies, or follow up after a parry. Lava rain, gear rain, carpet bombing, anchors and mine explosions can be parried, as can eruption pillars, lightning, icicles, clock hands, Grang's pillars and lasers (success staggers the boss and restores gauge). A laser can be parried once per firing; after that, that firing deals no damage to you.",
+"<b>Environment parry</b>: Environmental damage (lava, spikes, steam vents, electricity, poison pools, tesla lightning, fire pools, electrified floors, corrosive gas) and the slow from ice floors and sticky silk can be negated briefly with an environment parry. Success makes environmental damage harmless for 0.85s, so you can cross fire pools and lava (a pale-blue ring and 'Environment parry!' appear). However, environment parries leave a 1.0s cooldown and do not restore gauge or trigger parry upgrades (heal, shockwave, counter-slash, slow, drone intercept), so you cannot spam them for invincibility or farming. Only purple grabs cannot be parried — dodge those with dash or jump.",
+"<b>Upgrades</b>: 60 types. They stack, and collecting 3 or more of one school activates a synergy. Reroll from 15 gears; each use costs +5 more (reset each floor).",
+"<b>Steam gun builds</b>: The steam school has gun-focused upgrades: Rapid-Fire Valve (interval -15%, cost -6%), Scatter Nozzle (diagonal pellets at 30% damage; close range and large enemies take every pellet), Ricochet Valve (hits bounce to another enemy at 60%), Pressure Recycler (hits refund steam for a self-sustaining cycle, max +4 per shot), Weak-Point Sight (steam-only crit rate +15%, crit damage +25%), and Overpressure Boiler (+55% damage for +50% cost). Combine them with High-Pressure Boiler, piercing, explosive rounds and Overheat Engine; 3 steam upgrades trigger the synergy (small explosion on hit, cost -15%). The top-left HUD always shows Ready / Overheated / Not enough steam and the cost, so you know whether you can keep firing. But Mirror Guards, Shield Knights (from the front) and Gun Reflect elites reflect steam shots including scatter and ricochet, so those counters require melee, back attacks or parries. Jammer domes still disable drones only; steam shots pass through. Freeze chill also only builds from melee hits, so melee keeps its role.",
+"<b>Wall kick</b>: Wall detection is forgiving: you can kick within 0.14s after leaving a wall, and jump input is buffered 0.14s ahead, so pressing just before touching the wall still works. Holding toward the wall jumps higher, holding away jumps farther, and momentum is kept. Wall sliding slows your fall, with sparks and sound to show it. Kicking the same wall repeatedly weakens each kick (from the 4th, sliding also speeds up); landing or kicking the opposite wall restores it, so you cannot climb one wall forever. Pressing jump while dashing into a wall cancels the dash into a wall kick.",
+"<b>Wind of Ice (Element: Freeze)</b>: Every melee hit builds chill; 5 hits fully freeze an enemy for 1.4s (bosses 0.55s; 4 hits in the Frozen Cooling Tower). Chill fades 3.2s after the last hit and does not build from drones or steam shots. Frozen enemies take +30% damage. Hitting a frozen enemy with a charged heavy or combo finisher causes a shatter explosion (12 + 8 per freeze stack). Thermoelectric Blast deals 18 per stack every 1.6s.",
+"<b>Deflecting Form</b>: Parry window +18% (max 0.38s). The base rule that a successful parry immediately enables the next parry is unchanged.",
+"<b>Counter enemies</b>: Jammer types (Jammer Tower / Frost Jammer / Volt Jammer / Corrosive Sprayer / Jamming Bird) nullify drone shots inside their dome and periodically pulse to stop drones. Mirror Guards, Shield Knights (from the front) and Gun Reflect elites reflect steam shots (reflected shots can be parried or dashed through). All of them die normally to melee, so deal with them yourself first.",
+"<b>Bosses</b>: 8 types, one every 5 floors, 8 per lap. Gear Giant Grang is the all-rounder; the other bosses use their own abilities plus a purple-telegraphed grab suited to each (flying bosses dive-grab, Vespa grabs from ceiling/wall/floor, the Mechanism Dragon uses its mechanism claw). Grabs are chosen at mid range and never used twice in a row. The flying boss Sky Fortress Albatross periodically descends, and its weak point is exposed after a dive. Vespa crawls over floor, walls and ceiling, using drop attacks, sticky steam silk and burrowing, but is in melee reach while floor-crawling and right after dropping or emerging. Every attack has a windup and danger display; only purple grabs cannot be parried.",
+"<b>Lap rules</b>: The 8 bosses form one lap. Lap 1 = floors 5-40 (normal); lap 2 = 45-80 (attack interval about 45% shorter, shorter windups, occasional combos); lap 3 = 85-120 (two bosses at once, each at about 62% HP and 85% attack, with staggered attack starts); lap 4 = 125-160 (massively boosted stats: HP about 2.6x, attack about 1.7x, speed about 1.35x); from lap 5 (floor 165), boss floors instead feature the Mechanism Dragon Oroboros as an exception (extremely strong, and stronger each lap).",
+"<b>Deep floors (80+)</b>: Some elites become Super Elites (two elite abilities at once, with higher HP, attack, size and rewards than normal elites; identified by a double gold aura and a 'Super Elite' label). Normal floors also mix in mini-boss enemies, smaller weakened versions of bosses (max 2 per floor). Mini versions have longer windups than the originals and display their move name, direction and range. Watch the range display to escape Mini Frostgear's breath, and the appearance marker to avoid Mini Duchess's teleport. Mini versions also use purple-telegraphed grabs. Neither appears below floor 80.",
+"<b>Sectors</b>: 9 types rotate every 10 floors (the Frozen Cooling Tower has slippery floors where chill shines, the Thunder Generator Sector has lightning, the Toxic Alchemy Sector has poison pools, and so on).",
+"<b>Difficulty</b>: Enemy HP and attack grow sharply on deeper floors (HP multiplier about 2.8x on floor 10, 3.9x on floor 20, 5.0x on floor 30). The early game is unchanged. Heavy attacks always have windups and danger-range displays.",
+"<b>BGM</b>: Boss fights switch to dedicated BGM with low drones, dissonance, heartbeat-like impacts and irregular metallic sounds; defeating the boss, losing, or returning to the title restores the normal BGM. Adjust volume with the settings sliders.",
+"<b>Input</b>: Keyboard, gamepad and touch buttons are supported. Best records are kept for this session."
+];
+var CATALOG_EN=[
+"Enemy Catalog (normal enemies)",
+"<b>Automaton</b>: Walks up and slashes. Watch the telegraph and parry or dodge.",
+"<b>Boiler Imp</b>: Hops closer and lights a self-destruct fuse at close range. Back off or kill it during the fuse.",
+"<b>Sniper Turret</b>: Fires a fast shot after an aim line. Keep moving; the shot can be parried.",
+"<b>Patrol Drone</b>: Drifts overhead and dive-charges. Step off the dive telegraph line.",
+"<b>Steam Lancer</b>: Keeps its distance, then charges fast with its lance. Dash sideways.",
+"<b>Splitting Gearbeast</b>: Approaches with leaps and splits into 2 Gearlings when defeated.",
+"<b>Gearling</b>: The small spawn from splitting. Fast but fragile.",
+"<b>Shield Knight</b>: Tough frontal armor that also reflects steam shots. Back attacks, charged heavies (shield break) and post-parry follow-ups work. Charges from long range.",
+"<b>Artillerist</b>: Keeps its distance and drops several mortars with landing markers. Leave the circles.",
+"<b>Mechanic</b>: Repairs wounded allies and boosts their speed. Kill it first.",
+"<b>Roller Gearwheel</b>: Winds up, then rolls fast and bounces off walls. Jump or dash.",
+"<b>Bomber Airship</b>: Drops aimed bombs from above. Move away from the landing circles.",
+"<b>Gear Wyvern</b>: Approaches in a wave and dives. Step off the telegraph line.",
+"<b>Jammer Tower</b>: Dome radius 300 nullifies drone shots; pulses stop drones for 2.6s. Kill it yourself.",
+"<b>Frost Jammer Glacia</b>: Dome 270; pulses freeze-stop drones for 3.4s and slow the player.",
+"<b>Volt Jammer Voltage</b>: Dome 310; wide pulses stop drones for 2.2s and drain 18 steam.",
+"<b>Corrosive Sprayer Mistral</b>: Dome 285; pulses stop drones for 2.8s and leave corrosive gas zones.",
+"<b>Jamming Bird</b>: A flying dome of 280; pulses stop drones for 2.4s and push you back with wind.",
+"<b>Mirror Guard</b>: Reflects frontal steam shots (reflected shots deal up to 22 damage and can be parried). Use melee, back attacks, or the opening right after a reflect. Fires mirror bolts from long range.",
+"Elite bonus abilities (identified by name and color)",
+"<b>Swift</b>: Move speed +35%. <b>Armored</b>: Shield worth 35% of HP. <b>Volatile</b>: Explodes when defeated. <b>Regenerating</b>: HP gradually recovers.",
+"<b>Gun Reflect</b>: Reflects frontal steam shots; melee and back attacks work. <b>Drone Jammer</b>: A radius-230 dome deletes drone shots; melee and steam shots work.",
+"<b>Super Elite (elite upper tier from floor 80)</b>: Two elite abilities at once, about 1.9x a normal elite's HP and 1.28x its attack, larger body, identified by a double gold aura and a 'Super Elite · ability + ability' label. About 2.5x the gears of a normal elite and a higher potion rate.",
+"Boss Catalog",
+"<b>Gear Giant Grang (Floor 5)</b>: The all-rounder. Sweeps, charges, slam leaps, barrages, summons, laser, spiral shots, unparryable grab (purple), mines, feints, teleport, pillars, frost breath, and even reactions to healing flasks. A complete test of reading telegraphs.",
+"<b>The Clockwork Duchess (Floor 10)</b>: Backstab teleport, pendulum, gear rain, time slow (escape the circle, dash, or parry), clock-hand drops (parryable), clock-chain grab (purple, unparryable). Watch the appearance marker.",
+"<b>Airship Admiral Vargas (Floor 15)</b>: Flying summons, broadside triple volleys, anchor drops with shockwaves, carpet bombing, anchor-chain grab (purple, unparryable). Clear the reinforcements first.",
+"<b>Core Beast Ignis (Floor 20)</b>: Lava charge leaving a fire trail, eruption pillars (parryable) plus fire pools (environment-parryable), roar shockwave, lava rain, core-jaw grab (purple, unparryable). Do not stand in floor fire.",
+"<b>Cooling Tower Warden Frostgear (Floor 25)</b>: Frost breath, aimed icicles (parryable), ice floor, icicle rows (parryable), blizzard, ice-claw grab (purple, unparryable). Position so the ice and blizzard do not trap your feet.",
+"<b>Thunder Emperor Voltron (Floor 30)</b>: Lightning strikes (parryable), volt dash, homing chain lightning, electrified floor, magnetic-claw grab (purple, unparryable). Stay away from lightning markers and the electrified floor.",
+"<b>Sky Fortress Albatross (Floor 35, flying)</b>: Carpet bombing, strafing fire, wind pressure, dive bombing, escort summons, diving-claw grab (purple, unparryable). Every two patterns it descends low, and right after landing from a dive its weak point is exposed (+35% damage taken), so press it with melee.",
+"<b>Pipe-Crawler Vespa (Floor 40)</b>: Crawls over floor, walls and ceiling. Floor crawl charges, ceiling drop attacks (landing marker; weak point exposed after landing), sticky steam silk (silk nests left on the floor slow movement), burrowing under the floor and emerging attacks (appearance telegraph), steam-silk grab (purple, unparryable; drop grab from the ceiling, leap grab from walls). Floor-crawling, just after dropping, and just after emerging are your melee chances.",
+"<b>Mechanism Dragon Oroboros (Floor 165+, lap 5 exception)</b>: A huge dragon-shaped mechanism. Steam breath, tail sweeps, charges, spiral barrages, meteor rain, wing gusts, roars, and a mechanism-claw grab (purple, unparryable). Every few attacks its chest steam core is exposed as a weak point (+35% damage taken). It grows stronger each lap.",
+"<b>Mini-boss enemies (normal floors from floor 80)</b>: Mini versions of the 8 bosses above. They use part of the original patterns and purple-telegraphed grabs in weakened form, and are clearly tougher than normal enemies. Longer windups than the originals display move name, direction and range, so dodge or parry by the display. The name label and appearance tell you which boss it copies. There is no mini Mechanism Dragon."
+];
+var helpOrig=null;
+function keysHTML(action){
+  var ks=(typeof KEYMAP!=="undefined"&&KEYMAP[action])||[];
+  if(!ks.length)return '<span class="keyNone">'+(settings.lang==="en"?"Unassigned":"未割り当て")+'</span>';
+  return ks.map(function(c){return '<kbd>'+keyLabel(c)+'</kbd>';}).join(' ');
+}
+function renderHelp(){
+  if(typeof KEYMAP==="undefined")return;
+  var en=settings.lang==="en";
+  var grid=document.querySelector(".helpGrid");
+  var rows=en?[
+    ["<b>Move</b> "+keysHTML("left")+" / "+keysHTML("right")],
+    ["<b>Jump</b> "+keysHTML("jump")+" (release to jump lower)"],
+    ["<b>Wall kick</b> Jump while touching a wall in midair (brief grace after leaving it; direction keys change the angle)"],
+    ["<b>Drop through</b> "+keysHTML("down")+" + Jump"],
+    ["<b>Dash</b> "+keysHTML("dash")+" or double-tap "+keysHTML("left")+"/"+keysHTML("right")+" quickly (has invincibility)"],
+    ["<b>Light combo</b> Mash "+keysHTML("attack")+" (hit count, gauge gain, cancelling)"],
+    ["<b>Charged heavy</b> Hold and release "+keysHTML("heavy")+" (single blow, shield break, launch)"],
+    ["<b>Steam shot</b> "+keysHTML("shot")+" (costs steam; cost and readiness show in the top-left HUD)"],
+    ["<b>Parry</b> "+keysHTML("parry")+" (success lets you parry again immediately)"],
+    ["<b>Special</b> "+keysHTML("special")+" (choose from 4 on the title screen; locked during a run)"],
+    ["<b>Healing flask</b> "+keysHTML("flask")+" (limited uses)"],
+    ["<b>Pause</b> "+keysHTML("pause")]
+  ]:[
+    ["<b>移動</b> "+keysHTML("left")+" / "+keysHTML("right")],
+    ["<b>ジャンプ</b> "+keysHTML("jump")+"（離すと低く跳ぶ）"],
+    ["<b>壁蹴り</b> 空中で壁に触れてジャンプ（壁を離れた直後でも猶予あり。方向キーで角度が変わる）"],
+    ["<b>すり抜け落下</b> "+keysHTML("down")+" ＋ ジャンプ"],
+    ["<b>ダッシュ</b> "+keysHTML("dash")+" / "+keysHTML("left")+"・"+keysHTML("right")+" 素早く2回押し（無敵時間あり）"],
+    ["<b>弱攻撃3段</b> "+keysHTML("attack")+" 連打（手数・ゲージ回収・キャンセル向き）"],
+    ["<b>溜め強攻撃</b> "+keysHTML("heavy")+" 長押し→離す（一撃・盾崩し・吹き飛ばし向き）"],
+    ["<b>蒸気射撃</b> "+keysHTML("shot")+"（蒸気ゲージ消費。消費量と射撃可否は左上HUDに表示）"],
+    ["<b>パリィ</b> "+keysHTML("parry")+"（成功で即座に次のパリィ可能）"],
+    ["<b>必殺技</b> "+keysHTML("special")+"（スタート画面で4種から選択。ラン中は変更不可）"],
+    ["<b>回復フラスコ</b> "+keysHTML("flask")+"（回数制）"],
+    ["<b>一時停止</b> "+keysHTML("pause")]
+  ];
+  grid.innerHTML=rows.map(function(r){return "<div>"+r[0]+"</div>";}).join("");
+  document.querySelector("#helpOverlay .panelTitle").textContent=en?"How to Play / Controls":"遊び方・操作";
+  document.getElementById("helpBackBtn").textContent=en?"Back":"戻る";
+  var note=document.querySelector(".helpNote");
+  var catalog=document.querySelector(".catalog");
+  if(!helpOrig){
+    helpOrig={note:note.innerHTML,
+      catalog:Array.prototype.map.call(catalog.children,function(c){return c.innerHTML;})};
+  }
+  note.innerHTML=en?HELP_NOTE_EN.join("<br>"):helpOrig.note;
+  Array.prototype.forEach.call(catalog.children,function(c,i){
+    c.innerHTML=en?(CATALOG_EN[i]||helpOrig.catalog[i]):helpOrig.catalog[i];
+  });
+}
+
+/* ---------------- 操作キー変更（キーリバインド） ----------------
+   1つのキーには1つの操作だけ。既に使われているキーを設定すると元の操作から移る。
+   1つの操作には複数キーを追加でき、個別に解除できる。未割り当ても可。 */
+var KEY_ACTIONS=[
+ ["left","左移動"],["right","右移動"],["jump","ジャンプ"],["down","すり抜け落下"],
+ ["dash","ダッシュ"],["attack","弱攻撃"],["heavy","溜め強攻撃"],["shot","蒸気射撃"],
+ ["parry","パリィ"],["special","必殺技"],["flask","回復フラスコ"],["pause","一時停止"]
+];
+function keyLabel(code){
+  var map={ArrowLeft:"←",ArrowRight:"→",ArrowUp:"↑",ArrowDown:"↓",Space:"Space",
+    ShiftLeft:"LShift",ShiftRight:"RShift",ControlLeft:"LCtrl",ControlRight:"RCtrl",
+    AltLeft:"LAlt",AltRight:"RAlt",MetaLeft:"LMeta",MetaRight:"RMeta",Escape:"Esc",
+    Enter:"Enter",Tab:"Tab",Backspace:"Backspace",Delete:"Delete",
+    Semicolon:";",Quote:"'",Comma:",",Period:".",Slash:"/",Backslash:"\\",
+    BracketLeft:"[",BracketRight:"]",Minus:"-",Equal:"=",Backquote:"`"};
+  if(map[code])return map[code];
+  if(code.indexOf("Key")===0)return code.slice(3);
+  if(code.indexOf("Digit")===0)return code.slice(5);
+  if(code.indexOf("Numpad")===0)return "Num"+code.slice(6);
+  return code;
+}
+function actionLabel(action){
+  for(var i=0;i<KEY_ACTIONS.length;i++)if(KEY_ACTIONS[i][0]===action)return tr(KEY_ACTIONS[i][1]);
+  return action;
+}
+function saveKeymap(){
+  try{localStorage.setItem("eien-keymap-v1",JSON.stringify(KEYMAP));}catch(e){}
+}
+function loadKeymap(){
+  try{
+    var raw=localStorage.getItem("eien-keymap-v1");
+    if(!raw)return;
+    var saved=JSON.parse(raw);
+    KEY_ACTIONS.forEach(function(pair){
+      var a=pair[0];
+      if(Array.isArray(saved[a]))KEYMAP[a]=saved[a].filter(function(c){return typeof c==="string";});
+    });
+    /* 保存データでも「1キー1操作」を保証する */
+    var seen={};
+    KEY_ACTIONS.forEach(function(pair){
+      var a=pair[0];
+      KEYMAP[a]=KEYMAP[a].filter(function(c){
+        if(seen[c])return false; seen[c]=a; return true;
+      });
+    });
+  }catch(e){}
+}
+var keybindListening=null;
+function keybindMsg(text){
+  var m=document.getElementById("keybindMsg");
+  if(m)m.textContent=text||"";
+}
+function renderKeybinds(){
+  var list=document.getElementById("keybindList");
+  if(!list||typeof KEYMAP==="undefined")return;
+  var en=settings.lang==="en";
+  list.innerHTML="";
+  KEY_ACTIONS.forEach(function(pair){
+    var action=pair[0];
+    var row=document.createElement("div");row.className="keyRow";
+    var label=document.createElement("span");label.textContent=actionLabel(action);
+    var chips=document.createElement("span");chips.className="keyChips";
+    var ks=KEYMAP[action]||[];
+    if(!ks.length){
+      var none=document.createElement("span");none.className="keyNone";
+      none.textContent=en?"Unassigned":"未割り当て";chips.appendChild(none);
+    }
+    ks.forEach(function(code){
+      var chip=document.createElement("span");chip.className="keyChip";
+      var name=document.createElement("span");name.textContent=keyLabel(code);
+      var del=document.createElement("button");del.type="button";del.textContent="×";
+      del.setAttribute("aria-label",(en?"Remove ":"解除 ")+keyLabel(code));
+      del.addEventListener("click",function(){
+        KEYMAP[action]=KEYMAP[action].filter(function(c){return c!==code;});
+        saveKeymap();renderKeybinds();renderHelp();updateHUD(true);
+        keybindMsg(en?("Removed "+keyLabel(code)+" from "+actionLabel(action)+".")
+                      :(actionLabel(action)+"から「"+keyLabel(code)+"」を解除しました。"));
+      });
+      chip.appendChild(name);chip.appendChild(del);chips.appendChild(chip);
+    });
+    var add=document.createElement("button");add.type="button";
+    add.className="keyAddBtn"+(keybindListening===action?" listening":"");
+    add.textContent=keybindListening===action?(en?"Press a key…":"キーを押してください…"):(en?"+ Add":"＋追加");
+    add.addEventListener("click",function(){
+      keybindListening=(keybindListening===action)?null:action;
+      keybindMsg(keybindListening?(en?"Press the key to add to "+actionLabel(action)+" (Esc cancels)."
+                                     :(actionLabel(action)+"に追加するキーを押してください（Escでキャンセル）。")):"");
+      renderKeybinds();
+    });
+    chips.appendChild(add);
+    row.appendChild(label);row.appendChild(chips);
+    list.appendChild(row);
+  });
+}
+function assignKey(action,code){
+  var en=settings.lang==="en";
+  if((KEYMAP[action]||[]).indexOf(code)>=0){
+    keybindMsg(en?(keyLabel(code)+" is already assigned to "+actionLabel(action)+".")
+                  :(actionLabel(action)+"には既に「"+keyLabel(code)+"」が割り当てられています。"));
+    return;
+  }
+  var movedFrom=null;
+  KEY_ACTIONS.forEach(function(pair){
+    var a=pair[0];
+    if(a!==action&&KEYMAP[a]&&KEYMAP[a].indexOf(code)>=0){
+      KEYMAP[a]=KEYMAP[a].filter(function(c){return c!==code;});
+      movedFrom=a;
+    }
+  });
+  if(!KEYMAP[action])KEYMAP[action]=[];
+  KEYMAP[action].push(code);
+  saveKeymap();renderKeybinds();renderHelp();updateHUD(true);
+  if(movedFrom){
+    keybindMsg(en?(keyLabel(code)+" moved from "+actionLabel(movedFrom)+" to "+actionLabel(action)+".")
+                  :( "「"+keyLabel(code)+"」は"+actionLabel(movedFrom)+"から"+actionLabel(action)+"へ移りました。"));
+  }else{
+    keybindMsg(en?(keyLabel(code)+" added to "+actionLabel(action)+".")
+                  :(actionLabel(action)+"に「"+keyLabel(code)+"」を追加しました。"));
+  }
+}
+window.addEventListener("keydown",function(e){
+  if(!keybindListening)return;
+  e.preventDefault();e.stopPropagation();
+  var action=keybindListening;
+  keybindListening=null;
+  if(e.code==="Escape"){renderKeybinds();keybindMsg("");return;}
+  assignKey(action,e.code);
+},true);
+
+/* ---------------- 強化アイコン（描画SVG・全60種） ---------------- */
+var UPGRADE_ICONS={
+atk:'<path d="M10 38 L32 16"/><path d="M32 8 L40 8 L40 16 L24 32 L16 24 Z"/><path d="M14 30 L18 34"/>',
+crit:'<circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="1.6" fill="currentColor"/><path d="M24 4 V12 M24 36 V44 M4 24 H12 M36 24 H44"/>',
+critdmg:'<path d="M8 40 L34 14"/><path d="M34 6 L42 6 L42 14 L28 28"/><path d="M14 14 L20 20 M10 24 L16 26 M24 10 L26 16"/>',
+finisher:'<path d="M24 6 V30"/><path d="M15 22 L24 34 L33 22"/><path d="M8 42 H40 M14 37 H34"/>',
+atkspeed:'<path d="M8 14 L30 14 M12 24 L38 24 M8 34 L30 34"/><path d="M34 8 L42 14 L34 20 M34 28 L42 34 L34 40"/>',
+execute:'<path d="M14 42 L30 14"/><path d="M30 6 C38 8 42 14 41 22 C35 20 29 16 26 10 Z"/><path d="M8 42 H22"/>',
+shotdmg:'<rect x="13" y="16" width="22" height="24" rx="6"/><path d="M24 16 V9 M18 9 H30"/><path d="M24 34 C20 30 21 25 24 21 C27 25 28 30 24 34 Z"/>',
+energy:'<rect x="15" y="10" width="18" height="30" rx="7"/><path d="M15 20 H33 M15 31 H33 M20 10 V6 H28 V10"/>',
+pierce:'<path d="M6 24 H36"/><path d="M30 15 L40 24 L30 33"/><circle cx="16" cy="24" r="6"/><circle cx="27" cy="24" r="6"/>',
+explode:'<path d="M24 5 L28 16 L39 10 L34 21 L45 24 L34 28 L40 39 L29 34 L24 45 L19 34 L8 39 L14 28 L3 24 L14 21 L9 10 L20 16 Z"/>',
+trail:'<path d="M8 18 C18 10 30 12 34 19 C37 25 31 30 25 27 C20 24 23 17 28 18"/><path d="M6 32 C16 27 28 28 40 34 M10 40 C20 36 30 37 38 40"/>',
+specialdmg:'<path d="M8 34 L34 16 L40 22 L18 38 Z"/><circle cx="15" cy="38" r="5"/><path d="M36 8 L38 13 M42 13 L38 16"/>',
+speed:'<path d="M12 12 V28 L30 28 L38 34 V40 H12 Z"/><path d="M4 20 H10 M2 28 H9 M5 36 H10"/>',
+dashcd:'<path d="M28 8 L40 24 L28 40 L22 32 L12 32 L18 24 L12 16 L22 16 Z"/><path d="M4 18 H12 M2 24 H10 M4 30 H12"/>',
+doublejump:'<path d="M10 30 L24 18 L38 30"/><path d="M10 40 L24 28 L38 40"/><path d="M24 6 V14"/>',
+dashcharge:'<path d="M30 10 L40 24 L30 38" opacity=".45"/><path d="M19 10 L29 24 L19 38" opacity=".7"/><path d="M8 10 L18 24 L8 38"/>',
+jump:'<path d="M14 42 C30 38 18 32 32 28 C16 24 30 18 20 12"/><path d="M14 42 H36 M14 8 L20 12 L26 8"/>',
+maxhp:'<path d="M24 5 L39 10 V24 C39 34 32 40 24 44 C16 40 9 34 9 24 V10 Z"/><path d="M17 17 H31 M17 25 H31"/>',
+reduce:'<path d="M24 5 L39 10 V24 C39 34 32 40 24 44 C16 40 9 34 9 24 V10 Z"/><path d="M24 12 L32 15 V24 C32 30 28 34 24 36 C20 34 16 30 16 24 V15 Z"/>',
+shield:'<circle cx="24" cy="24" r="16"/><path d="M24 13 L32 16 V24 C32 30 28 33 24 35 C20 33 16 30 16 24 V16 Z"/>',
+flask:'<path d="M20 6 H28 M22 6 V16 L14 32 C12 38 16 42 22 42 H26 C32 42 36 38 34 32 L26 16 V6"/><path d="M24 26 V36 M19 31 H29"/>',
+flaskheal:'<path d="M20 6 H28 M22 6 V16 L14 32 C12 38 16 42 22 42 H26 C32 42 36 38 34 32 L26 16 V6"/><path d="M24 37 C16 31 17 24 21 24 C23 24 24 26 24 27 C24 26 25 24 27 24 C31 24 32 31 24 37 Z"/>',
+iframe:'<circle cx="24" cy="25" r="14"/><path d="M24 16 V25 L31 29"/><path d="M18 5 H30"/>',
+lifesteal:'<circle cx="24" cy="24" r="9"/><path d="M24 6 V13 M24 35 V42 M6 24 H13 M35 24 H42 M11 11 L16 16 M32 32 L37 37 M37 11 L32 16 M16 32 L11 37"/><path d="M24 29 C20 25 21 20 24 17 C27 20 28 25 24 29 Z"/>',
+killheal:'<path d="M9 18 H39 L36 41 H12 Z"/><path d="M16 18 C16 10 32 10 32 18"/><path d="M24 25 V35 M19 30 H29"/>',
+gears:'<path d="M10 8 V24 C10 34 18 40 26 40 C32 40 36 36 37 31"/><path d="M5 8 H15 M5 14 H15"/><circle cx="33" cy="15" r="6"/><path d="M33 5 V8 M33 22 V25 M23 15 H26 M40 15 H43"/>',
+parryheal:'<path d="M24 5 L39 10 V24 C39 34 32 40 24 44 C16 40 9 34 9 24 V10 Z"/><path d="M24 17 V31 M17 24 H31"/>',
+burn:'<path d="M24 4 C29 12 36 16 36 27 C36 36 31 42 24 42 C17 42 12 36 12 27 C12 20 16 16 19 11 C20 16 22 18 24 19 C23 14 23 9 24 4 Z"/>',
+shock:'<path d="M27 4 L12 27 H22 L19 44 L36 20 H25 Z"/>',
+freeze:'<path d="M24 4 V44 M7 14 L41 34 M41 14 L7 34"/><path d="M24 4 L18 11 M24 4 L30 11 M24 44 L18 37 M24 44 L30 37"/>',
+drone:'<rect x="16" y="19" width="16" height="11" rx="4"/><circle cx="24" cy="25" r="3"/><path d="M16 21 L8 14 M32 21 L40 14 M4 14 H13 M35 14 H44 M19 34 L16 41 M29 34 L32 41"/>',
+dronedmg:'<rect x="14" y="18" width="15" height="11" rx="4"/><path d="M29 22 H41 M37 18 L43 22 L37 27"/><path d="M14 20 L7 13 M3 13 H11 M18 33 L15 40 M25 33 L28 40"/>',
+parrywindow:'<path d="M20 6 L34 11 V24 C34 33 28 39 20 42 C12 39 6 33 6 24 V11 Z"/><path d="M38 10 C43 16 43 32 38 38"/>',
+reflect:'<path d="M28 6 L41 11 V24 C41 33 35 39 28 42 C21 39 15 33 15 24 V11 Z"/><path d="M4 14 L15 20 M15 20 L8 21 M15 20 L13 13 M15 32 L4 38"/>',
+gauge:'<path d="M8 36 C8 22 15 12 24 12 C33 12 40 22 40 36"/><path d="M24 32 L33 19"/><circle cx="24" cy="33" r="3"/><path d="M12 36 H36"/>',
+parrywave:'<path d="M24 13 L33 16 V25 C33 31 29 35 24 37 C19 35 15 31 15 25 V16 Z"/><path d="M9 14 C5 20 5 30 9 36 M39 14 C43 20 43 30 39 36"/>',
+combo4:'<path d="M8 36 L22 12 M17 38 L31 14 M26 40 L40 16"/><path d="M36 30 L43 38 M43 30 L36 38"/>',
+combopower:'<path d="M8 42 H42"/><rect x="12" y="30" width="6" height="12"/><rect x="22" y="22" width="6" height="20"/><rect x="32" y="13" width="6" height="29"/>',
+chargespeed:'<path d="M12 40 C26 37 16 32 28 29 C15 26 25 21 17 16"/><path d="M12 40 H34 M31 6 L23 18 H29 L26 28 L37 14 H31 Z"/>',
+chargewave:'<path d="M8 40 L26 18"/><path d="M26 10 L34 10 L34 18 L20 32"/><path d="M32 30 C37 34 37 41 32 45 M38 25 C45 31 45 41 38 47"/>',
+parrycounter:'<path d="M17 6 L30 11 V23 C30 31 25 36 17 39 C9 36 4 31 4 23 V11 Z"/><path d="M24 38 L40 16 M40 9 V17 H32"/>',
+parryslow:'<circle cx="24" cy="24" r="10"/><path d="M24 6 V11 M24 37 V42 M6 24 H11 M37 24 H42 M11 11 L15 15 M33 33 L37 37 M37 11 L33 15 M15 33 L11 37"/><path d="M20 18 V30 M28 18 V30"/>',
+dashslash:'<path d="M4 15 H18 M2 24 H15 M4 33 H18"/><path d="M20 38 L38 14"/><path d="M38 7 L43 7 L43 13 L30 29 L24 23 Z"/>',
+dashboost:'<path d="M10 42 C6 34 10 28 14 23 C14 29 17 31 19 32 C18 25 21 18 27 13 C26 20 30 24 33 28 C37 34 34 42 27 44 Z"/><path d="M22 38 L38 18"/>',
+aircombo:'<path d="M34 6 C22 10 13 22 11 38 L7 43 C20 42 33 32 37 18 Z"/><path d="M13 36 C19 27 27 18 34 12"/>',
+lowhp:'<rect x="13" y="15" width="22" height="26" rx="7"/><path d="M24 15 V8 M18 8 H30"/><path d="M24 36 C17 31 18 24 22 24 L24 28 L26 24 C30 24 31 31 24 36 Z"/><path d="M24 24 L22 29 L26 31"/>',
+gearpower:'<circle cx="19" cy="29" r="8"/><path d="M19 14 V19 M19 39 V44 M4 29 H9 M29 29 H34 M8 18 L12 22 M26 36 L30 40 M30 18 L26 22 M12 36 L8 40"/><path d="M34 22 V7 M27 14 L34 6 L41 14"/>',
+rerolldiscount:'<path d="M8 8 H27 L41 22 L24 39 L8 23 Z"/><circle cx="16" cy="16" r="3"/><path d="M24 30 C20 27 20 21 24 19 M24 19 L21 15 M24 19 L28 16"/>',
+flaskwave:'<path d="M20 8 H28 M22 8 V17 L16 30 C14 36 18 40 24 40 C30 40 34 36 32 30 L26 17 V8"/><path d="M6 14 C3 20 3 28 6 34 M42 14 C45 20 45 28 42 34"/>',
+thermal:'<path d="M17 6 C21 12 26 15 26 23 C26 30 22 35 16 35 C10 35 6 30 6 23 C6 17 9 13 12 10 C12 14 14 16 16 17 C15 13 15 9 17 6 Z"/><path d="M35 12 L27 28 H34 L31 42 L43 24 H36 Z"/>',
+frostshatter:'<path d="M24 5 L35 18 L30 40 H18 L13 18 Z"/><path d="M24 5 L21 18 L27 25 L20 40 M13 18 H35"/>',
+parrydrone:'<rect x="15" y="17" width="15" height="10" rx="4"/><path d="M15 19 L8 12 M4 12 H12 M30 19 L37 12 M33 12 H41"/><path d="M23 30 L31 33 V38 C31 42 27 44 23 45 C19 44 15 42 15 38 V33 Z"/>',
+healdrone:'<rect x="15" y="16" width="18" height="12" rx="4"/><path d="M15 18 L7 11 M3 11 H11 M33 18 L41 11 M37 11 H45 M19 32 L16 39 M29 32 L32 39"/><path d="M24 19 V26 M20 22 H28"/>',
+overheat:'<path d="M21 6 H27 V29 C31 32 32 38 28 42 C24 45 18 43 16 38 C15 34 17 31 21 29 Z"/><path d="M24 38 V15"/><circle cx="24" cy="38" r="3" fill="currentColor"/><path d="M33 10 C36 14 38 17 38 21 M38 10 C41 14 43 18 43 22"/>',
+rapidfire:'<circle cx="14" cy="24" r="8"/><path d="M14 16 V9 M8 9 H20"/><path d="M27 14 H42 M25 24 H44 M27 34 H42"/><path d="M38 10 L43 14 L38 18 M39 20 L44 24 L39 28 M38 30 L43 34 L38 38"/>',
+ricochet:'<path d="M6 10 L20 26 L28 14 L42 30"/><circle cx="6" cy="10" r="3"/><path d="M35 29 H42 V22"/><path d="M10 38 H38"/>',
+scatter:'<path d="M8 18 H20 L28 24 L20 30 H8 Z"/><path d="M30 24 H43 M29 16 L41 9 M29 32 L41 39"/><circle cx="45" cy="8" r="1.8" fill="currentColor"/><circle cx="45" cy="24" r="1.8" fill="currentColor"/><circle cx="45" cy="40" r="1.8" fill="currentColor"/>',
+pressure:'<path d="M38 18 C34 10 24 7 17 12 C10 17 9 27 14 34"/><path d="M17 12 L16 5 M17 12 L10 10"/><path d="M10 30 C14 38 24 41 31 36 C38 31 39 21 34 14"/><path d="M31 36 L32 43 M31 36 L38 38"/><path d="M24 30 C20 26 21 21 24 18 C27 21 28 26 24 30 Z"/>',
+weakpoint:'<path d="M7 16 V7 H16 M32 7 H41 V16 M41 32 V41 H32 M16 41 H7 V32"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="2" fill="currentColor"/><path d="M24 10 V17 M24 31 V38 M10 24 H17 M31 24 H38"/>',
+overpressure:'<rect x="12" y="17" width="24" height="24" rx="7"/><path d="M24 17 V10 M17 10 H31"/><path d="M18 33 C18 26 21 22 24 22 C27 22 30 26 30 33"/><path d="M24 31 L30 24"/><path d="M8 12 L12 16 M40 12 L36 16"/>'
+};
+function upgradeIconSVG(id){
+  var inner=UPGRADE_ICONS[id]||UPGRADE_ICONS.atk;
+  return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+inner+'</svg>';
+}
+
 
 /* ---------------- 音 (WebAudio) ---------------- */
 var AC=null, masterGain=null, bgmGain=null, sfxGain=null, bgmTimer=0, bgmStep=0;
@@ -606,12 +1305,14 @@ function updateBGM(dt){
 }
 
 /* ---------------- 入力 ---------------- */
-var KEYMAP={
-  left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"], down:["ArrowDown","KeyS"], up:["ArrowUp","KeyW"],
+var DEFAULT_KEYMAP={
+  left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"], down:["ArrowDown","KeyS"],
   jump:["Space","KeyW","ArrowUp"], dash:["KeyI","ShiftLeft","ShiftRight","KeyE"],
   attack:["KeyJ","KeyZ"], heavy:["KeyK","KeyX"], shot:["KeyL","KeyC"],
   parry:["KeyU","KeyV"], special:["KeyO","KeyB"], flask:["KeyH","KeyF"], pause:["Escape","KeyP"]
 };
+var KEYMAP=JSON.parse(JSON.stringify(DEFAULT_KEYMAP));
+loadKeymap();
 var keysDown={}, keysPressed={}, touchDown={}, touchPressed={};
 var padPrev={}, padDown={};
 window.addEventListener("keydown",function(e){
@@ -782,7 +1483,7 @@ var SYNERGY={
  parry:"盾シナジー：パリィ成功時に周囲へ衝撃波を放つ"
 };
 var UPGRADES=[
- {id:"atk",school:"blade",rarity:"common",kanji:"刃",name:"研ぎ澄まされた刃",desc:"攻撃力+12%（乗算でスタック）"},
+ {id:"atk",school:"blade",rarity:"common",kanji:"刃",name:"研ぎ澄まされた刃",desc:"攻撃力+20%（乗算でスタック）"},
  {id:"crit",school:"blade",rarity:"common",kanji:"閃",name:"弱点看破",desc:"クリティカル率+8%"},
  {id:"critdmg",school:"blade",rarity:"rare",kanji:"裂",name:"断ち切る一閃",desc:"クリティカルダメージ+40%"},
  {id:"finisher",school:"blade",rarity:"rare",kanji:"終",name:"三段目の重み",desc:"弱攻撃3段目と溜め強攻撃のダメージ+35%"},
@@ -870,7 +1571,9 @@ function renderSpecSelect(){
     b.setAttribute("role","radio");
     b.setAttribute("aria-checked",sp.id===selectedSpecial?"true":"false");
     b.innerHTML='<div class="medal">'+sp.kanji+'</div><div class="sname">'+sp.name+'</div>'+
-      '<div class="scost">消費ゲージ '+sp.cost+'</div><div class="sdesc">'+sp.desc+'</div>';
+      '<div class="snameEn">'+(EN[sp.name]||"")+'</div>'+
+      '<div class="scost">消費ゲージ '+sp.cost+' / Gauge cost '+sp.cost+'</div>'+
+      '<div class="sdesc">'+sp.desc+'</div><div class="sdescEn">'+(EN[sp.desc]||"")+'</div>';
     b.addEventListener("click",function(){ initAudio(); selectedSpecial=sp.id; renderSpecSelect(); SFX.ui(); });
     wrap.appendChild(b);
   });
@@ -916,7 +1619,7 @@ function upgradeById(id){ for(var i=0;i<UPGRADES.length;i++) if(UPGRADES[i].id==
 function computeStats(){
   var s=defaultStats(), b=G.build;
   function n(id){return b[id]||0}
-  s.atkMul=Math.pow(1.12,n("atk"));
+  s.atkMul=Math.pow(1.20,n("atk")); /* 研ぎ澄まされた刃：+12%→+20%（乗算スタック） */
   s.crit=0.05+0.08*n("crit");
   s.critDmg=1.6+0.4*n("critdmg");
   s.finisherMul=1+0.35*n("finisher");
@@ -986,9 +1689,11 @@ function resetRun(){
   hitstop=0;shakeT=0;flashT=0;camX=0;tempDroneT=0;slowmo=0;
 }
 /* ---------------- 階生成 ---------------- */
+var lastAnnounce=null;
 function announce(big,sub,dur){
-  document.getElementById("announceBig").textContent=big;
-  document.getElementById("announceSub").textContent=sub||"";
+  lastAnnounce={big:big,sub:sub||""};
+  document.getElementById("announceBig").textContent=tr(big);
+  document.getElementById("announceSub").textContent=tr(sub||"");
   document.getElementById("announce").style.opacity="1";
   announceT=dur||2.2;
 }
@@ -1231,7 +1936,7 @@ function steamPuff(x,y,n,spread){
 }
 function floater(x,y,text,color,big){
   if(!settings.dmgNum&&!big) return;
-  floaters.push({x:x+rr(-8,8),y:y,vy:-72,life:0.85,text:text,color:color||"#f3e7cf",big:!!big});
+  floaters.push({x:x+rr(-8,8),y:y,vy:-72,life:0.85,text:tr(text),color:color||"#f3e7cf",big:!!big});
   if(floaters.length>60) floaters.shift();
 }
 function addShake(mag,dur){ if(!settings.shake)return; shakeMag=Math.max(shakeMag,mag); shakeT=Math.max(shakeT,dur||0.25); }
@@ -1644,8 +2349,8 @@ function playerAttackHitCheck(){
 var lastTapDir=0,lastTapTime=-9;
 function doubleTapDir(){
   var now=performance.now()/1000,dir=0;
-  if(keysPressed["KeyA"]||keysPressed["ArrowLeft"])dir=-1;
-  else if(keysPressed["KeyD"]||keysPressed["ArrowRight"])dir=1;
+  if((KEYMAP.left||[]).some(function(c){return keysPressed[c];}))dir=-1;
+  else if((KEYMAP.right||[]).some(function(c){return keysPressed[c];}))dir=1;
   if(!dir)return 0;
   var hit=(dir===lastTapDir&&now-lastTapTime<=0.28)?dir:0;
   lastTapDir=hit?0:dir; lastTapTime=now;
@@ -4838,25 +5543,38 @@ var el={};
  .forEach(function(id){el[id]=document.getElementById(id)});
 var hudCache={};
 var hudEl=document.getElementById("hud");
+function firstKeyLabel(action){
+  var ks=KEYMAP[action]||[];
+  return ks.length?keyLabel(ks[0]):(settings.lang==="en"?"Unassigned":"未割り当て");
+}
+function hintText(){
+  if(settings.lang==="en")return "Move "+firstKeyLabel("left")+"/"+firstKeyLabel("right")+
+    " · Jump "+firstKeyLabel("jump")+" · Slash "+firstKeyLabel("attack")+
+    " · Dash "+firstKeyLabel("dash")+" (double-tap move) · Parry "+firstKeyLabel("parry")+
+    " · Special "+firstKeyLabel("special");
+  return "移動 "+firstKeyLabel("left")+"/"+firstKeyLabel("right")+"・ジャンプ "+firstKeyLabel("jump")+
+    "・斬撃 "+firstKeyLabel("attack")+"・ダッシュ "+firstKeyLabel("dash")+"（移動キー2回押し）・パリィ "+
+    firstKeyLabel("parry")+"・必殺 "+firstKeyLabel("special");
+}
 function updateHUD(force){
   if(!G||!P)return;
   var s=G.stats;
   el.hpFill.style.width=clamp(P.hp/s.maxHp*100,0,100)+"%";
-  el.hpNum.textContent=Math.ceil(P.hp)+" / "+s.maxHp+(P.shield>0.5?"  +盾"+Math.ceil(P.shield):"");
+  el.hpNum.textContent=tr(Math.ceil(P.hp)+" / "+s.maxHp+(P.shield>0.5?"  +盾"+Math.ceil(P.shield):""));
   el.enFill.style.width=clamp(P.energy/s.energyMax*100,0,100)+"%";
   el.enNum.textContent=Math.floor(P.energy)+" / "+s.energyMax;
   var sci=shotCostInfo();
-  var shotKey=(sci.overheated?"hot":(P.energy>=sci.cost?"ready":"low"+Math.ceil(sci.cost-P.energy)))+":"+Math.ceil(sci.cost);
+  var shotKey=settings.lang+":"+(sci.overheated?"hot":(P.energy>=sci.cost?"ready":"low"+Math.ceil(sci.cost-P.energy)))+":"+Math.ceil(sci.cost);
   if(force||hudCache.shot!==shotKey){
     hudCache.shot=shotKey;
-    el.shotInfo.textContent="蒸気銃 "+(sci.overheated?"過熱中・消費"+Math.ceil(sci.cost):
+    el.shotInfo.textContent=tr("蒸気銃 "+(sci.overheated?"過熱中・消費"+Math.ceil(sci.cost):
       (P.energy>=sci.cost?"射撃可・消費"+Math.ceil(sci.cost):
-       "蒸気不足・あと"+Math.ceil(sci.cost-P.energy)));
+       "蒸気不足・あと"+Math.ceil(sci.cost-P.energy))));
     el.shotInfo.style.color=sci.overheated?"#ffb060":(P.energy>=sci.cost?"#9fd4e8":"#ff8a70");
   }
   el.spFill.style.width=clamp(P.gauge,0,100)+"%";
   var spNow=specialById(G.special);
-  el.spNum.textContent=P.gauge>=spNow.cost?spNow.name+" READY":Math.floor(P.gauge)+" / "+spNow.cost;
+  el.spNum.textContent=P.gauge>=spNow.cost?tr(spNow.name)+" READY":Math.floor(P.gauge)+" / "+spNow.cost;
   var flaskKey=P.flasks+"/"+s.flaskMax;
   if(force||hudCache.flask!==flaskKey){
     hudCache.flask=flaskKey;el.flasks.innerHTML="";
@@ -4873,26 +5591,26 @@ function updateHUD(force){
       p.className="pip"+(j<P.dashStock?" on":"");el.dashPips.appendChild(p);
     }
   }
-  el.floorLabel.textContent=G.floor+" 階";
-  el.themeLabel.textContent=themeOf(G.floor).name;
+  el.floorLabel.textContent=tr(G.floor+" 階");
+  el.themeLabel.textContent=tr(themeOf(G.floor).name);
   var remain=enemies.filter(function(e){return !e.dead}).length+spawnQueue.length;
-  el.enemyLabel.textContent=portal?"昇降機が開いた":(bossRefs.length?"守護者戦"+(bossRefs.length>1?"（"+bossRefs.length+"体）":""):"残敵 "+remain);
-  el.gearLabel.textContent="歯車 "+G.gears;
-  el.timeLabel.textContent=fmtTime(G.time)+"　撃破 "+G.kills;
+  el.enemyLabel.textContent=tr(portal?"昇降機が開いた":(bossRefs.length?"守護者戦"+(bossRefs.length>1?"（"+bossRefs.length+"体）":""):"残敵 "+remain));
+  el.gearLabel.textContent=tr("歯車 "+G.gears);
+  el.timeLabel.textContent=tr(fmtTime(G.time)+"　撃破 "+G.kills);
   var aliveBosses=bossRefs.filter(function(b){return !b.dead;});
   if(aliveBosses.length){
     el.bossBar.style.display="block";
-    el.bossName.textContent=aliveBosses[0].name;
+    el.bossName.textContent=tr(aliveBosses[0].name);
     el.bossFill.style.width=clamp(aliveBosses[0].hp/aliveBosses[0].maxhp*100,0,100)+"%";
     if(aliveBosses.length>1){
       el.bossBar2.style.display="block";
-      el.bossName2.textContent=aliveBosses[1].name;
+      el.bossName2.textContent=tr(aliveBosses[1].name);
       el.bossFill2.style.width=clamp(aliveBosses[1].hp/aliveBosses[1].maxhp*100,0,100)+"%";
     }else el.bossBar2.style.display="none";
   }else{ el.bossBar.style.display="none"; el.bossBar2.style.display="none"; }
-  el.hintBar.textContent=portal?"昇降機に乗り込んで次の階へ":
-    (G.floor===1&&floorTime<14?"移動 A/D・ジャンプ Space・斬撃 J・ダッシュ I（A/D 2回押し）・パリィ U・必殺 O":"");
-  el.muteBtn.textContent=settings.muted?"音 OFF":"音 ON";
+  el.hintBar.textContent=portal?tr("昇降機に乗り込んで次の階へ"):
+    (G.floor===1&&floorTime<14?hintText():"");
+  el.muteBtn.textContent=tr(settings.muted?"音 OFF":"音 ON");
 }
 
 /* ---------------- 画面遷移 ---------------- */
@@ -4913,26 +5631,31 @@ function toTitle(){
   state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);
 }
 function updateBestLine(){
-  el.bestLine.textContent=best.floor>0?
+  var ja=best.floor>0?
     "セッションベスト："+best.floor+"階到達 / 撃破"+best.kills+" / "+fmtTime(best.time):
     "まだ記録はありません。塔の頂は存在しないと言われています。";
+  var en=best.floor>0?
+    "Session best: Floor "+best.floor+" / "+best.kills+" kills / "+fmtTime(best.time):
+    "No records yet. They say the tower has no summit.";
+  el.bestLine.innerHTML=ja+'<span class="enSub">'+en+'</span>';
 }
 function openPause(){
   if(state!=="playing")return;
   state="paused";fillPause();showOverlay("pauseOverlay");SFX.ui();
 }
 function resumeGame(){ if(state!=="paused")return; state="playing";showOverlay(null);SFX.ui(); }
-function openSettings(from){ overlayReturn=from; state="settings"; syncSettingsUI(); showOverlay("settingsOverlay"); }
+function openSettings(from){ overlayReturn=from; state="settings"; keybindListening=null; syncSettingsUI(); showOverlay("settingsOverlay"); }
 function closeSettings(){
+  keybindListening=null;
   if(overlayReturn==="paused"){state="paused";fillPause();showOverlay("pauseOverlay");}
   else{state="title";showOverlay("titleOverlay");}
 }
 function buildChipsHTML(){
   var ids=Object.keys(G.build);
-  if(!ids.length)return '<span style="color:var(--dim)">まだ強化がありません</span>';
+  if(!ids.length)return '<span style="color:var(--dim)">'+tr("まだ強化がありません")+'</span>';
   return ids.map(function(id){
     var u=upgradeById(id);
-    return '<span class="buildChip"><b>'+u.kanji+'</b> '+u.name+' ×'+G.build[id]+'</span>';
+    return '<span class="buildChip">'+upgradeIconSVG(u.id)+'<span>'+tr(u.name)+' ×'+G.build[id]+'</span></span>';
   }).join("");
 }
 function fillPause(){
@@ -4952,22 +5675,22 @@ function fillPause(){
     ["歯車",G.gears],["撃破数",G.kills]
   ];
   document.getElementById("statList").innerHTML=rows.map(function(r){
-    return "<div>"+r[0]+"<b>"+r[1]+"</b></div>";
+    return "<div>"+tr(r[0])+"<b>"+tr(r[1])+"</b></div>";
   }).join("");
   document.getElementById("buildList").innerHTML=buildChipsHTML();
   var sc=schoolCounts();
   document.getElementById("synList").innerHTML=Object.keys(SCHOOLS).map(function(k){
     var on=G.syn[k];
     return '<div class="'+(on?"on":"")+'" style="'+(on?"":"opacity:.55")+'">'+
-      (on?"発動中":"未発動")+"（"+SCHOOLS[k]+" "+sc[k]+"/3）"+SYNERGY[k]+"</div>";
+      tr((on?"発動中":"未発動")+"（"+SCHOOLS[k]+" "+sc[k]+"/3）"+SYNERGY[k])+"</div>";
   }).join("");
 }
 function gameOver(){
   state="over";
   var isBest=G.floor>best.floor||(G.floor===best.floor&&G.kills>best.kills);
   if(isBest)best={floor:G.floor,kills:G.kills,time:G.time};
-  document.getElementById("overTitle").textContent=G.floor+"階で倒れた";
-  document.getElementById("newBest").textContent=isBest?"— セッションベスト更新 —":"";
+  document.getElementById("overTitle").textContent=tr(G.floor+"階で倒れた");
+  document.getElementById("newBest").textContent=isBest?tr("— セッションベスト更新 —"):"";
   var rows=[
     ["到達階",G.floor+" 階"],["撃破数",G.kills],["生存時間",fmtTime(G.time)],
     ["与ダメージ",Math.round(G.dmgDealt)],["被ダメージ",Math.round(G.dmgTaken)],
@@ -4975,7 +5698,7 @@ function gameOver(){
     ["所持歯車",G.gears],["セッションベスト",best.floor+" 階"]
   ];
   document.getElementById("resultGrid").innerHTML=rows.map(function(r){
-    return "<div>"+r[0]+"<b>"+r[1]+"</b></div>";
+    return "<div>"+tr(r[0])+"<b>"+tr(r[1])+"</b></div>";
   }).join("");
   document.getElementById("finalBuild").innerHTML=buildChipsHTML();
   showOverlay("overOverlay");
@@ -5017,23 +5740,23 @@ function renderCards(){
     card.type="button";card.className="card r-"+choice.rarity;
     var owned=G.build[u.id]||0;
     card.innerHTML=
-      '<div class="rarityTag">'+RARITY_NAME[choice.rarity]+'</div>'+
-      '<div class="medal">'+u.kanji+'</div>'+
-      '<div class="school">'+SCHOOLS[u.school]+'系統</div>'+
-      '<div class="name">'+u.name+'</div>'+
-      '<div class="desc">'+u.desc+(choice.stacks>1?'<br><b>伝説：2スタック分を得る</b>':'')+'</div>'+
-      '<div class="stack">'+(owned?"所持 ×"+owned+" → ×"+(owned+choice.stacks):"新規取得")+'</div>';
+      '<div class="rarityTag">'+tr(RARITY_NAME[choice.rarity])+'</div>'+
+      '<div class="medal">'+upgradeIconSVG(u.id)+'</div>'+
+      '<div class="school">'+tr(SCHOOLS[u.school]+"系統")+'</div>'+
+      '<div class="name">'+tr(u.name)+'</div>'+
+      '<div class="desc">'+tr(u.desc)+(choice.stacks>1?'<br><b>'+tr("伝説：2スタック分を得る")+'</b>':'')+'</div>'+
+      '<div class="stack">'+tr(owned?"所持 ×"+owned+" → ×"+(owned+choice.stacks):"新規取得")+'</div>';
     card.addEventListener("click",function(){chooseUpgrade(idx);});
     wrap.appendChild(card);
   });
   var cost=rerollCost();
-  document.getElementById("gearInfo").textContent="所持歯車 "+G.gears;
+  document.getElementById("gearInfo").textContent=tr("所持歯車 "+G.gears);
   var rb=document.getElementById("rerollBtn");
-  rb.textContent="リロール（歯車"+cost+"）";
+  rb.textContent=tr("リロール（歯車"+cost+"）");
   rb.disabled=G.gears<cost;
-  document.getElementById("upgradeTitle").textContent=G.floor+"階 制圧 — 機関強化";
+  document.getElementById("upgradeTitle").textContent=tr(G.floor+"階 制圧 — 機関強化");
   document.getElementById("upgradeSub").textContent=
-    "強化を1つ選んで"+(G.floor+1)+"階へ進みます（同系統3つでシナジー）";
+    tr("強化を1つ選んで"+(G.floor+1)+"階へ進みます（同系統3つでシナジー）");
 }
 function openUpgrade(){
   state="upgrade";rollChoices();showOverlay("upgradeOverlay");SFX.clear();
@@ -5071,6 +5794,7 @@ document.getElementById("rerollBtn").addEventListener("click",function(){
 
 /* ---------------- 設定UI ---------------- */
 function syncSettingsUI(){
+  renderKeybinds();
   function set(id,val){var b=document.getElementById(id);
     b.setAttribute("aria-pressed",val?"true":"false");b.textContent=val?"ON":"OFF";}
   set("setShake",settings.shake);set("setDmgNum",settings.dmgNum);
@@ -5116,6 +5840,16 @@ function bindVolume(id,key,outId,isSfx){
 }
 bindVolume("setBgmVolume","bgmVolume","bgmVolumeVal",false);
 bindVolume("setSfxVolume","sfxVolume","sfxVolumeVal",true);
+document.getElementById("langJaBtn").addEventListener("click",function(){initAudio();setLang("ja");SFX.ui();});
+document.getElementById("langEnBtn").addEventListener("click",function(){initAudio();setLang("en");SFX.ui();});
+document.getElementById("keybindResetBtn").addEventListener("click",function(){
+  initAudio();
+  KEYMAP=JSON.parse(JSON.stringify(DEFAULT_KEYMAP));
+  keybindListening=null;
+  saveKeymap();renderKeybinds();renderHelp();updateHUD(true);
+  keybindMsg(settings.lang==="en"?"Controls reset to defaults.":"操作キーを初期設定に戻しました。");
+  SFX.ui();
+});
 
 /* ---------------- ボタン ---------------- */
 function on(id,fn){document.getElementById(id).addEventListener("click",function(){initAudio();fn();});}
@@ -5273,6 +6007,7 @@ generateFloor();
 enemies=[];spawnQueue=[];bossRef=null;bossRefs=[];P.x=560;
 document.getElementById("announce").style.opacity="0";
 state="title";showOverlay("titleOverlay");updateBestLine();updateHUD(true);renderSpecSelect();
+setLang(settings.lang,false);
 requestAnimationFrame(loop);
 
 /* 検証用フック（画面には表示されない） */
@@ -5379,7 +6114,7 @@ window.TOWER_GAME={
   spawn:function(type){var pt=spawnPoint(type);var e=makeEnemy(type,pt.x,pt.y);
     e.state="chase";e.t=0;enemies.push(e);return {type:type,hp:Math.round(e.hp),dmg:Math.round(e.dmg)};},
   scaling:function(){return [1,5,10,20,30,50].map(function(f){
-    return f+"階 HPx"+scaleHp(f).toFixed(2)+" 攻x"+scaleDmg(f).toFixed(2)+" 速x"+scaleSpd(f).toFixed(2);});},
+    return "F"+f+" HPx"+scaleHp(f).toFixed(2)+" ATKx"+scaleDmg(f).toFixed(2)+" SPDx"+scaleSpd(f).toFixed(2);});},
   parryWindow:function(){return G.stats.parryWindow;},
   enemyInfo:function(){return enemies.map(function(e){
     return e.type+":"+e.state+":hp"+Math.round(e.hp)+":chill"+(e.chill||0)+":frozen"+(e.frozenT>0?e.frozenT.toFixed(2):0)+(e.superElite?":SUPER":"")+(e.affix?":affix-"+e.affix.id+(e.affix2?"+"+e.affix2.id:""):"")+(e.bossId?":boss-"+e.bossId+":pat-"+(e.pattern||"-")+":surf-"+(e.surface||"-")+":lap"+(e.lap||1)+":low"+(e.lowT>0?e.lowT.toFixed(1):0)+":vuln"+(e.vulnT>0?e.vulnT.toFixed(1):0):"");});},
@@ -5393,6 +6128,14 @@ window.TOWER_GAME={
       ricochet:s.ricochet,pressure:s.pressure,shotCrit:s.shotCrit,
       overpressure:s.overpressure,synSteam:!!G.syn.steam,
       projs:projs.filter(function(pr){return pr.owner==="player";}).length};},
+  i18n:function(){return {lang:settings.lang,icons:Object.keys(UPGRADE_ICONS).length,
+    upgradeCount:UPGRADES.length,
+    missingIcons:UPGRADES.filter(function(u){return !UPGRADE_ICONS[u.id];}).map(function(u){return u.id;}),
+    keymap:JSON.parse(JSON.stringify(KEYMAP)),atkMul:G.stats.atkMul};},
+  setLang:function(l){setLang(l);return settings.lang;},
+  assignKey:function(a,c){assignKey(a,c);return JSON.parse(JSON.stringify(KEYMAP));},
+  resetKeys:function(){document.getElementById("keybindResetBtn").click();
+    return JSON.parse(JSON.stringify(KEYMAP));},
   wall:function(){return {x:Math.round(P.x),y:Math.round(P.y),vx:Math.round(P.vx),
     vy:Math.round(P.vy),wallDir:P.wallDir,wallCoyote:+P.wallCoyote.toFixed(3),
     chain:P.wallChain,sliding:P.wallSliding,onGround:P.onGround,face:P.face};},
